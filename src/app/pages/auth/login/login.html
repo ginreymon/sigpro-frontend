@@ -73,6 +73,26 @@
             {{isLoading()?'Ingresando...':'Ingresar'}}
         </app-ui-form-action-btn>
 
+        @if (socialButtons().length) {
+            <div class="flex items-center gap-3 my-5 text-xs text-slate-500 dark:text-slate-400" role="separator">
+                <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
+                O continuar con
+                <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                @for (btn of socialButtons(); track btn.key) {
+                    <button type="button" (click)="socialLogin(btn.key)"
+                        [disabled]="isLoading() || !!oauthProvider()"
+                        [attr.aria-busy]="oauthProvider() === btn.key"
+                        class="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <app-ui-icon [iconName]="btn.icon" [class]="'w-5 h-5'" aria-hidden="true"></app-ui-icon>
+                        {{ oauthProvider() === btn.key ? 'Redirigiendo...' : btn.label }}
+                    </button>
+                }
+            </div>
+        }
+
     </form>
     }
 

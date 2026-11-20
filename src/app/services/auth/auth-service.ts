@@ -11,7 +11,13 @@ import {
   catchError,
   of,
 } from 'rxjs';
-import { LoginRequest, LoginVerifyRequest, LoginChallenge } from '../../models/auth/login-request';
+import {
+  LoginRequest,
+  LoginVerifyRequest,
+  LoginChallenge,
+  OAuthProvider,
+  OAuthProviders,
+} from '../../models/auth/login-request';
 import { ResetPwRequest } from '../../models/auth/reset-pw-request';
 import { ConfirmPwRequest } from '../../models/auth/confirm-pw-request';
 import { Router } from '@angular/router';
@@ -59,6 +65,23 @@ export class AuthService {
   /** Sends a new code; the response carries a fresh challenge. */
   resendLoginCode(challenge: string): Observable<LoginChallenge> {
     return this.http.post<LoginChallenge>(`${this.path}/login/resend/`, { challenge });
+  }
+
+  getOAuthProviders(): Observable<OAuthProviders> {
+    return this.http.get<OAuthProviders>(`${this.path}/oauth/providers/`);
+  }
+
+  /** The backend runs the whole OAuth flow, so the browser just navigates to this URL. */
+  oauthStartUrl(provider: OAuthProvider): string {
+    return `${this.path}/oauth/${provider}/start/`;
+  }
+
+  /**
+   * After a social login the backend left the refresh cookie and redirected back here:
+   * the access token is obtained through the usual refresh call.
+   */
+  completeOAuthLogin(): Observable<any> {
+    return this.refreshToken().pipe(tap(() => persistApiBaseUrl()));
   }
 
   private storeSession(res: any) {
