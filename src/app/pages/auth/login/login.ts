@@ -85,7 +85,11 @@ export class Login extends BaseAuthComponent implements OnDestroy {
         this.enterApp();
       },
       error: (error) => {
-        this.errorMessage.set('Usuario o contraseña incorrectos');
+        this.errorMessage.set(
+          error?.error?.code === 'email_login_required'
+            ? error.error.detail
+            : 'Usuario o contraseña incorrectos',
+        );
       },
     });
   }
