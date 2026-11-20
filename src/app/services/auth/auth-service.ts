@@ -11,7 +11,7 @@ import {
   catchError,
   of,
 } from 'rxjs';
-import { LoginRequest } from '../../models/auth/login-request';
+import { LoginRequest, LoginVerifyRequest, LoginChallenge } from '../../models/auth/login-request';
 import { ResetPwRequest } from '../../models/auth/reset-pw-request';
 import { ConfirmPwRequest } from '../../models/auth/confirm-pw-request';
 import { Router } from '@angular/router';
@@ -44,17 +44,31 @@ export class AuthService {
   ) {}
 
   login(data: LoginRequest): Observable<any> {
-    return this.http.post<any>(`${this.path}/login/`, data, { withCredentials: true }).pipe(
-      tap((res) => {
-        if (res?.access) {
-          this.accessToken = res.access;
-          this.isAuthenticatedSubject.next(true);
-          // logout() clears localStorage; re-save the host that now holds the refresh cookie.
-          persistApiBaseUrl();
-          this.setSessionHint();
-        }
-      }),
-    );
+    return this.http
+      .post<any>(`${this.path}/login/`, data, { withCredentials: true })
+      .pipe(tap((res) => this.storeSession(res)));
+  }
+
+  /** Second step of an email login: exchanges the emailed code for the session. */
+  verifyLogin(data: LoginVerifyRequest): Observable<any> {
+    return this.http
+      .post<any>(`${this.path}/login/verify/`, data, { withCredentials: true })
+      .pipe(tap((res) => this.storeSession(res)));
+  }
+
+  /** Sends a new code; the response carries a fresh challenge. */
+  resendLoginCode(challenge: string): Observable<LoginChallenge> {
+    return this.http.post<LoginChallenge>(`${this.path}/login/resend/`, { challenge });
+  }
+
+  private storeSession(res: any) {
+    if (res?.access) {
+      this.accessToken = res.access;
+      this.isAuthenticatedSubject.next(true);
+      // logout() clears localStorage; re-save the host that now holds the refresh cookie.
+      persistApiBaseUrl();
+      this.setSessionHint();
+    }
   }
 
   /**

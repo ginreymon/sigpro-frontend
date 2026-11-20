@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AuthLayout } from '../../../layouts/auth-layout/auth-layout';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth/auth-service';
-import { LoginRequest } from '../../../models/auth/login-request';
+import { LoginRequest, LoginChallenge } from '../../../models/auth/login-request';
 import { LoaderService } from '../../../services/common/loader-service';
 import { finalize } from 'rxjs/operators';
 import { BaseAuthComponent } from '../../../common/classes/base-auth-component';
@@ -22,8 +22,13 @@ import { MenuService } from '../../../services/core/menu-service';
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
-export class Login extends BaseAuthComponent {
+export class Login extends BaseAuthComponent implements OnDestroy {
   loginForm: FormGroup;
+  codeForm: FormGroup;
+  // Set when an email login needs the emailed code (second step).
+  challenge = signal<string | null>(null);
+  resendIn = signal(0);
+  private resendTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private fb: FormBuilder,
@@ -37,6 +42,17 @@ export class Login extends BaseAuthComponent {
       username: ['', [Validators.required, Validators.minLength(5)]],
       password: ['', [Validators.required, Validators.minLength(8)]],
     });
+    this.codeForm = this.fb.group({
+      code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+    });
+  }
+
+  get code() {
+    return this.codeForm.get('code');
+  }
+
+  ngOnDestroy() {
+    this.stopResendTimer();
   }
 
   get username() {
@@ -62,15 +78,86 @@ export class Login extends BaseAuthComponent {
     .pipe(finalize(() => { this.isLoading.set(false); this.loaderService.hideLoader(); }))
     .subscribe({
       next: (res) => {
-        this.menu.loadMenu().subscribe({
-          next: () => {
-            this.router.navigateByUrl('/');
-          },
-        });
+        if (res?.two_factor_required) {
+          this.startChallenge(res);
+          return;
+        }
+        this.enterApp();
       },
       error: (error) => {
         this.errorMessage.set('Usuario o contraseña incorrectos');
       },
     });
+  }
+
+  verifyCode() {
+    const challenge = this.challenge();
+    if (this.codeForm.invalid || !challenge) {
+      this.codeForm.markAllAsTouched();
+      return;
+    }
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.auth.verifyLogin({ challenge, code: this.code!.value })
+    .pipe(finalize(() => this.isLoading.set(false)))
+    .subscribe({
+      next: () => this.enterApp(),
+      error: (error) => {
+        this.errorMessage.set(error?.error?.detail ?? 'No se pudo verificar el código');
+        // The challenge itself is gone: go back to the credentials step.
+        if (error?.error?.code === 'invalid_challenge') this.cancelChallenge();
+      },
+    });
+  }
+
+  resendCode() {
+    const challenge = this.challenge();
+    if (!challenge || this.resendIn() > 0) return;
+
+    this.isLoading.set(true);
+    this.errorMessage.set(null);
+    this.auth.resendLoginCode(challenge)
+    .pipe(finalize(() => this.isLoading.set(false)))
+    .subscribe({
+      next: (res) => {
+        this.codeForm.reset();
+        this.startChallenge(res);
+      },
+      error: (error) => {
+        this.errorMessage.set(error?.error?.detail ?? 'No se pudo reenviar el código');
+        if (error?.error?.code === 'invalid_challenge') this.cancelChallenge();
+      },
+    });
+  }
+
+  cancelChallenge() {
+    this.stopResendTimer();
+    this.challenge.set(null);
+    this.codeForm.reset();
+    this.password?.reset();
+  }
+
+  private enterApp() {
+    this.menu.loadMenu().subscribe({
+      next: () => {
+        this.router.navigateByUrl('/');
+      },
+    });
+  }
+
+  private startChallenge(res: LoginChallenge) {
+    this.challenge.set(res.challenge);
+    this.resendIn.set(res.resend_in);
+    this.stopResendTimer();
+    this.resendTimer = setInterval(() => {
+      this.resendIn.update((v) => Math.max(0, v - 1));
+      if (this.resendIn() === 0) this.stopResendTimer();
+    }, 1000);
+  }
+
+  private stopResendTimer() {
+    if (this.resendTimer) clearInterval(this.resendTimer);
+    this.resendTimer = null;
   }
 }

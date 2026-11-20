@@ -1,5 +1,42 @@
 <app-auth-layout>
 
+    @if (challenge()) {
+    <form [formGroup]="codeForm" (ngSubmit)="verifyCode()"
+        class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl p-8 flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 mt-6 lg:mt-0">
+
+        <fieldset [disabled]="isLoading()">
+
+            <h2 class="text-gray-900 dark:text-slate-100 text-lg mb-2 font-medium title-font">Verificación</h2>
+            <p class="text-sm text-gray-600 dark:text-slate-300 mb-4">Ingresa el código de 6 dígitos que enviamos a tu correo.</p>
+
+            <app-ui-form-field [controlName]="'code'" [label]="'Código'">
+                <app-ui-input formControlName="code" [id]="'code'" [placeholder]="'000000'" [control]="code" [large]="true"></app-ui-input>
+            </app-ui-form-field>
+
+            @if (errorMessage()) {
+                <app-ui-error-message>{{ errorMessage() }}</app-ui-error-message>
+            }
+
+            <div class="mb-4 flex justify-between text-sm">
+                <button type="button" (click)="cancelChallenge()"
+                    class="text-brand-400 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer">
+                    Volver
+                </button>
+                <button type="button" (click)="resendCode()" [disabled]="resendIn() > 0"
+                    class="text-brand-400 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">
+                    {{ resendIn() > 0 ? 'Reenviar código (' + resendIn() + 's)' : 'Reenviar código' }}
+                </button>
+            </div>
+
+        </fieldset>
+
+        <app-ui-form-action-btn [disabled]="isLoading()">
+            <app-ui-icon iconName="circleRight" [class]="'w-5 h-5'"></app-ui-icon>
+            {{isLoading()?'Verificando...':'Verificar'}}
+        </app-ui-form-action-btn>
+
+    </form>
+    } @else {
     <form [formGroup]="loginForm" (ngSubmit)="login()"
         class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl p-8 flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 mt-6 lg:mt-0">
 
@@ -7,8 +44,8 @@
 
             <h2 class="text-gray-900 dark:text-slate-100 text-lg mb-4 font-medium title-font">Iniciar sesión</h2>
 
-            <app-ui-form-field [controlName]="'username'" [label]="'Usuario'">
-                <app-ui-input formControlName="username" [id]="'username'" [placeholder]="'Usuario'" [control]="username" [large]="true"></app-ui-input>
+            <app-ui-form-field [controlName]="'username'" [label]="'Usuario o correo'">
+                <app-ui-input formControlName="username" [id]="'username'" [placeholder]="'Usuario o correo'" [control]="username" [large]="true"></app-ui-input>
             </app-ui-form-field>
 
             <app-ui-form-field [controlName]="'password'" [label]="'Contraseña'">
@@ -37,5 +74,6 @@
         </app-ui-form-action-btn>
 
     </form>
+    }
 
 </app-auth-layout>
