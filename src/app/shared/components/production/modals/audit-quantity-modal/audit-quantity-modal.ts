@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, EventEmitter, inject, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { BoxLayout } from '../../../layout/box-layout/box-layout';
@@ -26,7 +27,7 @@ const METERS_CONTROL = 'meters';
 @Component({
   selector: 'app-audit-quantity-modal',
   standalone: true,
-  imports: [BoxLayout, UiButton, UiFormField, UiLargeInput, ReactiveFormsModule, UiErrorMessage, UiSuccessMessage, ProgressBar],
+  imports: [BoxLayout, UiButton, UiFormField, UiLargeInput, ReactiveFormsModule, UiErrorMessage, UiSuccessMessage, ProgressBar, DecimalPipe],
   templateUrl: './audit-quantity-modal.html',
 })
 export class AuditQuantityModal {
@@ -76,7 +77,7 @@ export class AuditQuantityModal {
         // Other orders: kg/units required, meters unused.
         if (this.isKg()) {
           quantityControl.clearValidators();
-          metersControl.setValidators([Validators.required, Validators.min(0), this.integerValidator]);
+          metersControl.setValidators([Validators.required, Validators.min(1), this.integerValidator]);
         } else {
           quantityControl.setValidators([Validators.required, Validators.min(0), this.integerValidator]);
           metersControl.setValidators([Validators.min(0), this.twoDecimalsValidator]);
