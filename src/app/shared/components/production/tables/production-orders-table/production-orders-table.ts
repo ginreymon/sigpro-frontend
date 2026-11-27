@@ -35,6 +35,8 @@ export class ProductionOrdersTable {
   @Input() sizeTooltipLabel = 'Talla';
   // Hides the generic Total column (its footer sums the size cells, which may be in a different unit than the per-color totals).
   @Input() hideTotalColumn = false;
+  // Hides the per-size columns when customColumns replace them (CALANDRA: one synthetic row per color).
+  @Input() hideSizeColumns = false;
 
   @ContentChildren(TableTemplate) private templates!: QueryList<TableTemplate<Totals>>;
   protected templateMap = new Map<string, TemplateRef<TableTemplateContext<Totals>>>();

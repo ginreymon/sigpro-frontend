@@ -15,7 +15,7 @@ export interface AuditedColorQuantity {
   quantity: number;
   orderedQty: number;
   skuRowIds: number[];
-  // CALANDRA only: meters equivalent to `quantity` (kg). Omitted for other orders.
+  // CALANDRA only: whole meters typed by the auditor. Omitted for other orders.
   meters?: number | null;
 }
 
@@ -71,11 +71,18 @@ export class AuditQuantityModal {
     effect(() => {
       if (this.aqms.visible()) {
         const metersControl = this.quantityForm.get(METERS_CONTROL)!;
-        // Meters are mandatory for CALANDRA orders (kg unit) and unused otherwise.
-        if (this.isKg()) metersControl.addValidators(Validators.required);
-        else metersControl.removeValidators(Validators.required);
+        const quantityControl = this.quantityForm.get(QUANTITY_CONTROL)!;
+        // CALANDRA: only whole meters are typed; kg is not an input (it is sent as the color's ordered kg).
+        // Other orders: kg/units required, meters unused.
+        if (this.isKg()) {
+          quantityControl.clearValidators();
+          metersControl.setValidators([Validators.required, Validators.min(0), this.integerValidator]);
+        } else {
+          quantityControl.setValidators([Validators.required, Validators.min(0), this.integerValidator]);
+          metersControl.setValidators([Validators.min(0), this.twoDecimalsValidator]);
+        }
         this.quantityForm.reset({
-          [QUANTITY_CONTROL]: this.aqms.existingQuantity(),
+          [QUANTITY_CONTROL]: this.isKg() ? (this.colorData()?.total ?? 0) : this.aqms.existingQuantity(),
           [METERS_CONTROL]: this.aqms.existingMeters(),
         });
       }
@@ -125,7 +132,8 @@ export class AuditQuantityModal {
     if (!data) return;
     this.onSave.emit({
       color: data.color,
-      quantity: Number(this.quantityForm.value[QUANTITY_CONTROL]),
+      // CALANDRA keeps kg = ordered kg so matches/approval logic is unchanged.
+      quantity: this.isKg() ? data.total : Number(this.quantityForm.value[QUANTITY_CONTROL]),
       orderedQty: data.total,
       skuRowIds: data.skuRowIds,
       ...(this.isKg() ? { meters: Number(this.quantityForm.value[METERS_CONTROL]) } : {}),

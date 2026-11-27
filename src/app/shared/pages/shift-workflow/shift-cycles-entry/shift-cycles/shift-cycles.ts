@@ -20,6 +20,7 @@ import { filterByMachineType } from '../../../../../common/functions/additional-
 import { StampingRecordService } from '../../../../../services/stamping/stamping-record-service';
 import { AuditRecordService } from '../../../../../services/stamping/audit-record-service';
 import { AuditRecord } from '../../../../../models/stamping/audit-record';
+import { isProcessesOrder } from '../../../../../common/functions/processes-machine-type';
 import { ProductionContext } from '../../../../../models/production/production-context';
 import { BaseProductionOrderPage } from '../../../../../common/classes/base-production-order-page';
 import { parseSessionErrors } from '../../../../../common/functions/session-errors';
@@ -144,13 +145,14 @@ export class ShiftCycles extends BaseProductionOrderPage {
   // converted to kg in colorRows[].totals, so the column only displays it.
   stampingCustomColumns = computed<ProductionTableCustomColumn[]>(() => {
     if (this.usesProcessesSearch()) {
-      // kg and meters are different measures: ordered kg (ERP), audited kg and the meters
-      // typed during the audit each get their own column.
-      return [
-        { title: 'Kg', tooltip: 'Kg ordenados por color', templateName: 'kg' },
-        { title: 'Kg aud.', tooltip: 'Kg auditados por color', templateName: 'auditedKg' },
-        { title: 'Metros', tooltip: 'Metros registrados en la auditoría por color', templateName: 'auditedMeters' },
-      ];
+      // CALANDRA: Color + Kg (ERP) + Metros (audited_meters typed by the auditor, never derived from kg).
+      if (this.isCalandra()) {
+        return [
+          { title: 'Kg', tooltip: 'Kilogramos (kg) de la orden por color', templateName: 'kg' },
+          { title: 'Metros', tooltip: 'Metros (m) registrados en la auditoría por color', templateName: 'auditedMeters' },
+        ];
+      }
+      return [{ title: 'Metros', tooltip: 'Total en metros por color', templateName: 'kg' }];
     }
     if (this.totalStampingFactor() == null) return [];
     return [{ title: 'Piezas', tooltip: 'Piezas a estampar', templateName: 'piezas' }];
@@ -160,32 +162,33 @@ export class ShiftCycles extends BaseProductionOrderPage {
   // (CALANDRA), where they feed the "Kg aud." and "Metros" columns.
   private auditRecords = signal<AuditRecord[]>([]);
 
+  // CALANDRA (machineTypeId 4) — the only order type whose columns come from the audit records.
+  isCalandra = computed(() => isProcessesOrder(this.productionOrder()));
+
   override setDocument(doc: ProductionOrder | null): void {
     super.setDocument(doc);
     this.auditRecords.set([]);
-    if (!doc || !this.usesProcessesSearch()) return;
+    if (!doc || !isProcessesOrder(doc)) return;
     this.auditRecordService
       .all({ op_number: doc.documentNumber, op_rowid: doc.rowId, op_type: doc.documentType })
       .subscribe((records) => this.auditRecords.set(records));
   }
 
-  // null when the color has no saved audit (or no meters yet).
-  auditedKg(color: string): number | null {
-    return this.auditRecords().find((r) => r.color === color)?.audited_quantity ?? null;
-  }
-
+  // Meters the auditor typed for the color (persisted audited_meters, DECIMAL string from the API); null when not audited yet.
   auditedMeters(color: string): number | null {
     const meters = this.auditRecords().find((r) => r.color === color)?.audited_meters;
     return meters == null ? null : Number(meters);
   }
 
-  // Footer sums over the colors currently visible in the table.
-  sumAuditedKg(colors: { color: string }[]): number {
-    return colors.reduce((sum, c) => sum + (this.auditedKg(c.color) ?? 0), 0);
+  // Footer sum over the colors currently visible in the table; null when none has a value,
+  // so an unaudited order never shows a misleading 0.
+  sumAuditedMeters(colors: { color: string }[]): number | null {
+    return this.sumOf(colors, (c) => this.auditedMeters(c));
   }
 
-  sumAuditedMeters(colors: { color: string }[]): number {
-    return colors.reduce((sum, c) => sum + (this.auditedMeters(c.color) ?? 0), 0);
+  private sumOf(colors: { color: string }[], value: (color: string) => number | null): number | null {
+    const values = colors.map((c) => value(c.color)).filter((v): v is number => v !== null);
+    return values.length ? values.reduce((sum, v) => sum + v, 0) : null;
   }
 
   contextDocTypes = computed(() => this.context()?.docTypes ?? []);

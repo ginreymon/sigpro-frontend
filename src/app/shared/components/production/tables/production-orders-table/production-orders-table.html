@@ -19,7 +19,8 @@
                         </div>
                     </th>
 
-                    @for(size of sizes; track size ){
+                    @if(!hideSizeColumns){
+@for(size of sizes; track size ){
                     <th class="title-font tracking-wider font-medium text-center px-8">
                         <app-ui-tooltip-fixed [message]="`${sizeTooltipLabel} ${size}`">
                             <span
@@ -29,6 +30,8 @@
                         </app-ui-tooltip-fixed>
                     </th>
                     }
+}
+
 
                     @for(col of customColumns; track col.templateName){
                     <th class="title-font tracking-wider font-medium text-center px-8">
@@ -52,7 +55,8 @@
 
                     <td class="px-6 py-3 font-medium">{{ skuColor.color }}</td>
 
-                    @for(size of skuColor.skus; track size){
+                    @if(!hideSizeColumns){
+@for(size of skuColor.skus; track size){
                     <td class="text-center">
                         @if(!readOnly && size.skuRowId != 0){
                         <app-ui-table-button [intent]="getButtonIntent(size)" (onClick)="selectSKU(productionOrder.documentType, productionOrder.documentNumber, size.skuRowId)">
@@ -72,6 +76,8 @@
                         }
                     </td>
                     }
+}
+
 
                     @for(col of customColumns; track col.templateName){
                     <td class="text-center">
@@ -94,9 +100,12 @@
                 <tr>
                     <td class="px-6 py-3">TOTAL</td>
 
-                    @for(total of filteredTotalBySizes;track total.size){
+                    @if(!hideSizeColumns){
+@for(total of filteredTotalBySizes;track total.size){
                     <td class="text-center text-gray-900"> {{ total.orderedQty }} </td>
                     }
+}
+
 
                     @for(col of customColumns; track col.templateName){
                     <td class="text-center text-gray-900">
@@ -185,12 +194,24 @@
             }
         </div>
 
+        @if(customColumns.length > 1){
+        <!-- CALANDRA: the footer shows the totals of its two quantity columns (kg and meters). -->
+        @for(col of customColumns; track col.templateName){
+        <div class="flex justify-between items-center px-4 py-3 font-semibold text-gray-700 border-t border-gray-300">
+            <span>TOTAL {{ col.title }}</span>
+            <span class="font-bold text-gray-900">
+                <ng-container *ngTemplateOutlet="templateMap.get(col.templateName) ?? null; context: { $implicit: filteredGrandTotal, colorsTotal: filteredColorsTotal, colors: filteredSkuColors }"></ng-container>
+            </span>
+        </div>
+        }
+        } @else {
         <div class="flex justify-between items-center px-4 py-3 font-semibold text-gray-700 border-t border-gray-300">
             <span>{{ hideTotalColumn ? 'TOTAL (metros)' : 'TOTAL' }}</span>
             <span class="flex items-center gap-4">
                 <span class="font-bold text-gray-900">{{ (hideTotalColumn ? filteredColorsTotal : filteredGrandTotal).orderedQty }}</span>
             </span>
         </div>
+        }
 
     </div>
 
