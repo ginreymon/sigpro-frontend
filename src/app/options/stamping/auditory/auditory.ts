@@ -489,16 +489,20 @@ export class StampingAuditory extends BaseProductionOrderPage {
     // creates it with the one color.
     const finalRows = this.mergeWithCurrentRecords(row);
 
+    // CALANDRA kg come from the ERP as decimals (e.g. 248.2) but the audit columns are integers,
+    // so they are stored as whole kg; ordered and audited are rounded alike so they still match.
+    const whole = (n: number) => (this.quantityUnit() ? Math.round(n) : n);
+
     const payload: AuditRecordBulkPayload = {
       op_number: order.documentNumber,
       op_rowid: order.rowId,
       op_type: order.documentType,
-      total_ordered_quantity: finalRows.reduce((sum, r) => sum + r.orderedQty, 0),
+      total_ordered_quantity: finalRows.reduce((sum, r) => sum + whole(r.orderedQty), 0),
       colors: finalRows.map((r) => ({
         color: r.color,
         sku_rowids: r.skuRowIds,
-        ordered_quantity: r.orderedQty,
-        audited_quantity: r.quantity,
+        ordered_quantity: whole(r.orderedQty),
+        audited_quantity: whole(r.quantity),
         // Only CALANDRA sends meters; for the rest the key is omitted and the payload is unchanged.
         ...(r.meters !== undefined ? { audited_meters: r.meters } : {}),
       })),
@@ -514,10 +518,21 @@ export class StampingAuditory extends BaseProductionOrderPage {
           this.auditedOpsDirty = true;
           this.dialogService.openToast('Auditoría guardada', `Se registró la cantidad auditada de ${row.color}.`, 'check');
         },
-        error: () => {
-          this.dialogService.openToast('No se pudo guardar', 'Error al guardar la auditoría.', 'fail');
+        error: (err) => {
+          this.dialogService.openToast('No se pudo guardar', this.firstApiError(err) ?? 'Error al guardar la auditoría.', 'fail');
         },
       });
+  }
+
+  // First message of a DRF validation error ({colors: [{field: ['msg']}]}, {detail: 'msg'}); null if none.
+  private firstApiError(err: unknown): string | null {
+    const find = (v: unknown): string | null => {
+      if (typeof v === 'string') return v;
+      if (Array.isArray(v)) return v.map(find).find((m) => m) ?? null;
+      if (v && typeof v === 'object') return Object.values(v).map(find).find((m) => m) ?? null;
+      return null;
+    };
+    return find((err as { error?: unknown })?.error);
   }
 
   private mergeWithCurrentRecords(edited: AuditedColorQuantity): AuditedColorQuantity[] {

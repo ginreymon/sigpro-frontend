@@ -142,7 +142,8 @@ export class OrderSkuAuditTable {
   protected matchesTotal(row: OpColorRow): boolean | null {
     const record = this.auditByColor.get(row.color);
     if (!record) return null;
-    return record.audited_quantity === row.total;
+    // Processes quantities are decimal kg but audits store whole kg, so compare against the rounded total.
+    return record.audited_quantity === (this.unit ? Math.round(row.total) : row.total);
   }
 
   protected get colorFilterValues(): string[] {

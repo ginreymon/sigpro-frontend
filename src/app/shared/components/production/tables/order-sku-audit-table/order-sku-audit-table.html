@@ -26,12 +26,14 @@
                     </th>
                     }
 
-                    <th class="px-6 py-3 title-font tracking-wider font-medium text-right">Total@if(unit){ ({{ unit }})}</th>
+                    <th class="px-6 py-3 title-font tracking-wider font-medium text-right">@if(unit){Kg}@else{Total}</th>
 
-                    <th class="px-6 py-3 title-font tracking-wider font-medium text-right">Auditada@if(unit){ ({{ unit }})}</th>
+                    @if(!unit){
+                    <th class="px-6 py-3 title-font tracking-wider font-medium text-right">Auditada</th>
+                    }
 
                     @if(unit){
-                    <th class="px-6 py-3 title-font tracking-wider font-medium text-right">Metros (m)</th>
+                    <th class="px-6 py-3 title-font tracking-wider font-medium text-right">Metros</th>
                     }
 
                     @if(hasAnyAction){
@@ -52,6 +54,7 @@
 
                     <td class="px-6 py-3 text-right font-semibold">{{ row.total }}</td>
 
+                    @if(!unit){
                     <td class="px-6 py-3 text-right">
                         <div class="inline-flex items-center justify-end gap-2">
                             <span [class]="'font-semibold ' + (matchesTotal(row) === true ? 'text-green-600' : matchesTotal(row) === false ? 'text-red-600' : '')">
@@ -63,9 +66,10 @@
                             </app-ui-icon>
                         </div>
                     </td>
+                    }
 
                     @if(unit){
-                    <td class="px-6 py-3 text-right font-semibold">{{ auditedMeters(row.color) ?? '' }}</td>
+                    <td class="px-6 py-3 text-right font-semibold text-green-600">{{ auditedMeters(row.color) ?? '' }}</td>
                     }
 
                     @if(hasAnyAction){
@@ -94,7 +98,7 @@
                 </tr>
                 } @empty {
                 <tr>
-                    <td [attr.colspan]="displaySizes.length + 3 + (unit ? 1 : 0) + (hasAnyAction ? 1 : 0)">
+                    <td [attr.colspan]="displaySizes.length + 3 + (hasAnyAction ? 1 : 0)">
                         <div class="flex flex-col items-center justify-center min-h-36 gap-3 text-gray-300">
                             <app-ui-icon [iconName]="'magnifyingGlass'" class="h-12 w-12"></app-ui-icon>
                             <p class="text-sm text-gray-400 font-normal">No hay registros para mostrar</p>
@@ -114,6 +118,7 @@
 
                     <td class="px-6 py-3 text-right font-semibold">{{ formatTotal(footerTotal) }}</td>
 
+                    @if(!unit){
                     <td class="px-6 py-3 text-right">
                         <div class="inline-flex items-center justify-end gap-2">
                             <span [class]="'font-semibold ' + (footerMatchesTotal === true ? 'text-green-600' : footerMatchesTotal === false ? 'text-red-600' : '')">
@@ -125,9 +130,10 @@
                             </app-ui-icon>
                         </div>
                     </td>
+                    }
 
                     @if(unit){
-                    <td class="px-6 py-3 text-right font-semibold">{{ formatTotal(footerMeters) }}</td>
+                    <td class="px-6 py-3 text-right font-semibold text-green-600">{{ formatTotal(footerMeters) }}</td>
                     }
 
                     @if(hasAnyAction){
@@ -175,8 +181,9 @@
                     </div>
                     }
 
+                    @if(!unit){
                     <div class="flex justify-between items-center text-sm min-h-11 py-1.5">
-                        <span class="text-gray-500">Auditada@if(unit){ ({{ unit }})}</span>
+                        <span class="text-gray-500">Auditada</span>
                         <span class="inline-flex items-center gap-2">
                             <span [class]="'font-semibold ' + (matchesTotal(row) === true ? 'text-green-600' : matchesTotal(row) === false ? 'text-red-600' : '')">
                                 {{ auditedQty(row.color) ?? '' }}
@@ -187,11 +194,12 @@
                             </app-ui-icon>
                         </span>
                     </div>
+                    }
 
                     @if(unit){
                     <div class="flex justify-between items-center text-sm min-h-11 py-1.5">
-                        <span class="text-gray-500">Metros (m)</span>
-                        <span class="font-semibold">{{ auditedMeters(row.color) ?? '' }}</span>
+                        <span class="text-gray-500">Metros</span>
+                        <span class="font-semibold text-green-600">{{ auditedMeters(row.color) ?? '' }}</span>
                     </div>
                     }
 
@@ -232,6 +240,7 @@
             <span>Total@if(unit){ ({{ unit }})}</span>
             <span class="flex items-center gap-4">
                 <span>{{ formatTotal(footerTotal) }}</span>
+                @if(!unit){
                 <span class="text-gray-500 font-normal inline-flex items-center gap-1">
                     Auditada:
                     <span [class]="footerMatchesTotal === true ? 'text-green-600 font-semibold' : footerMatchesTotal === false ? 'text-red-600 font-semibold' : ''">
@@ -242,6 +251,7 @@
                         [class]="'h-4 w-4 inline-block ' + (footerMatchesTotal === true ? 'text-green-600' : footerMatchesTotal === false ? 'text-red-600' : 'invisible')">
                     </app-ui-icon>
                 </span>
+                }
             </span>
         </div>
 
