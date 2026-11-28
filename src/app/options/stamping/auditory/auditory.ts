@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { catchError, finalize, forkJoin, Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, finalize, forkJoin, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { WorkSpaceLayout } from '../../../layouts/work-space-layout/work-space-layout';
 import { UiTabs, TabItem } from '../../../shared/elements/ui-tabs/ui-tabs';
@@ -30,6 +30,8 @@ import { TableActionEvent } from '../../../common/interfaces/table-action-event'
 import { TableTemplate } from '../../../directives/table-template';
 import { SHIFT_CYCLES_CONFIG } from '../../../common/const/shift-cycles-config';
 import { getQuantityUnit } from '../../../common/functions/processes-machine-type';
+import { OrderNotAllowedError } from '../../../common/functions/order-visibility';
+import { UiErrorMessage } from '../../../shared/elements/ui-error-message/ui-error-message';
 
 const TABS: TabItem[] = [
   { key: 'tab1', label: 'Auditar OP' },
@@ -38,7 +40,7 @@ const TABS: TabItem[] = [
 
 @Component({
   selector: 'app-stamping-auditory',
-  imports: [WorkSpaceLayout, UiTabs, UiIcon, OrderHeader, OrderSkuAuditTable, OrderSearcher, UiButton, AuditQuantityModal, DataTable, TableTemplate, UiBadge, DatePipe, DecimalPipe, SideModalLayout, Metadata],
+  imports: [UiErrorMessage, WorkSpaceLayout, UiTabs, UiIcon, OrderHeader, OrderSkuAuditTable, OrderSearcher, UiButton, AuditQuantityModal, DataTable, TableTemplate, UiBadge, DatePipe, DecimalPipe, SideModalLayout, Metadata],
   templateUrl: './auditory.html',
 })
 export class StampingAuditory extends BaseProductionOrderPage {
@@ -46,8 +48,17 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // Same source as shift-cycles: stamping-orders/detail already carries everything, so the generic
   // production-orders/detail is not requested on the deep-link path. Processes machines (CALANDRA)
   // are detected from the SAM machine type and loaded from production-orders/processes.
+  // getOrderByMachineType enforces the SHOW_ALL_PRODUCTION_ORDERS rule; the context swallows loader errors, so the
+  // reason an order was refused is kept here to show it next to the searcher.
+  protected orderNotAllowedMessage = signal<string | null>(null);
+
   protected override orderLoader = (docType: string, docNumber: number) =>
-    this.opStampingService.getOrderByMachineType(docType, docNumber);
+    this.opStampingService.getOrderByMachineType(docType, docNumber).pipe(
+      catchError((err) => {
+        if (err instanceof OrderNotAllowedError) this.orderNotAllowedMessage.set(err.message);
+        return throwError(() => err);
+      }),
+    );
 
   // OP search here is by number only, across doc types — same traceability
   // lookup used by the stamping module's shift-cycles searcher.
@@ -227,6 +238,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
   protected override beforeLoad(): void {
     this.activeTab.set('tab1');
+    this.orderNotAllowedMessage.set(null);
   }
 
   onTabChange(key: string): void {

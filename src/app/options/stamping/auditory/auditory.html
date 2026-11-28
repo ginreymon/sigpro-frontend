@@ -5,6 +5,10 @@
       <app-ui-tabs [tabs]="tabs" [activeKey]="activeTab()" [variant]="'raised'" class="w-full" (tabChange)="onTabChange($event)" />
     </div>
 
+    @if (!productionOrder() && !isLoading() && activeTab() === 'tab1' && orderNotAllowedMessage()) {
+      <app-ui-error-message class="mt-2">{{ orderNotAllowedMessage() }}</app-ui-error-message>
+    }
+
     @if (!productionOrder() && !isLoading() && activeTab() === 'tab1') {
       <app-order-searcher [preloadedDocTypes]="contextDocTypes()" [traceabilityMode]="searchByNumberOnly" [numberOnlySearch]="searchByNumberOnly" [useStampingDetail]="true" [resolveByMachineType]="true" (onFoundDoc)="setDocument($event)" class="mt-2"></app-order-searcher>
     }

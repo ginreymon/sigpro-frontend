@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { map, Observable, of, switchMap } from 'rxjs';
+import { AppConfigService } from '../core/app-config-service';
+import { isOrderStatusAllowed, OrderNotAllowedError } from '../../common/functions/order-visibility';
 import { isProcessesOrder } from '../../common/functions/processes-machine-type';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -37,7 +39,7 @@ export class OPStampingService {
     return `${environment.BASE_API_URL}/stamping`;
   }
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private appConfig: AppConfigService) {}
 
   getOrderDetail(docType: string, docNumber: number): Observable<StampingOrderDetail> {
     const params = new HttpParams().set('type', docType).set('number', docNumber);
@@ -46,11 +48,20 @@ export class OPStampingService {
 
   // Loads the stamping detail (its referenceSams carry the machine type) and, when the order belongs
   // to a processes machine (e.g. CALANDRA), reloads it from production-orders/processes. Works for OP and OPT.
+  // Also enforces the SHOW_ALL_PRODUCTION_ORDERS rule (see order-visibility.ts), so a direct URL cannot open an
+  // order the manual search would hide; it fails with OrderNotAllowedError.
   getOrderByMachineType(docType: string, docNumber: number): Observable<StampingOrderDetail> {
-    return this.getOrderDetail(docType, docNumber).pipe(
+    return this.appConfig.load().pipe(
+      switchMap(() => this.getOrderDetail(docType, docNumber)),
       switchMap((detail) =>
         isProcessesOrder(detail) ? this.getProductionOrderProcesses(docType, docNumber) : of(detail),
       ),
+      map((order) => {
+        if (!isOrderStatusAllowed(order.docStatus, this.appConfig.showAllProductionOrders)) {
+          throw new OrderNotAllowedError();
+        }
+        return order;
+      }),
     );
   }
 
