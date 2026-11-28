@@ -32,7 +32,7 @@ import { SHIFT_CYCLES_CONFIG } from '../../../common/const/shift-cycles-config';
 import { getQuantityUnit } from '../../../common/functions/processes-machine-type';
 
 const TABS: TabItem[] = [
-  { key: 'tab1', label: 'Orden OP' },
+  { key: 'tab1', label: 'Auditar OP' },
   { key: 'tab2', label: 'Auditorías' },
 ];
 
@@ -69,9 +69,10 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // already confirmed, which changes its Auditada/Resultado columns).
   // confirmAuditBlock/deleteAuditBlock refresh the list themselves already,
   // so this flag only needs setting from the color-edit path.
-  private auditedOpsDirty = false;
+  // The audited-ops list is lazy: it is fetched the first time tab2 is opened and again only after a change.
+  private auditedOpsDirty = true;
 
-  // Unpaged full set for the loaded OP — feeds the "Orden OP" tab's
+  // Unpaged full set for the loaded OP — feeds the "Auditar OP" tab's
   // Auditada/Estado columns, which must see every color regardless of any
   // pager.
   protected auditRecordsAll = signal<AuditRecord[]>([]);
@@ -116,7 +117,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
   });
 
   // "Auditoría" tab — global list of every OP already confirmed
-  // (is_audited=True), independent of whichever OP is loaded in "Orden OP".
+  // (is_audited=True), independent of whichever OP is loaded in "Auditar OP".
   // Most recently audited first (backend orders by -updated_at).
   protected auditedOpsResponse = signal<PaginatedResponse<AuditedOpSummary> | null>(null);
   private auditedOpsPage = 1;
@@ -211,7 +212,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
     return Math.round((totalAudited / totalOrdered) * 100);
   });
 
-  // "Orden OP" tab table — row-level edit opens the same per-color audit
+  // "Auditar OP" tab table — row-level edit opens the same per-color audit
   // modal as the "Auditoría" tab, whether that color has been audited yet or not.
   // Once the audit is confirmed (isConfirmed), it's locked — no more edits,
   // so the whole Acciones column (edit + one-click check) disappears.
@@ -230,15 +231,13 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
   onTabChange(key: string): void {
     this.activeTab.set(key);
-    if (key === 'tab2' && this.auditedOpsDirty) {
-      this.auditedOpsDirty = false;
-      this.loadAuditedOps();
-    }
+    if (key === 'tab2' && this.auditedOpsDirty) this.loadAuditedOps();
   }
 
-  override ngOnInit(): void {
-    super.ngOnInit();
-    this.loadAuditedOps();
+  // After a change: reload now if tab2 is visible, otherwise on its next activation.
+  private refreshAuditedOps(): void {
+    this.auditedOpsDirty = true;
+    if (this.activeTab() === 'tab2') this.loadAuditedOps();
   }
 
   goToSearch(): void {
@@ -253,7 +252,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
     this.loadOrderExtras(doc);
   }
 
-  // Loads everything the "Orden OP" tab needs for a newly-found OP —
+  // Loads everything the "Auditar OP" tab needs for a newly-found OP —
   // audit status, per-color records, and the stamping order detail (for
   // "Piezas a estampar") — as one combined request so the loader stays
   // visible until all three resolve, instead of hiding as soon as the
@@ -283,7 +282,11 @@ export class StampingAuditory extends BaseProductionOrderPage {
     this.auditRecordService
       .getAuditedOps(this.auditedOpsLimit, offset, this.auditedOpsSearchTerm)
       .pipe(finalize(() => this.wslService.end()))
-      .subscribe((res) => this.auditedOpsResponse.set(res));
+      .subscribe({
+        next: (res) => this.auditedOpsResponse.set(res),
+        // Keep it dirty so returning to the tab retries.
+        error: () => (this.auditedOpsDirty = true),
+      });
   }
 
   auditedOpsPagerHandler(value: { page: number; pageSize: number }): void {
@@ -341,9 +344,9 @@ export class StampingAuditory extends BaseProductionOrderPage {
           .pipe(finalize(() => this.loaderService.hideLoader()))
           .subscribe({
             next: () => {
-              this.loadAuditedOps();
+              this.refreshAuditedOps();
 
-              // The deleted block might be the one currently loaded in "Orden OP".
+              // The deleted block might be the one currently loaded in "Auditar OP".
               const current = this.productionOrder();
               if (current && current.documentNumber === row.op_number && current.documentType === row.op_type) {
                 this.auditRecordsAll.set([]);
@@ -351,8 +354,8 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
               this.dialogService.openToast('Auditoría eliminada', `Se eliminó la auditoría de la OP ${row.op_number}.`, 'check');
             },
-            error: () => {
-              this.dialogService.openToast('No se pudo eliminar', 'Error al eliminar la auditoría.', 'fail');
+            error: (err) => {
+              this.dialogService.openToast('No se pudo eliminar', this.firstApiError(err) ?? 'Error al eliminar la auditoría.', 'fail');
             },
           });
       },
@@ -436,11 +439,11 @@ export class StampingAuditory extends BaseProductionOrderPage {
           .subscribe({
             next: () => {
               this.auditRecordsAll.set([]);
-              this.loadAuditedOps();
+              this.refreshAuditedOps();
               this.dialogService.openToast('Auditoría eliminada', `Se eliminó la auditoría de la OP ${order.documentNumber}.`, 'check');
             },
-            error: () => {
-              this.dialogService.openToast('No se pudo eliminar', 'Error al eliminar la auditoría.', 'fail');
+            error: (err) => {
+              this.dialogService.openToast('No se pudo eliminar', this.firstApiError(err) ?? 'Error al eliminar la auditoría.', 'fail');
             },
           });
       },
@@ -458,9 +461,9 @@ export class StampingAuditory extends BaseProductionOrderPage {
       .subscribe({
         next: (records) => {
           this.auditRecordsAll.set(records);
-          this.loadAuditedOps();
-          this.dialogService.openToast('Auditoría confirmada', `Se confirmó la auditoría de la OP ${order.documentNumber}.`, 'check');
           this.activeTab.set('tab2');
+          this.refreshAuditedOps();
+          this.dialogService.openToast('Auditoría confirmada', `Se confirmó la auditoría de la OP ${order.documentNumber}.`, 'check');
         },
         error: (err) => {
           const message = err?.error?.audited_meters ?? 'Error al confirmar la auditoría.';
