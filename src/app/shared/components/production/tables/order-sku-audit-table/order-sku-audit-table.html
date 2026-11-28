@@ -76,9 +76,9 @@
                     <td class="px-6 py-3">
                         <div class="inline-flex items-center justify-center gap-3 w-full">
                             @if(checkEnabled){
-                            <app-ui-tooltip [message]="'Aprobar'">
-                                <button class="cursor-pointer" (click)="checkHandler(row)">
-                                    <app-ui-icon [iconName]="'circleCheck'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (matchesTotal(row) === true ? 'text-brand-400 hover:text-brand-600' : 'text-gray-300')"></app-ui-icon>
+                            <app-ui-tooltip [message]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'">
+                                <button [class.cursor-pointer]="matchesTotal(row) !== true && !checkBusy" [class.cursor-default]="matchesTotal(row) === true || checkBusy" [disabled]="matchesTotal(row) === true || checkBusy" (click)="checkHandler(row)">
+                                    <app-ui-icon [iconName]="'circleCheck'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (matchesTotal(row) === true ? 'text-brand-400' : 'text-gray-300')"></app-ui-icon>
                                 </button>
                             </app-ui-tooltip>
                             }

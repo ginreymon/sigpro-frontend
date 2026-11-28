@@ -89,6 +89,8 @@ export class OrderSkuAuditTable {
   // table and always pairs with edit (no independent enable/tooltip config
   // needed for a single caller).
   @Input() checkEnabled = false;
+  // True while an approval is being saved: every check button is disabled but stays rendered.
+  @Input() checkBusy = false;
   @Output() onCheckRow = new EventEmitter<OpColorRow>();
 
   protected get filteredRows(): OpColorRow[] {
@@ -185,6 +187,7 @@ export class OrderSkuAuditTable {
   }
 
   protected checkHandler(row: OpColorRow): void {
+    if (this.checkBusy || this.matchesTotal(row) === true) return;
     this.onCheckRow.emit(row);
   }
 }
