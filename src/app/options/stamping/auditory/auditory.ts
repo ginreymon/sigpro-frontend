@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { catchError, finalize, forkJoin, of, switchMap } from 'rxjs';
+import { catchError, finalize, forkJoin, Observable, of, switchMap, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { WorkSpaceLayout } from '../../../layouts/work-space-layout/work-space-layout';
 import { UiTabs, TabItem } from '../../../shared/elements/ui-tabs/ui-tabs';
@@ -398,23 +398,26 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
     this.checkInFlight = true;
     this.loaderService.showLoader();
+    // One pipeline for the whole approval: the loader hides only after the save response has
+    // refreshed the table, so it never disappears while stale audit data is on screen.
     this.auditRecordService
       .all({ op_number: order.documentNumber, op_rowid: order.rowId, op_type: order.documentType })
-      .pipe(finalize(() => this.loaderService.hideLoader()))
-      .subscribe({
-        next: (records) => {
+      .pipe(
+        switchMap((records) => {
           this.currentAuditRecords = records;
           const quantity = Number(match.totals?.orderedQty) || 0;
-          this.onAuditQuantitySaved({
+          return this.saveAuditRow(order, {
             color: match.color,
             quantity,
             orderedQty: quantity,
             skuRowIds: match.skus.map((s) => s.skuRowId),
           });
-        },
+        }),
+        finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }),
+      )
+      .subscribe({
         error: (err) => {
-          this.checkInFlight = false;
-          this.dialogService.openToast('No se pudo auditar', this.firstApiError(err) ?? 'Error al cargar la auditoría.', 'fail');
+          this.dialogService.openToast('No se pudo auditar', this.firstApiError(err) ?? 'Error al guardar la auditoría.', 'fail');
         },
       });
   }
@@ -473,6 +476,20 @@ export class StampingAuditory extends BaseProductionOrderPage {
     const order = this.productionOrder();
     if (!order) return;
 
+    this.loaderService.showLoader();
+    this.saveAuditRow(order, row)
+      .pipe(finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }))
+      .subscribe({
+        error: (err) => {
+          this.dialogService.openToast('No se pudo guardar', this.firstApiError(err) ?? 'Error al guardar la auditoría.', 'fail');
+        },
+      });
+  }
+
+  // Saves one color through replaceBulk and refreshes the table from its response, which is the full
+  // replaced block in the same shape as audit-records/all, so no extra GET is needed. The state is
+  // only updated after the backend confirms the save; on error nothing changes.
+  private saveAuditRow(order: ProductionOrder, row: AuditedColorQuantity): Observable<AuditRecord[]> {
     // The modal only carries the edited color — merge it back into the full
     // set fetched when it was opened so replaceBulk (which replaces the
     // whole block, not a single row) doesn't drop the other colors. When the
@@ -499,24 +516,13 @@ export class StampingAuditory extends BaseProductionOrderPage {
       })),
     };
 
-    this.loaderService.showLoader();
-    this.auditRecordService
-      .replaceBulk(payload)
-      // Refresh inside the same pipe so the loader stays up until the table data arrives.
-      .pipe(
-        switchMap(() => this.auditRecordService.all({ op_number: order.documentNumber, op_rowid: order.rowId, op_type: order.documentType })),
-        finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }),
-      )
-      .subscribe({
-        next: (records) => {
-          this.auditRecordsAll.set(records);
-          this.auditedOpsDirty = true;
-          this.dialogService.openToast('Auditoría guardada', `Se registró la cantidad auditada de ${row.color}.`, 'check');
-        },
-        error: (err) => {
-          this.dialogService.openToast('No se pudo guardar', this.firstApiError(err) ?? 'Error al guardar la auditoría.', 'fail');
-        },
-      });
+    return this.auditRecordService.replaceBulk(payload).pipe(
+      tap((records) => {
+        this.auditRecordsAll.set(records);
+        this.auditedOpsDirty = true;
+        this.dialogService.openToast('Auditoría guardada', `Se registró la cantidad auditada de ${row.color}.`, 'check');
+      }),
+    );
   }
 
   // First message of a DRF validation error ({colors: [{field: ['msg']}]}, {detail: 'msg'}); null if none.
