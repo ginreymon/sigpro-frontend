@@ -1,4 +1,5 @@
-import { Component, Input, OnDestroy, Signal, signal } from '@angular/core';
+import { Component, computed, effect, Input, OnDestroy, Signal, signal } from '@angular/core';
+import { LoaderService } from '../../services/common/loader-service';
 import { LocationOption } from '../../common/classes/location-option';
 import { WorkSpaceLoaderService } from '../../services/common/work-space-loader-service';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -37,14 +38,33 @@ export class WorkSpaceLayout extends LocationOption implements OnDestroy {
     this.showSideContent.set(value);
   }
 
+  /** True once the first load finished; later loads show the app loader instead of the skeleton. */
+  private initialLoaded = signal(false);
+  private backgroundLoaderShown = false;
+  /** Skeleton is reserved for the initial load of the page. */
+  showSkeleton = computed(() => this.isLoading() && !this.initialLoaded());
+
   constructor(
     private wslService: WorkSpaceLoaderService,
     private wsLayoutService: WorkSpaceLayoutService,
+    private loaderService: LoaderService,
   ) {
     super();
 
     this.isLoading = toSignal(this.wslService.isLoading$, {
       initialValue: false,
+    });
+
+    effect(() => {
+      if (this.isLoading()) {
+        if (this.initialLoaded() && !this.backgroundLoaderShown) {
+          this.backgroundLoaderShown = true;
+          this.loaderService.showLoader();
+        }
+        return;
+      }
+      this.initialLoaded.set(true);
+      this.releaseBackgroundLoader();
     });
 
     this.showHeader = toSignal(this.wsLayoutService.showHeader$, {
@@ -58,6 +78,13 @@ export class WorkSpaceLayout extends LocationOption implements OnDestroy {
 
   ngOnDestroy() {
     this.resizeSub.unsubscribe();
+    this.releaseBackgroundLoader();
+  }
+
+  private releaseBackgroundLoader() {
+    if (!this.backgroundLoaderShown) return;
+    this.backgroundLoaderShown = false;
+    this.loaderService.hideLoader();
   }
 
   toggleHeader() {
