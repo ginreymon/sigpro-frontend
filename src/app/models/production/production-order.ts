@@ -26,4 +26,6 @@ export interface ProductionOrder extends BaseDocument, BaseProduct, AuditInfo {
   // single machine type.
   machineTypeId?: number | null;
   machineTypeName?: string | null;
+  // Only present when resolved via production-orders/processes: meters per kg (core_app_setting FABRIC_SHRINKAGE).
+  fabricShrinkage?: number | null;
 }

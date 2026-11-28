@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, effect, EventEmitter, inject, Output } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidatorFn, ValidationErrors, Validators } from '@angular/forms';
 import { BoxLayout } from '../../../layout/box-layout/box-layout';
 import { UiButton } from '../../../../elements/ui-button/ui-button';
 import { UiFormField } from '../../../../elements/ui-form-field/ui-form-field';
@@ -23,6 +23,26 @@ export interface AuditedColorQuantity {
 const PACKAGE_SIZE = 80;
 const QUANTITY_CONTROL = 'quantity';
 const METERS_CONTROL = 'meters';
+// CALANDRA: allowed deviation of the actual factor (meters / kg) from fabricShrinkage.
+const FACTOR_TOLERANCE = 0.2;
+// Absorbs floating-point noise at the inclusive bounds.
+const EPSILON = 1e-9;
+
+export interface MeterRange {
+  min: number;
+  max: number;
+}
+
+// Inclusive range check on the entered integer meters; no-op while there is no range or no value.
+export function metersRangeValidator(getRange: () => MeterRange | null): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const range = getRange();
+    const value = control.value;
+    if (!range || value === null || value === undefined || value === '') return null;
+    const meters = Number(value);
+    return meters >= range.min - EPSILON && meters <= range.max + EPSILON ? null : { outOfRange: true };
+  };
+}
 
 @Component({
   selector: 'app-audit-quantity-modal',
@@ -44,6 +64,15 @@ export class AuditQuantityModal {
   protected isEditMode = computed(() => this.aqms.existingQuantity() !== null);
   // Processes orders (CALANDRA) are audited in kg; the package split only applies to units.
   protected isKg = computed(() => getQuantityUnit(this.productionOrder()) === 'kg');
+
+  // CALANDRA only: allowed meters = kg × (fabricShrinkage ± FACTOR_TOLERANCE), i.e. |meters / kg − shrinkage| ≤ tolerance.
+  // Null when not applicable.
+  protected meterRange = computed<MeterRange | null>(() => {
+    const shrinkage = Number(this.productionOrder()?.fabricShrinkage);
+    const kg = this.colorData()?.total ?? 0;
+    if (!this.isKg() || !(shrinkage > 0) || !(kg > 0)) return null;
+    return { min: kg * (shrinkage - FACTOR_TOLERANCE), max: kg * (shrinkage + FACTOR_TOLERANCE) };
+  });
 
   // The single color being audited — never the full order color set.
   protected colorData = computed(() => {
@@ -77,7 +106,7 @@ export class AuditQuantityModal {
         // Other orders: kg/units required, meters unused.
         if (this.isKg()) {
           quantityControl.clearValidators();
-          metersControl.setValidators([Validators.required, Validators.min(1), this.integerValidator]);
+          metersControl.setValidators([Validators.required, Validators.min(1), this.integerValidator, metersRangeValidator(() => this.meterRange())]);
         } else {
           quantityControl.setValidators([Validators.required, Validators.min(0), this.integerValidator]);
           metersControl.setValidators([Validators.min(0), this.twoDecimalsValidator]);

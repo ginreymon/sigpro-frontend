@@ -24,6 +24,14 @@
                         <span right-addon class="text-gray-500">m</span>
                     </app-ui-large-input>
                 </app-ui-form-field>
+                <p class="w-full -mt-1 mb-2 text-xs text-gray-600">
+                    Los metros ingresados deben corresponder al peso registrado y al factor de rendimiento de la tela.
+                </p>
+                @if (quantityForm.get(metersControlName)?.hasError('outOfRange')) {
+                <app-ui-error-message class="w-full">
+                    Cantidad de metros no válida. Verifique el peso registrado y el factor de rendimiento de la tela.
+                </app-ui-error-message>
+                }
                 }
             </fieldset>
         </form>
