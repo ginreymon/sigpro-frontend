@@ -11,8 +11,9 @@
                             <span>Color SKU</span>
                             <button
                                 type="button"
+                                aria-label="Filtrar por color"
                                 (click)="toggleColorFilterDropdown($event)"
-                                [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isColorFilterActive ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')">
+                                [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (isColorFilterActive ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')">
                                 <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                             </button>
                         </div>
@@ -77,7 +78,7 @@
                         <div class="inline-flex items-center justify-center gap-3 w-full">
                             @if(checkEnabled){
                             <app-ui-tooltip [message]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'">
-                                <button [class.cursor-pointer]="matchesTotal(row) !== true && !checkBusy" [class.cursor-default]="matchesTotal(row) === true || checkBusy" [disabled]="matchesTotal(row) === true || checkBusy" (click)="checkHandler(row)">
+                                <button class="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200" [attr.aria-label]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'" [class.cursor-pointer]="matchesTotal(row) !== true && !checkBusy" [class.cursor-default]="matchesTotal(row) === true || checkBusy" [disabled]="matchesTotal(row) === true || checkBusy" (click)="checkHandler(row)">
                                     <app-ui-icon [iconName]="'circleCheck'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (matchesTotal(row) === true ? 'text-brand-400' : 'text-gray-300')"></app-ui-icon>
                                 </button>
                             </app-ui-tooltip>
@@ -85,7 +86,7 @@
                             @for(key of actionKeys; track key){
                                 @if(_actions[key].enabled){
                                 <app-ui-tooltip [message]="_actions[key].toolTip!">
-                                    <button class="cursor-pointer" (click)="actionHandler(row, key)">
+                                    <button class="cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200" [attr.aria-label]="_actions[key].toolTip" (click)="actionHandler(row, key)">
                                         <app-ui-icon [iconName]="_actions[key].iconName!" [class]="'h-5 w-5'" [appUiIconState]="false"></app-ui-icon>
                                     </button>
                                 </app-ui-tooltip>
@@ -152,8 +153,9 @@
                 <span>Color SKU</span>
                 <button
                     type="button"
+                    aria-label="Filtrar por color"
                     (click)="toggleColorFilterDropdown($event)"
-                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isColorFilterActive ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')">
+                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (isColorFilterActive ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')">
                     <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                 </button>
             </span>
@@ -208,16 +210,16 @@
                         <span class="text-gray-500">Acciones</span>
                         <div class="inline-flex items-center gap-3">
                             @if(checkEnabled){
-                            <app-ui-tooltip [message]="'Auditar con la cantidad estipulada'">
-                                <button class="cursor-pointer" (click)="checkHandler(row)">
-                                    <app-ui-icon [iconName]="'check'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (matchesTotal(row) === true ? 'text-brand-400 hover:text-brand-600' : 'text-gray-300')"></app-ui-icon>
+                            <app-ui-tooltip [message]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'">
+                                <button class="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200" [attr.aria-label]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'" [class.cursor-pointer]="matchesTotal(row) !== true && !checkBusy" [class.cursor-default]="matchesTotal(row) === true || checkBusy" [disabled]="matchesTotal(row) === true || checkBusy" (click)="checkHandler(row)">
+                                    <app-ui-icon [iconName]="'circleCheck'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (matchesTotal(row) === true ? 'text-brand-400' : 'text-gray-300')"></app-ui-icon>
                                 </button>
                             </app-ui-tooltip>
                             }
                             @for(key of actionKeys; track key){
                                 @if(_actions[key].enabled){
                                 <app-ui-tooltip [message]="_actions[key].toolTip!">
-                                    <button class="cursor-pointer" (click)="actionHandler(row, key)">
+                                    <button class="cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200" [attr.aria-label]="_actions[key].toolTip" (click)="actionHandler(row, key)">
                                         <app-ui-icon [iconName]="_actions[key].iconName!" [class]="'h-5 w-5'" [appUiIconState]="false"></app-ui-icon>
                                     </button>
                                 </app-ui-tooltip>
