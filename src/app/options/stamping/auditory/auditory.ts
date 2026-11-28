@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { catchError, finalize, forkJoin, of } from 'rxjs';
+import { catchError, finalize, forkJoin, of, switchMap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { WorkSpaceLayout } from '../../../layouts/work-space-layout/work-space-layout';
 import { UiTabs, TabItem } from '../../../shared/elements/ui-tabs/ui-tabs';
@@ -276,15 +276,6 @@ export class StampingAuditory extends BaseProductionOrderPage {
       });
   }
 
-  private loadAllAuditRecords(): void {
-    const order = this.productionOrder();
-    if (!order) return;
-
-    this.auditRecordService
-      .all({ op_number: order.documentNumber, op_rowid: order.rowId, op_type: order.documentType })
-      .subscribe((records) => this.auditRecordsAll.set(records));
-  }
-
   private loadAuditedOps(): void {
     this.auditedOpsDirty = false;
     const offset = (this.auditedOpsPage - 1) * this.auditedOpsLimit;
@@ -511,10 +502,14 @@ export class StampingAuditory extends BaseProductionOrderPage {
     this.loaderService.showLoader();
     this.auditRecordService
       .replaceBulk(payload)
-      .pipe(finalize(() => this.loaderService.hideLoader()))
+      // Refresh inside the same pipe so the loader stays up until the table data arrives.
+      .pipe(
+        switchMap(() => this.auditRecordService.all({ op_number: order.documentNumber, op_rowid: order.rowId, op_type: order.documentType })),
+        finalize(() => this.loaderService.hideLoader()),
+      )
       .subscribe({
-        next: () => {
-          this.loadAllAuditRecords();
+        next: (records) => {
+          this.auditRecordsAll.set(records);
           this.auditedOpsDirty = true;
           this.dialogService.openToast('Auditoría guardada', `Se registró la cantidad auditada de ${row.color}.`, 'check');
         },
