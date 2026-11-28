@@ -7,22 +7,26 @@
   } @else {
     @if (!isOrderCompleted) {
       <div class="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3 shadow-sm">
-        <p class="text-xs text-slate-500 mb-2">Ingresa las unidades estampadas en este registro. <span class="font-medium text-red-600">* Obligatorio</span></p>
-        <app-ui-form-field [controlName]="'completed_quantity'" [label]="'Cantidad producida'">
+        <p class="text-xs text-slate-500 mb-2">{{ inMeters ? 'Ingresa los metros producidos en este registro.' : 'Ingresa las unidades estampadas en este registro.' }} <span class="font-medium text-red-600">* Obligatorio</span></p>
+        <app-ui-form-field [controlName]="'completed_quantity'" [label]="inMeters ? 'Metros producidos' : 'Cantidad producida'">
           @if (usesProcessesSearch) {
             <app-ui-decimal-input [formControl]="completedQuantityControl" [placeholder]="'Máx: ' + totalPendingQuantity" [hasAddon]="true">
               <span right-addon>Estampadas: {{ totalStampedQuantity }}</span>
             </app-ui-decimal-input>
           } @else {
-            <app-ui-large-input [type]="'number'" [formControl]="completedQuantityControl" [placeholder]="'Máx: ' + totalPendingQuantity" [hasAddon]="true">
-              <span right-addon>Estampadas: {{ totalStampedQuantity }}</span>
+            <app-ui-large-input [type]="'number'" [formControl]="completedQuantityControl" [placeholder]="inMeters ? 'Máx: ' + totalPendingQuantity + ' m' : 'Máx: ' + totalPendingQuantity" [hasAddon]="true">
+              <span right-addon>{{ inMeters ? 'Estampados: ' + totalStampedQuantity + ' m' : 'Estampadas: ' + totalStampedQuantity }}</span>
             </app-ui-large-input>
           }
         </app-ui-form-field>
 
         @if (exceedsMaxError) {
           <app-ui-error-message>
-            La cantidad ({{ exceedsMaxError.total }}) supera lo pendiente por estampar ({{ exceedsMaxError.max }}).
+            @if (inMeters) {
+              Los metros ({{ exceedsMaxError.total }} m) superan lo pendiente por estampar ({{ exceedsMaxError.max }} m).
+            } @else {
+              La cantidad ({{ exceedsMaxError.total }}) supera lo pendiente por estampar ({{ exceedsMaxError.max }}).
+            }
           </app-ui-error-message>
         }
       </div>

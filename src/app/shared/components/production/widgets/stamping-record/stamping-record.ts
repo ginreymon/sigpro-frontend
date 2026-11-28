@@ -13,6 +13,7 @@ import { StampingReferenceSam } from '../../../../../models/stamping/stamping-re
 import { StampingRecord as StampingRecordPayload } from '../../../../../models/stamping/stamping-record';
 import { SHIFT_CYCLES_CONFIG } from '../../../../../common/const/shift-cycles-config';
 import { AppConfigService } from '../../../../../services/core/app-config-service';
+import { getAuditedMetersTotal, isProcessesOrder } from '../../../../../common/functions/processes-machine-type';
 
 @Component({
   selector: 'app-stamping-record',
@@ -62,8 +63,32 @@ export class StampingRecord {
   // SAM es un proceso independiente, así que uno solo no basta para cerrar la OP.
   // Declarado antes de recordForm: su validador corre de forma síncrona al
   // construirse el FormGroup y ya necesita leer isOrderCompleted en ese momento.
+  // CALANDRA works in meters: the order is the audited meters total and what is already registered
+  // is the sum of stamped_qty of its SAMs (already meters). Must not call referenceSamsSnapshot()
+  // before the order is loaded (subclass fields are not ready while the form is being built).
+  protected isMetersOrder = computed(() => isProcessesOrder(this.dataService.orderDetail()));
+
+  // Audited meters total of a CALANDRA order; null when it has none (not audited with meters).
+  protected auditedMetersTotal = computed(() => getAuditedMetersTotal(this.dataService.orderDetail()));
+
+  // CALANDRA order that cannot be registered yet: no audited meters.
+  protected metersNotAudited = computed(() => this.isMetersOrder() && this.auditedMetersTotal() == null);
+
+  protected get metersRegistered(): number {
+    return this.referenceSamsSnapshot().reduce((sum, sam) => sum + (Number(sam.stamped_qty) || 0), 0);
+  }
+
+  // Meters still allowed to register (never negative); 0 when the order has no audited meters.
+  protected get metersPending(): number {
+    return Math.max(0, (this.auditedMetersTotal() ?? 0) - this.metersRegistered);
+  }
+
   protected isOrderCompleted = computed(() => {
     const detail = this.dataService.orderDetail();
+    if (detail && this.isMetersOrder()) {
+      const total = this.auditedMetersTotal();
+      return total != null && total > 0 && this.metersPending <= 0;
+    }
     const sams = detail?.referenceSams ?? [];
     if (!detail || Number(detail.orderedQty) <= 0 || sams.length === 0) return false;
     return sams.every((sam) => Number(sam.pending_qty) <= 0);
@@ -101,7 +126,10 @@ export class StampingRecord {
     const q = this.referencesSearchText().toLowerCase().trim();
     // Un SAM ya completo (sin pendiente) no se puede seguir registrando —
     // se quita de la lista de selección en vez de mostrarlo inactivo.
-    const list = this.referenceSamsSnapshot().filter((item) => Number(item.pending_qty) > 0);
+    // CALANDRA: pending_qty is in ERP units (wrong), so visibility depends on the meters pending.
+    const list = this.isMetersOrder()
+      ? (this.metersPending > 0 ? this.referenceSamsSnapshot() : [])
+      : this.referenceSamsSnapshot().filter((item) => Number(item.pending_qty) > 0);
     if (!q) return list;
     return list.filter(
       (item) =>
@@ -111,6 +139,7 @@ export class StampingRecord {
   });
 
   protected get totalOrderedQuantity(): number {
+    if (this.isMetersOrder()) return this.auditedMetersTotal() ?? 0;
     return Number(this.dataService.orderDetail()?.orderedQty) || 0;
   }
 
@@ -136,6 +165,7 @@ export class StampingRecord {
 
   protected get totalPendingQuantity(): number {
     if (this.isOrderCompleted()) return 0;
+    if (this.isMetersOrder()) return this.metersPending;
     return Number(this.selectedReferenceSam?.pending_qty) || 0;
   }
 
@@ -143,6 +173,8 @@ export class StampingRecord {
   // así que el contador debe agregar lo estampado de todos los SAM en vez de
   // depender de una selección que ya no existe.
   protected get totalStampedQuantity(): number {
+    // CALANDRA: meters are shared by the whole order, not per SAM.
+    if (this.isMetersOrder()) return this.metersRegistered;
     if (this.isOrderCompleted()) {
       return this.referenceSamsSnapshot().reduce((sum, sam) => sum + (Number(sam.stamped_qty) || 0), 0);
     }
@@ -165,6 +197,11 @@ export class StampingRecord {
   // fraccionarias; el resto de máquinas solo produce piezas enteras.
   protected get usesProcessesSearch(): boolean {
     return !!this.productionContextService.snapshot?.session?.current_module?.machine?.uses_processes_search;
+  }
+
+  // Decimal entry only for processes machines other than CALANDRA, whose meters are integers.
+  protected get allowsDecimalQuantity(): boolean {
+    return this.usesProcessesSearch && !this.isMetersOrder();
   }
 
   // Tiempos adicionales solo aplican sobre una cantidad ya definida y válida
@@ -343,6 +380,7 @@ export class StampingRecord {
 
   protected register(): void {
     if (!this.inWindow) return;
+    if (this.metersNotAudited()) return;
 
     this.submitAttempted.set(true);
 
@@ -379,7 +417,7 @@ export class StampingRecord {
   // Solo aplica a máquinas que no son tipo calandra: esas sí permiten
   // cantidades fraccionarias (ver usesProcessesSearch).
   private integerValidator(control: AbstractControl): ValidationErrors | null {
-    if (this.usesProcessesSearch) return null;
+    if (this.allowsDecimalQuantity) return null;
     const value = control.value;
     if (value === null || value === undefined || value === '') return null;
     return Number.isInteger(Number(value)) ? null : { notInteger: true };

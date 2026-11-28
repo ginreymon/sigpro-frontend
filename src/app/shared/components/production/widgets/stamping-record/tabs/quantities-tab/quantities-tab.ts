@@ -24,4 +24,6 @@ export class QuantitiesTab {
   @Input() newCompletedQty = 0;
   @Input() exceedsMaxError: { max: number; total: number } | null = null;
   @Input() orderLabel = '';
+  // CALANDRA: quantities are integer meters.
+  @Input() inMeters = false;
 }

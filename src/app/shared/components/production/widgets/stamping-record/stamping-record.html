@@ -12,6 +12,12 @@
       <p class="mt-3 text-xs font-medium text-slate-500">Paso {{ currentTabIndex + 1 }} de {{ tabsView.length }}</p>
     }
 
+    @if (metersNotAudited()) {
+      <p class="w-full text-sm text-red-700 text-left bg-red-50 border border-red-200 rounded-lg px-3 py-2 mt-3">
+        La OP debe estar auditada con metros antes de registrar producción.
+      </p>
+    }
+
     <form [formGroup]="recordForm" class="mt-2 min-h-40">
       @if (activeTab() === 'reference') {
         <app-reference-tab
@@ -28,7 +34,8 @@
           [isOrderCompleted]="isOrderCompleted()"
           [hasSelectedReference]="hasSelectedReference"
           [completedQuantityControl]="completedQuantityControl"
-          [usesProcessesSearch]="usesProcessesSearch"
+          [usesProcessesSearch]="allowsDecimalQuantity"
+          [inMeters]="isMetersOrder()"
           [totalPendingQuantity]="totalPendingQuantity"
           [totalStampedQuantity]="totalStampedQuantity"
           [newCompletedQty]="newCompletedQty"

@@ -28,4 +28,16 @@ export interface ProductionOrder extends BaseDocument, BaseProduct, AuditInfo {
   machineTypeName?: string | null;
   // Only present when resolved via production-orders/processes: meters per kg (core_app_setting FABRIC_SHRINKAGE).
   fabricShrinkage?: number | null;
+  // Only present when resolved via production-orders/processes: persisted audit rows (one per color) and
+  // the sum of their audited meters (null when there are none). Used by CALANDRA, which works in meters.
+  audit_records?: ProductionOrderAuditRecord[];
+  auditedMetersTotal?: number | null;
+}
+
+export interface ProductionOrderAuditRecord {
+  color: string;
+  sku_rowids: number[];
+  ordered_quantity: number;
+  audited_quantity: number;
+  audited_meters: number | string | null;
 }

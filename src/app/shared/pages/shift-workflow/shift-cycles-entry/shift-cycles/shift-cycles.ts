@@ -19,7 +19,7 @@ import { OPStampingService } from '../../../../../services/stamping/op-stamping-
 import { filterByMachineType } from '../../../../../common/functions/additional-time-filters';
 import { StampingRecordService } from '../../../../../services/stamping/stamping-record-service';
 import { AuditRecordService } from '../../../../../services/stamping/audit-record-service';
-import { AuditRecord } from '../../../../../models/stamping/audit-record';
+import { ProductionOrderAuditRecord } from '../../../../../models/production/production-order';
 import { isProcessesOrder } from '../../../../../common/functions/processes-machine-type';
 import { ProductionContext } from '../../../../../models/production/production-context';
 import { BaseProductionOrderPage } from '../../../../../common/classes/base-production-order-page';
@@ -129,6 +129,8 @@ export class ShiftCycles extends BaseProductionOrderPage {
   // OP-level stamping progress in pieces: ordered units * stamping factor vs.
   // pieces already stamped (same SAM set that defines the factor).
   stampingProgress = computed(() => {
+    // CALANDRA works in meters: the pieces-based widget does not apply.
+    if (this.isCalandra()) return null;
     const factor = this.totalStampingFactor();
     const orderedQty = this.productionOrder()?.orderedQty;
     if (factor == null || orderedQty == null) return null;
@@ -160,7 +162,7 @@ export class ShiftCycles extends BaseProductionOrderPage {
 
   // Persisted audit rows (one per color) of the loaded OP — only fetched for processes orders
   // (CALANDRA), where they feed the "Kg aud." and "Metros" columns.
-  private auditRecords = signal<AuditRecord[]>([]);
+  private auditRecords = signal<ProductionOrderAuditRecord[]>([]);
 
   // CALANDRA (machineTypeId 4) — the only order type whose columns come from the audit records.
   isCalandra = computed(() => isProcessesOrder(this.productionOrder()));
@@ -169,6 +171,12 @@ export class ShiftCycles extends BaseProductionOrderPage {
     super.setDocument(doc);
     this.auditRecords.set([]);
     if (!doc || !isProcessesOrder(doc)) return;
+    // production-orders/processes already returns the audit rows: no extra request needed.
+    if (doc.audit_records) {
+      this.auditRecords.set(doc.audit_records);
+      return;
+    }
+    // Fallback for a CALANDRA order resolved through another endpoint (no audit_records in the payload).
     this.auditRecordService
       .all({ op_number: doc.documentNumber, op_rowid: doc.rowId, op_type: doc.documentType })
       .subscribe((records) => this.auditRecords.set(records));
