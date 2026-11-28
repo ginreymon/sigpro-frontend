@@ -5,8 +5,8 @@
       <app-ui-tabs [tabs]="tabs" [activeKey]="activeTab()" [variant]="'raised'" class="w-full" (tabChange)="onTabChange($event)" />
     </div>
 
-    @if (!productionOrder() && !isLoading() && activeTab() === 'tab1' && orderNotAllowedMessage()) {
-      <app-ui-error-message class="mt-2">{{ orderNotAllowedMessage() }}</app-ui-error-message>
+    @if (!productionOrder() && !isLoading() && activeTab() === 'tab1' && orderLoadError()) {
+      <app-ui-error-message class="mt-2">{{ orderLoadError() }}</app-ui-error-message>
     }
 
     @if (!productionOrder() && !isLoading() && activeTab() === 'tab1') {

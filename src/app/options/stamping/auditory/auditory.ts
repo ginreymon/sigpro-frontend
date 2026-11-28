@@ -30,7 +30,8 @@ import { TableActionEvent } from '../../../common/interfaces/table-action-event'
 import { TableTemplate } from '../../../directives/table-template';
 import { SHIFT_CYCLES_CONFIG } from '../../../common/const/shift-cycles-config';
 import { getQuantityUnit } from '../../../common/functions/processes-machine-type';
-import { OrderNotAllowedError } from '../../../common/functions/order-visibility';
+import { orderErrorMessage } from '../../../common/functions/order-visibility';
+import { AppConfigService } from '../../../services/core/app-config-service';
 import { UiErrorMessage } from '../../../shared/elements/ui-error-message/ui-error-message';
 
 const TABS: TabItem[] = [
@@ -48,14 +49,15 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // Same source as shift-cycles: stamping-orders/detail already carries everything, so the generic
   // production-orders/detail is not requested on the deep-link path. Processes machines (CALANDRA)
   // are detected from the SAM machine type and loaded from production-orders/processes.
-  // getOrderByMachineType enforces the SHOW_ALL_PRODUCTION_ORDERS rule; the context swallows loader errors, so the
-  // reason an order was refused is kept here to show it next to the searcher.
-  protected orderNotAllowedMessage = signal<string | null>(null);
+  // The context swallows loader errors (the order just stays null), so the reason a direct URL could not load
+  // its order (not found, restricted ERP state or technical error) is kept here to show it next to the searcher.
+  private appConfig = inject(AppConfigService);
+  protected orderLoadError = signal<string | null>(null);
 
   protected override orderLoader = (docType: string, docNumber: number) =>
     this.opStampingService.getOrderByMachineType(docType, docNumber).pipe(
       catchError((err) => {
-        if (err instanceof OrderNotAllowedError) this.orderNotAllowedMessage.set(err.message);
+        this.orderLoadError.set(orderErrorMessage(err, docType, docNumber, this.appConfig.showAllProductionOrders));
         return throwError(() => err);
       }),
     );
@@ -238,7 +240,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
   protected override beforeLoad(): void {
     this.activeTab.set('tab1');
-    this.orderNotAllowedMessage.set(null);
+    this.orderLoadError.set(null);
   }
 
   onTabChange(key: string): void {

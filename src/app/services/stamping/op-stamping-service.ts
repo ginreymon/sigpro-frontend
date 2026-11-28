@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { map, Observable, of, switchMap } from 'rxjs';
 import { AppConfigService } from '../core/app-config-service';
-import { isOrderStatusAllowed, OrderNotAllowedError } from '../../common/functions/order-visibility';
+import { isOrderStatusAllowed, orderLabel, OrderNotAllowedError } from '../../common/functions/order-visibility';
 import { isProcessesOrder } from '../../common/functions/processes-machine-type';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -58,7 +58,7 @@ export class OPStampingService {
       ),
       map((order) => {
         if (!isOrderStatusAllowed(order.docStatus, this.appConfig.showAllProductionOrders)) {
-          throw new OrderNotAllowedError();
+          throw new OrderNotAllowedError(orderLabel(docType, docNumber), order.docStatus, this.appConfig.showAllProductionOrders);
         }
         return order;
       }),
