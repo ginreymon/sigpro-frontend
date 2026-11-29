@@ -54,7 +54,9 @@
           (onAction)="onAuditedOpAction($event)">
 
           <ng-template appTableTemplate="matchesTotalTemplate" let-row>
-            <app-audit-status-summary [opApprovalStatus]="rowApprovalStatus(row)" [showApproval]="false" [showErp]="false" [showLabels]="false" />
+            <div class="flex justify-center">
+              <app-audit-status-summary [opApprovalStatus]="rowApprovalStatus(row)" [showApproval]="false" [showErp]="false" [showLabels]="false" />
+            </div>
           </ng-template>
 
           <ng-template appTableTemplate="cutStatusTemplate" let-row>
@@ -81,7 +83,7 @@
         </app-ui-button>
         @if (activeTab() === 'tab1' && auditReady() && !isConfirmed()) {
         <app-ui-button (onClick)="deleteAuditBlock()" [intent]="'action'" [disabled]="!hasAuditRecords()">
-          <app-ui-icon [iconName]="'trash'" class="h-5 w-5"></app-ui-icon>
+          <app-ui-icon [iconName]="'undo2'" class="h-5 w-5"></app-ui-icon>
           Anular
         </app-ui-button>
         <app-ui-button (onClick)="confirmAuditBlock()" [disabled]="!canApprove()">
