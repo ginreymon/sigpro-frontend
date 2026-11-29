@@ -4,5 +4,6 @@ import { Component } from '@angular/core';
   selector: 'app-home-default',
   imports: [],
   templateUrl: './home-default.html',
+  styleUrl: './home-default.css',
 })
 export class HomeDefault {}

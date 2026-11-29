@@ -17,11 +17,11 @@ import { UiIcon } from '../../../../shared/elements/ui-icon/ui-icon';
 const POLL_MS = 60_000;
 const DIAGNOSTICS_OPTION = 'admin/system-diagnostics';
 
-const STATUS_VIEW: Record<ServiceStatus, { intent: BadgeIntent; label: string; headline: string; dot: string; soft: string }> = {
-  ok: { intent: 'active', label: 'Operativo', headline: 'Sistema operativo', dot: 'bg-green-500', soft: 'bg-green-100' },
-  warn: { intent: 'warning', label: 'Degradado', headline: 'Sistema degradado', dot: 'bg-amber-500', soft: 'bg-amber-100' },
-  down: { intent: 'danger', label: 'Caído', headline: 'Sistema con fallas', dot: 'bg-red-500', soft: 'bg-red-100' },
-  unknown: { intent: 'inactive', label: 'Sin datos', headline: 'Sin datos suficientes', dot: 'bg-gray-400', soft: 'bg-gray-100' },
+const STATUS_VIEW: Record<ServiceStatus, { intent: BadgeIntent; label: string; headline: string; dot: string; soft: string; tint: string }> = {
+  ok: { intent: 'active', label: 'Operativo', headline: 'Sistema operativo', dot: 'bg-green-500', soft: 'bg-green-100', tint: 'bg-green-50 border-green-200' },
+  warn: { intent: 'warning', label: 'Degradado', headline: 'Sistema degradado', dot: 'bg-amber-500', soft: 'bg-amber-100', tint: 'bg-amber-50 border-amber-200' },
+  down: { intent: 'danger', label: 'Caído', headline: 'Sistema con fallas', dot: 'bg-red-500', soft: 'bg-red-100', tint: 'bg-red-50 border-red-200' },
+  unknown: { intent: 'inactive', label: 'Sin datos', headline: 'Sin datos suficientes', dot: 'bg-gray-400', soft: 'bg-gray-100', tint: 'bg-slate-50 border-slate-200' },
 };
 
 interface AreaConfigLink {
@@ -43,6 +43,7 @@ const AREA_CONFIGS: AreaConfigLink[] = [
   selector: 'app-home-system-monitoring',
   imports: [DatePipe, DecimalPipe, RouterLink, UiBadge, UiButton, UiIcon],
   templateUrl: './home-system-monitoring.html',
+  styleUrl: './home-system-monitoring.css',
 })
 export class HomeSystemMonitoring implements OnInit {
   private monitoring = inject(SystemMonitoringService);
@@ -52,6 +53,8 @@ export class HomeSystemMonitoring implements OnInit {
 
   readonly summary = signal<MonitoringSummary | null>(null);
   readonly diagnostics = signal<MonitoringDiagnostics | null>(null);
+  /** The technical diagnostics request failed (shown instead of an endless skeleton). */
+  readonly diagnosticsFailed = signal(false);
   readonly loading = signal(true);
   readonly failed = signal(false);
   readonly updatedAt = signal<Date | null>(null);
@@ -106,7 +109,16 @@ export class HomeSystemMonitoring implements OnInit {
       this.monitoring
         .getDiagnostics()
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({ next: (d) => this.diagnostics.set(d), error: () => this.diagnostics.set(null) });
+        .subscribe({
+          next: (d) => {
+            this.diagnostics.set(d);
+            this.diagnosticsFailed.set(false);
+          },
+          error: () => {
+            this.diagnostics.set(null);
+            this.diagnosticsFailed.set(true);
+          },
+        });
     }
   }
 
