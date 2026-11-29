@@ -79,7 +79,7 @@
           <app-ui-icon [iconName]="'magnifyingGlass'" class="h-5 w-5"></app-ui-icon>
           Buscar OP
         </app-ui-button>
-        @if (activeTab() === 'tab1' && !isConfirmed()) {
+        @if (activeTab() === 'tab1' && auditReady() && !isConfirmed()) {
         <app-ui-button (onClick)="deleteAuditBlock()" [intent]="'action'" [disabled]="!hasAuditRecords()">
           <app-ui-icon [iconName]="'trash'" class="h-5 w-5"></app-ui-icon>
           Eliminar

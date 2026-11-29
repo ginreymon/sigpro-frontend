@@ -123,6 +123,10 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // ERP cut / stamping TP status of the loaded OP; null while loading or when the status call fails ('unavailable').
   protected opErpStatus = signal<AuditStatus | null>(null);
 
+  // True only once the audit records of the loaded OP have been resolved. Until then (and if loading fails)
+  // no editing action is shown, so default empty records never look like an editable audit.
+  protected auditReady = signal(false);
+
   protected quantityUnit = computed<string | null>(() => getQuantityUnit(this.productionOrder()));
 
   protected headerExtraCards = computed(() => {
@@ -242,7 +246,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
   protected get opTableActions(): TableActions {
     return {
       view: { enabled: false },
-      edit: { enabled: !this.isConfirmed(), title: 'Editar color', iconName: 'pencil', toolTip: 'Editar' },
+      edit: { enabled: this.auditReady() && !this.isConfirmed(), title: 'Editar color', iconName: 'pencil', toolTip: 'Editar' },
       delete: { enabled: false },
       create: { enabled: false },
     };
@@ -269,9 +273,11 @@ export class StampingAuditory extends BaseProductionOrderPage {
     this.auditRecordsAll.set([]);
     this.stampingOrderDetail.set(null);
     this.opErpStatus.set(null);
+    this.auditReady.set(false);
   }
 
   override setDocument(doc: ProductionOrder | null): void {
+    this.auditReady.set(false);
     super.setDocument(doc);
     if (!doc) return;
     this.loadOrderExtras(doc);
@@ -284,6 +290,9 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // fastest one finishes.
   private loadOrderExtras(order: ProductionOrder): void {
     this.loaderService.showLoader();
+    // Called inside loadContext's `next`, before its finalize releases the counter: the layout skeleton
+    // stays until records and status resolve, so the table never appears in its default state.
+    this.wslService.start();
     forkJoin({
       records: this.auditRecordService.all({ op_number: order.documentNumber, op_rowid: order.rowId, op_type: order.documentType }),
       // The searcher already fetched stamping-orders/detail: reuse it instead of requesting it again.
@@ -296,11 +305,12 @@ export class StampingAuditory extends BaseProductionOrderPage {
         .getStatus(order.documentType, order.documentNumber)
         .pipe(catchError(() => of(null))),
     })
-      .pipe(finalize(() => this.loaderService.hideLoader()))
+      .pipe(finalize(() => { this.loaderService.hideLoader(); this.wslService.end(); }))
       .subscribe(({ records, detail, erpStatus }) => {
         this.auditRecordsAll.set(records);
         this.opErpStatus.set(erpStatus);
         this.stampingOrderDetail.set(detail);
+        this.auditReady.set(true);
       });
   }
 

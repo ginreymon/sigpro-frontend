@@ -1,6 +1,5 @@
 import { Component, computed, input } from '@angular/core';
 import { UiBadge, BadgeIntent } from '../../../../shared/elements/ui-badge/ui-badge';
-import { UiIcon } from '../../../../shared/elements/ui-icon/ui-icon';
 import { CutTracking, ErpTpStatus } from '../../../../models/stamping/audit-record';
 
 export type OpApprovalStatus = 'approved' | 'surplus' | 'unaudited' | 'incomplete';
@@ -18,7 +17,7 @@ const ERP_STATUS_VIEW: Record<ErpTpStatus, { intent: BadgeIntent; label: string 
 // Two left-aligned groups: SIGPRO audit status and ERP production status (cut / stamping TP).
 @Component({
   selector: 'app-audit-status-summary',
-  imports: [UiBadge, UiIcon],
+  imports: [UiBadge],
   templateUrl: './audit-status-summary.html',
 })
 export class AuditStatusSummary {
