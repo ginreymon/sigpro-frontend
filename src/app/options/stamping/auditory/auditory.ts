@@ -34,6 +34,7 @@ import { getQuantityUnit } from '../../../common/functions/processes-machine-typ
 import { orderErrorMessage } from '../../../common/functions/order-visibility';
 import { AppConfigService } from '../../../services/core/app-config-service';
 import { UiErrorMessage } from '../../../shared/elements/ui-error-message/ui-error-message';
+import { CharSquare } from '../../../shared/components/widgets/char-square/char-square';
 
 const TABS: TabItem[] = [
   { key: 'tab1', label: 'Auditar OP' },
@@ -42,7 +43,7 @@ const TABS: TabItem[] = [
 
 @Component({
   selector: 'app-stamping-auditory',
-  imports: [UiErrorMessage, WorkSpaceLayout, UiTabs, UiIcon, OrderHeader, OrderSkuAuditTable, OrderSearcher, UiButton, AuditQuantityModal, DataTable, TableTemplate, UiBadge, DatePipe, DecimalPipe, SideModalLayout, Metadata, AuditStatusSummary],
+  imports: [UiErrorMessage, WorkSpaceLayout, UiTabs, UiIcon, OrderHeader, OrderSkuAuditTable, OrderSearcher, UiButton, AuditQuantityModal, DataTable, TableTemplate, UiBadge, DatePipe, DecimalPipe, SideModalLayout, Metadata, AuditStatusSummary, CharSquare],
   templateUrl: './auditory.html',
 })
 export class StampingAuditory extends BaseProductionOrderPage {

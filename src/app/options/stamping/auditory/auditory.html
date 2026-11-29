@@ -98,19 +98,26 @@
 <app-side-modal-layout [hideCancel]="true" (onAccept)="closeAuditedOpDetail()">
 
   @if (selectedAuditedOp(); as op) {
-  <div class="mb-6 flex items-start justify-between gap-4">
-    <div>
-      <h3 class="text-2xl font-semibold text-slate-900">{{ op.op_type }} {{ op.op_number }}</h3>
-      <p class="text-sm text-slate-500 mt-1">Ordenada: {{ op.total_ordered_quantity }}@if (selectedAuditedOpUnit(); as unit) { {{ unit }}} · Auditada: {{ op.total_audited_quantity }}@if (selectedAuditedOpUnit(); as unit) { {{ unit }}}</p>
+  <div class="mb-5 flex items-center gap-4">
+    <app-char-square>{{ op.op_type }}</app-char-square>
+    <div class="min-w-0">
+      <h3 class="text-2xl font-semibold text-slate-900"><span class="sr-only">{{ op.op_type }} </span>{{ op.op_number }}</h3>
+      <p class="text-sm text-slate-500 mt-1">
+        Ordenada <span class="font-semibold text-slate-900 tabular-nums">{{ op.total_ordered_quantity }}@if (selectedAuditedOpUnit(); as unit) { {{ unit }}}</span>
+        · Auditada <span class="font-semibold text-slate-900 tabular-nums">{{ op.total_audited_quantity }}@if (selectedAuditedOpUnit(); as unit) { {{ unit }}}</span>
+      </p>
     </div>
-    <app-audit-status-summary
-      [opApprovalStatus]="rowApprovalStatus(op)"
-      [isConfirmed]="op.is_audited"
-      [cutTpStatus]="op.cut_tp_status"
-      [cutTracking]="op.cut_tracking"
-      [stampingTpStatus]="op.stamping_tp_status"
-      [stampingTracking]="op.stamping_tracking" />
   </div>
+
+  <app-audit-status-summary
+    class="block mb-6"
+    [stacked]="true"
+    [opApprovalStatus]="rowApprovalStatus(op)"
+    [isConfirmed]="op.is_audited"
+    [cutTpStatus]="op.cut_tp_status"
+    [cutTracking]="op.cut_tracking"
+    [stampingTpStatus]="op.stamping_tp_status"
+    [stampingTracking]="op.stamping_tracking" />
 
   <section class="mb-6" aria-labelledby="cut-heading">
     <div class="flex items-center justify-between gap-3 mb-3">

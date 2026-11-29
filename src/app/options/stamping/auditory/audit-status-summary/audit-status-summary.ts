@@ -33,6 +33,20 @@ export class AuditStatusSummary {
   readonly showApproval = input<boolean>(true);
   readonly showErp = input<boolean>(true);
   readonly showLabels = input<boolean>(true);
+  // Stacked layout (side modal): one labelled row per status, sections one under the other.
+  readonly stacked = input<boolean>(false);
+
+  protected readonly titleClass = computed(() =>
+    this.stacked()
+      ? 'text-xs font-semibold uppercase tracking-wide text-slate-500'
+      : 'text-[10px] font-semibold uppercase tracking-wide text-slate-400');
+  protected readonly labelClass = computed(() => 'text-xs text-slate-500' + (this.stacked() ? ' w-24 shrink-0' : ''));
+  protected readonly rowClass = computed(() => (this.stacked() ? 'flex items-center gap-3' : 'contents'));
+  protected readonly tpRowClass = computed(() => (this.stacked() ? 'flex items-center gap-3' : 'inline-flex items-center gap-1.5'));
+  protected readonly sigproListClass = computed(() =>
+    this.stacked() ? 'flex flex-col gap-2' : 'flex flex-wrap items-center gap-1.5 min-w-0');
+  protected readonly erpListClass = computed(() =>
+    this.stacked() ? 'flex flex-col gap-2' : 'flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0');
 
   protected readonly auditView = computed<{ intent: BadgeIntent; label: string }>(() => {
     const s = this.opApprovalStatus();

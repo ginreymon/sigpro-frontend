@@ -1,44 +1,53 @@
-<div class="flex flex-wrap items-start gap-x-6 gap-y-2 min-w-0 max-w-full" data-testid="audit-status-summary">
-  <div role="status" class="flex flex-col gap-1 min-w-0" aria-label="Auditoría SIGPRO" data-testid="audit-status-sigpro">
+<div [class]="stacked() ? 'flex flex-col gap-5 min-w-0 max-w-full' : 'flex flex-wrap items-start gap-x-6 gap-y-2 min-w-0 max-w-full'" data-testid="audit-status-summary">
+  <div role="status" class="flex flex-col gap-1.5 min-w-0" aria-label="Auditoría SIGPRO" data-testid="audit-status-sigpro">
     @if (showLabels()) {
-      <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Auditoría SIGPRO</span>
+      <span [class]="titleClass()">Auditoría SIGPRO</span>
     }
-    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-      <app-ui-badge [intent]="auditView().intent" [label]="auditView().label"></app-ui-badge>
+    <div [class]="sigproListClass()">
+      <div [class]="rowClass()">
+        @if (stacked()) { <span [class]="labelClass()">Completitud</span> }
+        <app-ui-badge [intent]="auditView().intent" [label]="auditView().label"></app-ui-badge>
+      </div>
       @if (showApproval()) {
-        @if (isConfirmed()) {
-          <app-ui-badge intent="active" label="Aprobada"></app-ui-badge>
-        } @else {
-          <app-ui-badge intent="danger" label="No aprobada"></app-ui-badge>
-        }
+        <div [class]="rowClass()">
+          @if (stacked()) { <span [class]="labelClass()">Resultado</span> }
+          @if (isConfirmed()) {
+            <app-ui-badge intent="active" label="Aprobada"></app-ui-badge>
+          } @else {
+            <app-ui-badge intent="danger" label="No aprobada"></app-ui-badge>
+          }
+        </div>
       }
       @if (auditedPercent() !== null) {
-        <span
-          class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium tabular-nums"
-          [class]="auditedPercent() === 100 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
-          [attr.aria-label]="'Cantidad auditada: ' + auditedPercent() + '%'">
-          <span class="relative h-1.5 w-10 rounded-full bg-black/10 overflow-hidden" aria-hidden="true">
-            <span class="absolute inset-y-0 left-0 rounded-full bg-current" [style.width.%]="auditedPercent()"></span>
+        <div [class]="rowClass()">
+          @if (stacked()) { <span [class]="labelClass()">Auditado</span> }
+          <span
+            class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium tabular-nums"
+            [class]="auditedPercent() === 100 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
+            [attr.aria-label]="'Cantidad auditada: ' + auditedPercent() + '%'">
+            <span class="relative h-1.5 w-10 rounded-full bg-black/10 overflow-hidden" aria-hidden="true">
+              <span class="absolute inset-y-0 left-0 rounded-full bg-current" [style.width.%]="auditedPercent()"></span>
+            </span>
+            {{ auditedPercent() }}%
           </span>
-          {{ auditedPercent() }}%
-        </span>
+        </div>
       }
     </div>
   </div>
 
   @if (showErp()) {
-    <div class="flex flex-col gap-1 min-w-0" data-testid="audit-status-erp">
+    <div class="flex flex-col gap-1.5 min-w-0" data-testid="audit-status-erp">
       @if (showLabels()) {
-        <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Proceso (TP)</span>
+        <span [class]="titleClass()">Proceso (TP)</span>
       }
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-        <span class="inline-flex items-center gap-1.5" [attr.title]="cutView().hint" [attr.aria-label]="'Corte TP: ' + cutView().hint" data-testid="cut-tp-status">
-          <span class="text-xs text-slate-500">Corte</span>
+      <div [class]="erpListClass()">
+        <span [class]="tpRowClass()" [attr.title]="cutView().hint" [attr.aria-label]="'Corte TP: ' + cutView().hint" data-testid="cut-tp-status">
+          <span [class]="labelClass()">Corte</span>
           <app-ui-badge [intent]="cutView().intent" [label]="cutView().label"></app-ui-badge>
           @if (cutView().qty; as qty) { <span class="text-xs text-slate-500 tabular-nums">{{ qty }}</span> }
         </span>
-        <span class="inline-flex items-center gap-1.5" [attr.title]="stampingView().hint" [attr.aria-label]="'Estampación TP: ' + stampingView().hint" data-testid="stamping-tp-status">
-          <span class="text-xs text-slate-500">Estampación</span>
+        <span [class]="tpRowClass()" [attr.title]="stampingView().hint" [attr.aria-label]="'Estampación TP: ' + stampingView().hint" data-testid="stamping-tp-status">
+          <span [class]="labelClass()">Estampación</span>
           <app-ui-badge [intent]="stampingView().intent" [label]="stampingView().label"></app-ui-badge>
           @if (stampingView().qty; as qty) { <span class="text-xs text-slate-500 tabular-nums">{{ qty }}</span> }
         </span>
