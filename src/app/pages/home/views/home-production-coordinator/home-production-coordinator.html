@@ -6,6 +6,8 @@
     [status]="plantaModule().status"
     [completed]="plantaModule().total_completed"
     [activeModules]="plantaModuleCount()"
+    [withModules]="true"
+    [loading]="summaryLoading()"
     [clickable]="true"    (cardClick)="goToPanel()">
   </app-home-productivity-card>
 
@@ -13,7 +15,8 @@
     [label]="monthLabel()"
     [efficiency]="monthlyEfficiency()"
     [status]="monthlyEfficiency() > 0 ? 'ACTIVE' : 'INACTIVE'"
-    [completed]="monthlyCompleted()">
+    [completed]="monthlyCompleted()"
+    [loading]="monthlyLoading()">
   </app-home-productivity-card>
 
 </div>

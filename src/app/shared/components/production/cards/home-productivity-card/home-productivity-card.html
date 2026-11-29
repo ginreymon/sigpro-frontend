@@ -1,32 +1,69 @@
-<div
-  class="group bg-white border border-gray-200 rounded-lg p-3 flex flex-col gap-2 shadow-sm transition-colors duration-200"
-  [class.hover:border-brand-400]="clickable"
-  [class.hover:shadow-md]="clickable"
-  [class.cursor-pointer]="clickable"
+<section
+  class="group h-full bg-white border border-slate-200 rounded-lg p-5 flex flex-col gap-4 min-w-0 transition-colors duration-200"
+  [class.hover:border-brand-200]="clickable && !loading"
+  [class.cursor-pointer]="clickable && !loading"
   [class.focus-visible:ring-2]="clickable"
   [class.ring-brand-200]="clickable"
   [class.outline-none]="clickable"
-  [attr.role]="clickable ? 'button' : null"
-  [attr.tabindex]="clickable ? 0 : null"
-  (click)="onClick()"
-  (keydown.enter)="onClick()"
-  (keydown.space)="$event.preventDefault(); onClick()">
-  <div class="flex items-center justify-between gap-2">
-    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ label }}</span>
-    <span class="flex items-center gap-2">
-      <app-ui-badge [intent]="badgeIntent()" [label]="badgeLabel()"></app-ui-badge>
-      @if (clickable) {
+  [attr.aria-busy]="loading"
+  [attr.aria-label]="label"
+  [attr.role]="clickable && !loading ? 'button' : null"
+  [attr.tabindex]="clickable && !loading ? 0 : null"
+  (click)="!loading && onClick()"
+  (keydown.enter)="!loading && onClick()"
+  (keydown.space)="$event.preventDefault(); !loading && onClick()">
+
+  <!-- Header (h-12) -->
+  <div class="flex items-center gap-3 h-12">
+    @if (loading) {
+    <div class="w-12 h-12 skeleton rounded-lg shrink-0"></div>
+    <div class="flex-1 space-y-1.5">
+      <div class="h-4 skeleton rounded w-1/3"></div>
+      <div class="h-5 skeleton rounded w-1/2"></div>
+    </div>
+    } @else {
+    <div class="w-12 h-12 bg-brand-50 border border-brand-100 rounded-lg flex items-center justify-center shrink-0">
+      <app-ui-icon [iconName]="'chartArea'" [class]="'w-6 h-6 text-brand-500'"></app-ui-icon>
+    </div>
+    <div class="flex-1 min-w-0">
+      <h3 class="text-slate-500 text-xs leading-4 font-semibold uppercase tracking-wide truncate">{{ label }}</h3>
+      <div class="flex items-center gap-2">
+        <app-ui-badge [intent]="badgeIntent()" [label]="badgeLabel()"></app-ui-badge>
+        @if (clickable) {
         <span class="flex items-center gap-0.5 text-xs text-slate-500 group-hover:text-brand-600 transition-colors duration-200">
           Ver panel
-          <app-ui-icon [iconName]="'chevronRight'" class="w-3 h-3"></app-ui-icon>
+          <app-ui-icon [iconName]="'chevronRight'" class="w-3 h-3 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"></app-ui-icon>
         </span>
-      }
-    </span>
+        }
+      </div>
+    </div>
+    }
   </div>
-  <app-efficiency-summary-bar
-    [efficiency]="shownEfficiency"
-    [status]="status"
-    [completed]="shownCompleted"
-    [activeModules]="activeModules">
-  </app-efficiency-summary-bar>
-</div>
+
+  <!-- Metrics -->
+  <div class="grid gap-2" [class]="showModules ? 'grid-cols-3' : 'grid-cols-2'">
+    @if (loading) {
+      @for (i of (showModules ? [1, 2, 3] : [1, 2]); track i) {
+      <div class="bg-slate-50 p-3 rounded-md">
+        <div class="h-4 skeleton rounded w-2/3"></div>
+        <div class="h-7 mt-0.5 skeleton rounded w-1/2"></div>
+      </div>
+      }
+    } @else {
+      <div class="bg-slate-50 p-3 rounded-md">
+        <h4 class="text-slate-500 text-xs leading-4">Eficiencia</h4>
+        <p class="text-xl leading-7 font-semibold mt-0.5 tabular-nums" [class]="efficiencyColor()">{{ shownEfficiency.toFixed(2) }}%</p>
+      </div>
+      <div class="bg-slate-50 p-3 rounded-md">
+        <h4 class="text-slate-500 text-xs leading-4">Completadas</h4>
+        <p class="text-xl leading-7 font-semibold mt-0.5 tabular-nums" [class]="activeColor()">{{ shownCompleted }}</p>
+      </div>
+      @if (showModules) {
+      <div class="bg-slate-50 p-3 rounded-md">
+        <h4 class="text-slate-500 text-xs leading-4">Módulos</h4>
+        <p class="text-xl leading-7 font-semibold mt-0.5 tabular-nums" [class]="activeColor()">{{ activeModules ?? '—' }}</p>
+      </div>
+      }
+    }
+  </div>
+</section>

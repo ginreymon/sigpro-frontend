@@ -1,7 +1,8 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
-import { EfficiencySummaryBar } from '../../widgets/efficiency-summary-bar/efficiency-summary-bar';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, inject } from '@angular/core';
 import { BadgeIntent, UiBadge } from '../../../../elements/ui-badge/ui-badge';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
+import { AppConfigService } from '../../../../../services/core/app-config-service';
+import { efficiencyTextColor } from '../../../../../common/functions/efficiency-color';
 
 const STATUS_BADGES: Record<string, { intent: BadgeIntent; label: string }> = {
   ACTIVE: { intent: 'active', label: 'Activo' },
@@ -12,7 +13,8 @@ const COUNT_UP_MS = 800;
 
 @Component({
   selector: 'app-home-productivity-card',
-  imports: [EfficiencySummaryBar, UiBadge, UiIcon],
+  imports: [UiBadge, UiIcon],
+  host: { class: 'block' },
   templateUrl: './home-productivity-card.html',
 })
 export class HomeProductivityCard implements OnChanges, OnDestroy {
@@ -21,10 +23,16 @@ export class HomeProductivityCard implements OnChanges, OnDestroy {
   @Input() status = 'INACTIVE';
   @Input() completed = 0;
   @Input() activeModules?: number;
+  /** Reserve the "Módulos" metric even while there is no count yet (keeps the layout stable). */
+  @Input() withModules = false;
   @Input() clickable = false;
+  /** Data still on its way: render the skeleton instead of default zeros. */
+  @Input() loading = false;
   @Output() cardClick = new EventEmitter<void>();
 
-  // Values rendered in the bar; they count up from the previous value to the real one.
+  private appConfig = inject(AppConfigService);
+
+  // Values rendered in the card; they count up from the previous value to the real one.
   shownEfficiency = 0;
   shownCompleted = 0;
 
@@ -44,6 +52,23 @@ export class HomeProductivityCard implements OnChanges, OnDestroy {
 
   badgeLabel(): string {
     return (STATUS_BADGES[this.status] ?? INACTIVE_BADGE).label;
+  }
+
+  efficiencyColor(): string {
+    return efficiencyTextColor(
+      this.efficiency,
+      this.appConfig.highEfficiencyLimit,
+      this.appConfig.lowEfficiencyLimit,
+      this.status === 'ACTIVE',
+    );
+  }
+
+  activeColor(): string {
+    return this.status === 'ACTIVE' ? 'text-green-600' : 'text-gray-400';
+  }
+
+  get showModules(): boolean {
+    return this.withModules || this.activeModules !== undefined;
   }
 
   onClick(): void {

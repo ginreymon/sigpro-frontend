@@ -1,0 +1,15 @@
+/* Fade-in of the engineer home; disabled with prefers-reduced-motion. */
+@keyframes he-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.he-enter {
+  animation: he-enter 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .he-enter {
+    animation: none;
+  }
+}

@@ -21,6 +21,9 @@ export abstract class HomeCoordinatorBase {
   readonly modules = signal<ModuleEfficiencyStatus[]>([]);
   readonly monthlyEfficiency = signal(0);
   readonly monthlyCompleted = signal(0);
+  /** Each section loads on its own, so each card shows its own skeleton. */
+  readonly summaryLoading = signal(true);
+  readonly monthlyLoading = signal(true);
 
   readonly activeModuleCount = computed(() =>
     this.modules().filter((m) => m.status === 'ACTIVE').length,
@@ -62,7 +65,10 @@ export abstract class HomeCoordinatorBase {
         ),
       ),
       takeUntilDestroyed(this.destroyRef),
-    ).subscribe((data) => this.modules.set(data));
+    ).subscribe((data) => {
+      this.modules.set(data);
+      this.summaryLoading.set(false);
+    });
 
     this.loadMonthlyEfficiency();
   }
@@ -77,7 +83,9 @@ export abstract class HomeCoordinatorBase {
         const { efficiency, completed } = aggregateMonthlyEfficiency(rows);
         this.monthlyEfficiency.set(efficiency);
         this.monthlyCompleted.set(completed);
+        this.monthlyLoading.set(false);
       },
+      error: () => this.monthlyLoading.set(false),
     });
   }
 
