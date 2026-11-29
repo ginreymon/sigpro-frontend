@@ -1,0 +1,100 @@
+@if (loading()) {
+<section aria-busy="true" aria-label="Eficiencia diaria y meta" class="h-full bg-white border border-slate-200 rounded-lg p-5 flex flex-col gap-4 min-w-0">
+    <div class="flex items-center gap-3 h-12">
+        <div class="w-12 h-12 skeleton rounded-lg shrink-0"></div>
+        <div class="flex-1 space-y-1.5">
+            <div class="h-4 skeleton rounded w-1/3"></div>
+            <div class="h-5 skeleton rounded w-2/3"></div>
+        </div>
+    </div>
+    <div class="bg-slate-50 rounded-md p-3 flex flex-col gap-3">
+        <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+                <div class="h-4 skeleton rounded w-1/2"></div>
+                <div class="h-8 skeleton rounded w-2/3"></div>
+            </div>
+            <div class="space-y-1.5">
+                <div class="h-4 skeleton rounded w-1/2"></div>
+                <div class="h-8 skeleton rounded w-2/3"></div>
+            </div>
+        </div>
+        <div class="h-2 skeleton w-full"></div>
+        <div class="h-4 skeleton rounded w-1/2"></div>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        @for (i of [1, 2, 3]; track i) {
+        <div class="bg-slate-50 p-3 rounded-md">
+            <div class="h-4 skeleton rounded w-2/3"></div>
+            <div class="h-7 mt-0.5 skeleton rounded w-1/2"></div>
+        </div>
+        }
+    </div>
+</section>
+} @else {
+<section aria-label="Eficiencia diaria y meta" class="h-full bg-white border border-slate-200 rounded-lg p-5 flex flex-col gap-4 min-w-0">
+
+    <!-- Header (h-12) -->
+    <div class="flex items-center gap-3 h-12">
+        <div class="w-12 h-12 bg-brand-50 border border-brand-100 rounded-lg flex items-center justify-center shrink-0">
+            <app-ui-icon [iconName]="'chartArea'" [class]="'w-6 h-6 text-brand-500'"></app-ui-icon>
+        </div>
+        <div class="flex-1 min-w-0">
+            <h3 class="text-slate-500 text-xs leading-4 font-semibold uppercase tracking-wide">Eficiencia diaria y meta</h3>
+            <p class="text-sm leading-5 font-semibold text-gray-700 truncate">
+                {{ module() | uppercase }}@if (shift()) { · {{ shift() }} }
+            </p>
+        </div>
+    </div>
+
+    <!-- Target vs actual production -->
+    <div class="bg-brand-50 border border-brand-100 rounded-md p-3 flex flex-col gap-3">
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <h4 class="text-brand-700 text-xs leading-4 font-semibold uppercase tracking-wide">Meta del día</h4>
+                <p class="text-3xl leading-8 font-semibold h-8 text-brand-700 tabular-nums">
+                    @if (summaryLoading()) { <span class="number-skeleton">000</span> } @else { {{ hasTarget() ? target() : '—' }} }
+                </p>
+            </div>
+            <div>
+                <h4 class="text-slate-500 text-xs leading-4">Acumuladas</h4>
+                <p class="text-3xl leading-8 font-semibold h-8 tabular-nums" [class]="reached() ? 'text-green-600' : 'text-gray-700'">
+                    @if (summaryLoading()) { <span class="number-skeleton">000</span> } @else { {{ accumulated() ?? '—' }} }
+                </p>
+            </div>
+        </div>
+        <div class="h-2 bg-white overflow-hidden" role="img"
+            [attr.aria-label]="hasTarget() ? progress() + '% de la meta del día' : 'Sin meta del día'">
+            <div class="h-full transition-[width] duration-300" [class]="reached() ? 'bg-green-600' : 'bg-brand-500'"
+                [style.width.%]="summaryLoading() ? 0 : progress()"></div>
+        </div>
+        <p class="text-xs leading-4 text-slate-600 min-h-4">
+            @if (!summaryLoading() && hasTarget()) {
+                <span class="font-semibold tabular-nums">{{ progress() }}%</span> de la meta
+                @if (remaining() > 0) { · Faltan <span class="font-semibold tabular-nums">{{ remaining() }}</span> }
+                @else if (surplus() > 0) { · Meta superada por <span class="font-semibold tabular-nums">{{ surplus() }}</span> }
+                @else { · Meta alcanzada }
+            }
+        </p>
+    </div>
+
+    <!-- Secondary daily metrics -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="bg-slate-50 p-3 rounded-md">
+            <h4 class="text-slate-500 text-xs leading-4">Eficiencia del día</h4>
+            <p class="text-xl leading-7 font-semibold h-7 mt-0.5 tabular-nums" [class]="efficiencyClass()">
+                @if (summaryLoading()) { <span class="number-skeleton">00</span> } @else { {{ efficiency() !== null ? efficiency() + '%' : '—' }} }
+            </p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-md">
+            <h4 class="text-slate-500 text-xs leading-4">Bajas y saldos</h4>
+            <p class="text-xl leading-7 font-semibold h-7 mt-0.5 text-gray-700 tabular-nums">
+                @if (summaryLoading()) { <span class="number-skeleton">00</span> } @else { {{ scrapAndBalances() ?? '—' }} }
+            </p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-md col-span-2 sm:col-span-1">
+            <h4 class="text-slate-500 text-xs leading-4">Encomendados</h4>
+            <p class="text-xl leading-7 font-semibold h-7 mt-0.5 text-gray-700 tabular-nums">{{ headcount() }}</p>
+        </div>
+    </div>
+</section>
+}

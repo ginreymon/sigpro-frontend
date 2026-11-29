@@ -3,6 +3,7 @@ import { UpperCasePipe } from '@angular/common';
 import { finalize } from 'rxjs';
 import { StampingShiftSummary } from '../stamping-shift-summary/stamping-shift-summary';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
+import { HomeDailyCard } from '../home-daily-card/home-daily-card';
 import { WorkSession } from '../../../../../models/production/work-session';
 import { WorkShiftCard } from '../../../../../common/interfaces/work-shift-card';
 import { StampingProductivityService } from '../../../../../services/stamping/stamping-productivity-service';
@@ -10,7 +11,7 @@ import { currentMonthLabel } from '../../../../../common/functions/date-utils';
 
 @Component({
   selector: 'app-home-stamping-shift-card',
-  imports: [UiIcon, UpperCasePipe],
+  imports: [UiIcon, UpperCasePipe, HomeDailyCard],
   templateUrl: './home-stamping-shift-card.html',
 })
 export class HomeStampingShiftCard extends StampingShiftSummary {
@@ -23,6 +24,7 @@ export class HomeStampingShiftCard extends StampingShiftSummary {
 
   protected override buildCards(s: WorkSession): void {
     super.buildCards(s);
+    if (this.variant === 'daily') return; // monthly efficiency lives in its own home card
     this.monthlyEfficiencyLoading.set(true);
     this.cards.update(cards => [...cards, {
       title: this.monthlyEfficiencyTitle,

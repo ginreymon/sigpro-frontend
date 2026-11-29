@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
 import { WorkShiftSummary } from '../work-shift-summary/work-shift-summary';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
+import { HomeDailyCard } from '../home-daily-card/home-daily-card';
 import { UpperCasePipe } from '@angular/common';
 import { WorkSession } from '../../../../../models/production/work-session';
 import { currentMonthLabel } from '../../../../../common/functions/date-utils';
 
 @Component({
   selector: 'app-home-production-shift-card',
-  imports: [UiIcon, UpperCasePipe],
+  imports: [UiIcon, UpperCasePipe, HomeDailyCard],
   templateUrl: './home-production-shift-card.html',
 })
 export class HomeProductionShiftCard extends WorkShiftSummary {
@@ -15,6 +16,7 @@ export class HomeProductionShiftCard extends WorkShiftSummary {
 
   protected override buildCards(s: WorkSession): void {
     super.buildCards(s);
+    if (this.variant === 'daily') return; // monthly efficiency lives in its own home card
     this.cards.update(cards => [...cards, {
       title: this.monthlyEfficiencyTitle,
       data: '-',
