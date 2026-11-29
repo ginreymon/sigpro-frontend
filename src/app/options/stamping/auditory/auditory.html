@@ -17,31 +17,15 @@
       <div [class.hidden]="activeTab() !== 'tab1'" class="flex-1 min-h-0 overflow-hidden flex flex-col">
         <app-order-header class="mt-2" [productionOrder]="productionOrder()" [mobileAccordion]="true" [extraCards]="headerExtraCards()"></app-order-header>
 
-        <div class="flex justify-start lg:justify-end min-w-0 mb-2">
-          <div role="status" class="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
-            <app-ui-badge
-              [intent]="opApprovalStatus() === 'approved' ? 'active' : opApprovalStatus() === 'surplus' ? 'warning' : 'danger'"
-              [label]="opApprovalStatus() === 'approved' ? 'Completo' : opApprovalStatus() === 'surplus' ? 'Sobrante' : 'Faltante'">
-            </app-ui-badge>
-            @if (isConfirmed()) {
-              <app-ui-badge intent="active" label="Aprobada"></app-ui-badge>
-            } @else {
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border border-red-300 text-red-700 bg-white">
-                <app-ui-icon iconName="xmark" class="w-3 h-3 shrink-0" aria-hidden="true"></app-ui-icon>
-                No aprobada
-              </span>
-            }
-            <span
-              class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium tabular-nums border"
-              [class]="auditedQuantityPercentage() === 100 ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'"
-              [attr.aria-label]="'Cantidad auditada: ' + auditedQuantityPercentage() + '%'">
-              <span class="relative h-1.5 w-10 rounded-full bg-black/10 overflow-hidden" aria-hidden="true">
-                <span class="absolute inset-y-0 left-0 rounded-full bg-current" [style.width.%]="auditedQuantityPercentage()"></span>
-              </span>
-              {{ auditedQuantityPercentage() }}%
-            </span>
-          </div>
-        </div>
+        <app-audit-status-summary
+          class="block min-w-0 mb-2"
+          [opApprovalStatus]="opApprovalStatus()"
+          [isConfirmed]="isConfirmed()"
+          [auditedPercent]="auditedQuantityPercentage()"
+          [cutTpStatus]="opErpStatus()?.cut_tp_status"
+          [cutTracking]="opErpStatus()?.cut_tracking"
+          [stampingTpStatus]="opErpStatus()?.stamping_tp_status"
+          [stampingTracking]="opErpStatus()?.stamping_tracking" />
         <div class="flex-1 min-h-0 overflow-hidden">
           <app-order-sku-audit-table
             [productionOrder]="productionOrder()"
@@ -70,10 +54,7 @@
           (onAction)="onAuditedOpAction($event)">
 
           <ng-template appTableTemplate="matchesTotalTemplate" let-row>
-            <app-ui-badge
-              [intent]="row.matches_total ? 'active' : row.total_audited_quantity > row.total_ordered_quantity ? 'warning' : 'danger'"
-              [label]="row.matches_total ? 'Completo' : row.total_audited_quantity > row.total_ordered_quantity ? 'Sobrante' : 'Faltante'">
-            </app-ui-badge>
+            <app-audit-status-summary [opApprovalStatus]="rowApprovalStatus(row)" [showApproval]="false" [showErp]="false" [showLabels]="false" />
           </ng-template>
 
           <ng-template appTableTemplate="cutStatusTemplate" let-row>
@@ -122,10 +103,13 @@
       <h3 class="text-2xl font-semibold text-slate-900">{{ op.op_type }} {{ op.op_number }}</h3>
       <p class="text-sm text-slate-500 mt-1">Ordenada: {{ op.total_ordered_quantity }}@if (selectedAuditedOpUnit(); as unit) { {{ unit }}} · Auditada: {{ op.total_audited_quantity }}@if (selectedAuditedOpUnit(); as unit) { {{ unit }}}</p>
     </div>
-    <app-ui-badge
-      [intent]="op.matches_total ? 'active' : op.total_audited_quantity > op.total_ordered_quantity ? 'warning' : 'danger'"
-      [label]="op.matches_total ? 'Completo' : op.total_audited_quantity > op.total_ordered_quantity ? 'Sobrante' : 'Faltante'">
-    </app-ui-badge>
+    <app-audit-status-summary
+      [opApprovalStatus]="rowApprovalStatus(op)"
+      [isConfirmed]="op.is_audited"
+      [cutTpStatus]="op.cut_tp_status"
+      [cutTracking]="op.cut_tracking"
+      [stampingTpStatus]="op.stamping_tp_status"
+      [stampingTracking]="op.stamping_tracking" />
   </div>
 
   <section class="mb-6" aria-labelledby="cut-heading">
@@ -172,10 +156,7 @@
   <section class="mb-6" aria-labelledby="audit-heading">
     <div class="flex items-center justify-between gap-3 mb-3">
       <h4 id="audit-heading" class="text-lg font-semibold text-gray-700">Auditoría</h4>
-      <app-ui-badge
-        [intent]="op.matches_total ? 'active' : op.total_audited_quantity > op.total_ordered_quantity ? 'warning' : 'danger'"
-        [label]="op.matches_total ? 'Completo' : op.total_audited_quantity > op.total_ordered_quantity ? 'Sobrante' : 'Faltante'">
-      </app-ui-badge>
+      <app-audit-status-summary [opApprovalStatus]="rowApprovalStatus(op)" [showApproval]="false" [showErp]="false" [showLabels]="false" />
     </div>
 
     <dl class="grid grid-cols-2 gap-x-4 text-sm mb-3">

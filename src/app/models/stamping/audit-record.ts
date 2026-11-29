@@ -1,5 +1,8 @@
 import { AuditEntity } from '../../common/interfaces/audit-entity';
 
+// ERP TP status for cut / stamping, sent by the backend. A missing field is treated as 'unavailable'.
+export type ErpTpStatus = 'completed' | 'in_progress' | 'pending' | 'tp_not_found' | 'order_not_found' | 'unavailable';
+
 export interface AuditRecord extends AuditEntity {
   op_number: number | null;
   op_rowid: number | null;
@@ -35,6 +38,10 @@ export interface AuditedOpSummary extends AuditEntity {
   // traceability (no CR001 operation or not in a valid production state).
   cut_completed: boolean | null;
   cut_tracking: CutTracking | null;
+  cut_tp_status?: ErpTpStatus;
+  stamping_tp_status?: ErpTpStatus;
+  stamping_completed?: boolean | null;
+  stamping_tracking?: CutTracking | null;
 }
 
 export interface CutTracking {
@@ -52,6 +59,10 @@ export interface AuditStatus {
   total_ordered_quantity: number | null;
   total_audited_quantity: number | null;
   matches_total: boolean | null;
+  cut_tp_status?: ErpTpStatus;
+  cut_tracking?: CutTracking | null;
+  stamping_tp_status?: ErpTpStatus;
+  stamping_tracking?: CutTracking | null;
 }
 
 export interface AuditRecordBulkPayload {

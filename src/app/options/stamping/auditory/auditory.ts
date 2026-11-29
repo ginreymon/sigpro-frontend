@@ -13,6 +13,7 @@ import { DataTable } from '../../../shared/components/table/data-table/data-tabl
 import { BaseProductionOrderPage } from '../../../common/classes/base-production-order-page';
 import { ProductionOrder } from '../../../models/production/production-order';
 import { UiButton } from '../../../shared/elements/ui-button/ui-button';
+import { AuditStatusSummary, OpApprovalStatus } from './audit-status-summary/audit-status-summary';
 import { UiBadge, BadgeIntent } from '../../../shared/elements/ui-badge/ui-badge';
 import { SideModalLayout } from '../../../shared/components/layout/side-modal-layout/side-modal-layout';
 import { Metadata } from '../../../shared/components/widgets/metadata/metadata';
@@ -20,7 +21,7 @@ import { AuditQuantityModal, AuditedColorQuantity } from '../../../shared/compon
 import { AuditQuantityModalService } from '../../../services/common/audit-quantity-modal-service';
 import { DialogService } from '../../../services/common/dialog-service';
 import { AuditRecordService } from '../../../services/stamping/audit-record-service';
-import { AuditRecord, AuditRecordBulkPayload, AuditedOpSummary } from '../../../models/stamping/audit-record';
+import { AuditRecord, AuditRecordBulkPayload, AuditedOpSummary, AuditStatus } from '../../../models/stamping/audit-record';
 import { OPStampingService } from '../../../services/stamping/op-stamping-service';
 import { StampingOrderDetail } from '../../../models/stamping/stamping-order-detail';
 import { PaginatedResponse } from '../../../common/interfaces/paginated-response';
@@ -41,7 +42,7 @@ const TABS: TabItem[] = [
 
 @Component({
   selector: 'app-stamping-auditory',
-  imports: [UiErrorMessage, WorkSpaceLayout, UiTabs, UiIcon, OrderHeader, OrderSkuAuditTable, OrderSearcher, UiButton, AuditQuantityModal, DataTable, TableTemplate, UiBadge, DatePipe, DecimalPipe, SideModalLayout, Metadata],
+  imports: [UiErrorMessage, WorkSpaceLayout, UiTabs, UiIcon, OrderHeader, OrderSkuAuditTable, OrderSearcher, UiButton, AuditQuantityModal, DataTable, TableTemplate, UiBadge, DatePipe, DecimalPipe, SideModalLayout, Metadata, AuditStatusSummary],
   templateUrl: './auditory.html',
 })
 export class StampingAuditory extends BaseProductionOrderPage {
@@ -119,6 +120,9 @@ export class StampingAuditory extends BaseProductionOrderPage {
   });
 
   // Processes machines (CALANDRA) measure the order in kg: every quantity on this page is kg.
+  // ERP cut / stamping TP status of the loaded OP; null while loading or when the status call fails ('unavailable').
+  protected opErpStatus = signal<AuditStatus | null>(null);
+
   protected quantityUnit = computed<string | null>(() => getQuantityUnit(this.productionOrder()));
 
   protected headerExtraCards = computed(() => {
@@ -136,6 +140,12 @@ export class StampingAuditory extends BaseProductionOrderPage {
   private auditedOpsPage = 1;
   private auditedOpsLimit = environment.DEFAULT_PAGE_SIZE;
   private auditedOpsSearchTerm = '';
+
+  // Display mapping of an audited-OP row's own totals (same rule the row badge used before).
+  protected rowApprovalStatus(op: Pick<AuditedOpSummary, 'matches_total' | 'total_audited_quantity' | 'total_ordered_quantity'>): OpApprovalStatus {
+    if (op.matches_total) return 'approved';
+    return op.total_audited_quantity > op.total_ordered_quantity ? 'surplus' : 'incomplete';
+  }
 
   // Display mapping of the backend's cut_completed (true / false / null) — no completion logic here.
   protected cutStatus(op: AuditedOpSummary): { intent: BadgeIntent; label: string } {
@@ -157,7 +167,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
     { field: 'op_number', label: 'N° OP' },
     { field: 'cut_completed', label: 'TP corte', type: 'template', templateName: 'cutStatusTemplate', align: 'center', filterValue: (row) => this.cutStatus(row).label },
     { field: 'matches_total', label: 'Resultado', type: 'template', templateName: 'matchesTotalTemplate', align: 'center' },
-    { field: 'total_ordered_quantity', label: 'Cant Ordenada', align: 'center' },
+    { field: 'total_ordered_quantity', label: 'Cantidad Ord.', align: 'center' },
   ];
 
   protected auditedOpsActions: TableActions = {
@@ -258,6 +268,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
     this.productionOrder.set(null);
     this.auditRecordsAll.set([]);
     this.stampingOrderDetail.set(null);
+    this.opErpStatus.set(null);
   }
 
   override setDocument(doc: ProductionOrder | null): void {
@@ -281,10 +292,14 @@ export class StampingAuditory extends BaseProductionOrderPage {
         : this.opStampingService
             .getOrderDetail(order.documentType, order.documentNumber)
             .pipe(catchError(() => of(null))),
+      erpStatus: this.auditRecordService
+        .getStatus(order.documentType, order.documentNumber)
+        .pipe(catchError(() => of(null))),
     })
       .pipe(finalize(() => this.loaderService.hideLoader()))
-      .subscribe(({ records, detail }) => {
+      .subscribe(({ records, detail, erpStatus }) => {
         this.auditRecordsAll.set(records);
+        this.opErpStatus.set(erpStatus);
         this.stampingOrderDetail.set(detail);
       });
   }
