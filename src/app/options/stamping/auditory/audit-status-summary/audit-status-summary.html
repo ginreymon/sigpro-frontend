@@ -1,7 +1,7 @@
 <div [class]="stacked() ? 'flex flex-col gap-5 min-w-0 max-w-full' : 'flex flex-wrap items-start gap-x-6 gap-y-2 min-w-0 max-w-full'" data-testid="audit-status-summary">
-  <div role="status" class="flex flex-col gap-1.5 min-w-0" aria-label="Auditoría SIGPRO" data-testid="audit-status-sigpro">
+  <div role="status" class="flex flex-col gap-1.5 min-w-0" aria-label="Auditoría" data-testid="audit-status-sigpro">
     @if (showLabels()) {
-      <span [class]="titleClass()">Auditoría SIGPRO</span>
+      <span [class]="titleClass()">Auditoría</span>
     }
     <div [class]="sigproListClass()">
       <div [class]="rowClass()">

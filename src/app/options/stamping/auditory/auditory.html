@@ -82,7 +82,7 @@
         @if (activeTab() === 'tab1' && auditReady() && !isConfirmed()) {
         <app-ui-button (onClick)="deleteAuditBlock()" [intent]="'action'" [disabled]="!hasAuditRecords()">
           <app-ui-icon [iconName]="'trash'" class="h-5 w-5"></app-ui-icon>
-          Eliminar
+          Anular
         </app-ui-button>
         <app-ui-button (onClick)="confirmAuditBlock()" [disabled]="!canApprove()">
           <app-ui-icon [iconName]="'check'" class="h-5 w-5"></app-ui-icon>
