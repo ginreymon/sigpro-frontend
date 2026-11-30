@@ -2,7 +2,9 @@ import { Component, EventEmitter, Input, Output, signal, computed, input, effect
 import { AbstractControl, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { BoxLayout } from '../../../layout/box-layout/box-layout';
 import { UiButton } from '../../../../elements/ui-button/ui-button';
-import { UiTabs, TabItem } from '../../../../elements/ui-tabs/ui-tabs';
+import { TabItem } from '../../../../elements/ui-tabs/ui-tabs';
+import { UiStepper } from '../../../../elements/ui-stepper/ui-stepper';
+import { StepItem } from '../../../../elements/ui-stepper/stepper.types';
 import { ShiftCyclesFab } from '../shift-cycles-fab/shift-cycles-fab';
 import { ReferenceTab } from './tabs/reference-tab/reference-tab';
 import { QuantitiesTab } from './tabs/quantities-tab/quantities-tab';
@@ -19,7 +21,7 @@ import { getAuditedMetersTotal, isProcessesOrder } from '../../../../../common/f
   selector: 'app-stamping-record',
   standalone: true,
   imports: [
-    BoxLayout, UiButton, UiTabs, ShiftCyclesFab, ReactiveFormsModule,
+    BoxLayout, UiButton, UiStepper, ShiftCyclesFab, ReactiveFormsModule,
     ReferenceTab, QuantitiesTab, AdditionalTimesTab,
   ],
   providers: [StampingRecordDataService],
@@ -239,6 +241,25 @@ export class StampingRecord {
       hasError: this.tabHasError(tab.key),
       disabled: this.isTabDisabled(tab.key),
     }));
+  }
+
+  // Step indicator model: same keys/gating as the tabs, `completed` from real form state.
+  protected get stepsView(): StepItem[] {
+    return this.tabsView.map((tab) => ({
+      key: tab.key,
+      label: tab.label,
+      disabled: tab.disabled,
+      hasError: tab.hasError,
+      completed:
+        tab.key === 'reference' ? this.hasSelectedReference
+        : tab.key === 'quantities' ? this.hasValidQuantity && (this.isOrderCompleted() || this.newCompletedQty > 0)
+        : this.selectedAdditionalTimeIds().length > 0 && !this.hasInvalidAdditionalTimeQuantity,
+    }));
+  }
+
+  // Extension point: manual variant reports how many records are already queued.
+  protected get queuedCount(): number {
+    return 0;
   }
 
   private isTabDisabled(key: string): boolean {

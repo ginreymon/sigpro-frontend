@@ -223,6 +223,11 @@ export class ShiftCyclesManual extends ShiftCycles {
     const activityId = this.currentSession()?.active_activity?.id;
     if (!activityId) return;
 
+    const order = this.productionOrder();
+    if (order && record.op_type && record.op_number != null) {
+      const description = `${order.reference ?? ''} ${order.description ?? ''}`.trim();
+      if (description) this.manualStampingRecordsStore.rememberOrder(record.op_type, record.op_number, description);
+    }
     this.manualStampingRecordsStore.add({ ...record, work_session_activity: activityId });
     this.shiftModals.closeStampingRecord();
   }

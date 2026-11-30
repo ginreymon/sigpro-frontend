@@ -46,6 +46,10 @@ export class DurationScheduleModal implements OnChanges {
   // AdditionalStampingTime id -> standard_time (minutes per unit), used to total
   // the additional minutes of a stamping record ({id, count} only).
   @Input() additionalTimeMinutes: Record<number, number> = {};
+  // Display-only names of each queued order ("OP 123" -> reference + description)
+  // and of each stamping reference (SAM id -> code); optional.
+  @Input() orderLabels: Record<string, string> = {};
+  @Input() referenceLabels: Record<number, string> = {};
   // true while the page persists the batch (confirm already pressed).
   @Input() saving = false;
 
@@ -263,6 +267,15 @@ export class DurationScheduleModal implements OnChanges {
       (sum, r) => sum + Number(r.completed_quantity ?? 0) + Number(r.rejected_quantity ?? 0) + Number(r.scrap_quantity ?? 0),
       0,
     );
+  }
+
+  protected orderKey(record: PendingReviewRecord): string {
+    return `${record.op_type} ${record.op_number}`;
+  }
+
+  // Distinct orders in the batch; more than one means the single header reference would mislead.
+  protected get orderCount(): number {
+    return new Set(this.records.map((r) => this.orderKey(r))).size;
   }
 
   protected additionalTimesMinutes(record: PendingReviewRecord): number {
