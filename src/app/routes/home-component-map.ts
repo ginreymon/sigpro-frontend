@@ -12,5 +12,6 @@ export const homeComponentMap: Record<string, ComponentLoader> = {
   'HomeStampingCoordinator': () => import('../pages/home/views/home-stamping-coordinator/home-stamping-coordinator').then((m) => m.HomeStampingCoordinator),
   'HomeEngineer': () => import('../pages/home/views/home-engineer/home-engineer').then((m) => m.HomeEngineer),
   'HomeAdmin': () => import('../pages/home/views/home-system-monitoring/home-system-monitoring').then((m) => m.HomeSystemMonitoring),
+  'HomeAdminExecutive': () => import('../pages/home/views/home-admin/home-admin').then((m) => m.HomeAdmin),
   'HomeScreenPrinter': () => import('../pages/home/views/home-screen-printer/home-screen-printer').then((m) => m.HomeScreenPrinter),
 };
