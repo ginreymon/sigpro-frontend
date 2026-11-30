@@ -382,43 +382,40 @@ export class StampingAuditory extends BaseProductionOrderPage {
       });
   }
 
+  // Blocks a second one-click audit until the save (onAuditQuantitySaved) settles.
+  protected checkInFlight = false;
+
   // One-click "check" action from the table — audits the color with its
   // ordered (estipulada) quantity directly, skipping the modal, then saves
-  // through the same path as a manual edit.
+  // through the same path as a manual edit. Standard orders only: the table
+  // hides the button for processes machines (CALANDRA), which need meters.
   protected onCheckOrderColor(row: OpColorRow): void {
     const order = this.productionOrder();
-    if (!order) return;
+    if (!order || this.quantityUnit() || this.checkInFlight) return;
 
     const match = order.colorRows.find((c) => c.color === row.color);
     if (!match) return;
 
+    this.checkInFlight = true;
     this.loaderService.showLoader();
     this.auditRecordService
       .all({ op_number: order.documentNumber, op_rowid: order.rowId, op_type: order.documentType })
       .pipe(finalize(() => this.loaderService.hideLoader()))
-      .subscribe((records) => {
-        this.currentAuditRecords = records;
-
-        // CALANDRA: meters are mandatory and typed by hand, so without saved meters the
-        // one-click check opens the modal instead of auditing with kg alone.
-        if (this.quantityUnit()) {
-          const meters = this.toMeters(records.find((r) => r.color === match.color)?.audited_meters);
-          if (meters === null) {
-            this.auditQuantityModal.open(order, match.color, null, null);
-            return;
-          }
-        }
-
-        const quantity = Number(match.totals?.orderedQty) || 0;
-        this.onAuditQuantitySaved({
-          color: match.color,
-          quantity,
-          orderedQty: quantity,
-          skuRowIds: match.skus.map((s) => s.skuRowId),
-          ...(this.quantityUnit()
-            ? { meters: this.toMeters(records.find((r) => r.color === match.color)?.audited_meters) }
-            : {}),
-        });
+      .subscribe({
+        next: (records) => {
+          this.currentAuditRecords = records;
+          const quantity = Number(match.totals?.orderedQty) || 0;
+          this.onAuditQuantitySaved({
+            color: match.color,
+            quantity,
+            orderedQty: quantity,
+            skuRowIds: match.skus.map((s) => s.skuRowId),
+          });
+        },
+        error: (err) => {
+          this.checkInFlight = false;
+          this.dialogService.openToast('No se pudo auditar', this.firstApiError(err) ?? 'Error al cargar la auditoría.', 'fail');
+        },
       });
   }
 
@@ -508,7 +505,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
       // Refresh inside the same pipe so the loader stays up until the table data arrives.
       .pipe(
         switchMap(() => this.auditRecordService.all({ op_number: order.documentNumber, op_rowid: order.rowId, op_type: order.documentType })),
-        finalize(() => this.loaderService.hideLoader()),
+        finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }),
       )
       .subscribe({
         next: (records) => {
