@@ -29,6 +29,8 @@ export class EmployeePicker {
   showApprenticeStatus = input(false);
   apprenticeEditable  = input(false);
   showModule          = input(false);
+  /** 'cards' keeps the bordered cards; 'list' renders borderless rows with native checkboxes (keyboard and screen reader friendly). */
+  variant             = input<'cards' | 'list'>('cards');
 
   onSelect            = output<number>();
   onToggle            = output<number>();
@@ -66,6 +68,13 @@ export class EmployeePicker {
         untracked(() => this.showOnlySelected.set(false));
       }
     });
+  }
+
+  fullName(emp: Employee): string {
+    return [emp.first_name, emp.last_name1, emp.last_name2]
+      .filter(Boolean)
+      .map((n) => n!.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()))
+      .join(' ');
   }
 
   search(text: string): void {
