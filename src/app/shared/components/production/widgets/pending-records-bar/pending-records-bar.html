@@ -1,6 +1,12 @@
 <div class="fixed bottom-20 lg:absolute lg:bottom-0 inset-x-0 z-60 flex justify-center pointer-events-none">
   <div [class]="forceHidden() ? 'hidden' : 'transform transition-all duration-500 ease-out ' + (hasRecords() ? 'translate-y-0 opacity-100' : '-translate-y-[100vh] opacity-0')">
-    <div [class]="'pointer-events-auto flex flex-col bg-gray-50 rounded-xl p-1.5 border border-slate-200 shadow-2xl mx-auto max-w-[calc(100vw-1rem)] ' + (shake() ? 'animate-shake' : '')">
+    <div [class]="'pointer-events-auto flex flex-col bg-gray-50 rounded-xl p-1.5 border border-slate-200 shadow-2xl mx-auto max-w-[calc(100vw-1rem)] ' + (showStages() ? 'w-160 ' : '') + (shake() ? 'animate-shake' : '')">
+
+      @if (showStages()) {
+        <div class="mb-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2">
+          <app-manual-stages [activeKey]="'summary'" [hasPending]="hasRecords()"></app-manual-stages>
+        </div>
+      }
 
       @if (expanded() && orderGroups().length > 1) {
         <ul class="mb-1.5 max-h-40 overflow-y-auto divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white text-sm" aria-label="Órdenes con registros pendientes">

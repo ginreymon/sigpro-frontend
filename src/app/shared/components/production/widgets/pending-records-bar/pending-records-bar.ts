@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output, computed, effect, input, signal } from '@angular/core';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 import { UiButton } from '../../../../elements/ui-button/ui-button';
+import { ManualStages } from '../manual-stages/manual-stages';
 
 // Shape mínimo para sumar "unidades" — cubre tanto ProductionRecord
 // (completed/rejected/scrap) como StampingRecord (solo completed).
@@ -20,13 +21,15 @@ export interface PendingRecordUnits {
 @Component({
   selector: 'app-pending-records-bar',
   standalone: true,
-  imports: [UiIcon, UiButton],
+  imports: [UiIcon, UiButton, ManualStages],
   templateUrl: './pending-records-bar.html',
   styleUrl: './pending-records-bar.css',
 })
 export class PendingRecordsBar {
   records = input<PendingRecordUnits[]>([]);
   forceHidden = input(false);
+  // Manual stamping flow only: shows the five-stage progress with the summary stage active.
+  showStages = input(false);
   // Optional display names per order ("OP 123" -> reference + description).
   orderLabels = input<Record<string, string>>({});
   // true while the efficiency pre-calculation triggered by Guardar is running.

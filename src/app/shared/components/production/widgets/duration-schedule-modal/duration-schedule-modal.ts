@@ -8,6 +8,7 @@ import { StampingRecord } from '../../../../../models/stamping/stamping-record';
 import { BoxLayout } from '../../../layout/box-layout/box-layout';
 import { UiButton } from '../../../../elements/ui-button/ui-button';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
+import { ManualStages } from '../manual-stages/manual-stages';
 import { UiHourInput } from '../../../../elements/ui-hour-input/ui-hour-input';
 import { timeMinusMinutes } from '../../../../../common/functions/time-range';
 import { extractFieldErrorMessage } from '../../../../../common/functions/session-errors';
@@ -30,7 +31,7 @@ export interface ManualBatchConfirmation {
 @Component({
   selector: 'app-duration-schedule-modal',
   standalone: true,
-  imports: [BoxLayout, UiButton, UiIcon, UiHourInput, ReactiveFormsModule],
+  imports: [BoxLayout, UiButton, UiIcon, UiHourInput, ManualStages, ReactiveFormsModule],
   templateUrl: './duration-schedule-modal.html',
 })
 export class DurationScheduleModal implements OnChanges {
@@ -46,6 +47,8 @@ export class DurationScheduleModal implements OnChanges {
   // AdditionalStampingTime id -> standard_time (minutes per unit), used to total
   // the additional minutes of a stamping record ({id, count} only).
   @Input() additionalTimeMinutes: Record<number, number> = {};
+  // Manual stamping flow only: shows the five-stage progress with the confirmation stage active.
+  @Input() showStages = false;
   // Display-only names of each queued order ("OP 123" -> reference + description)
   // and of each stamping reference (SAM id -> code); optional.
   @Input() orderLabels: Record<string, string> = {};

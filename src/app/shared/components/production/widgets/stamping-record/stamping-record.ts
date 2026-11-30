@@ -9,6 +9,7 @@ import { ShiftCyclesFab } from '../shift-cycles-fab/shift-cycles-fab';
 import { ReferenceTab } from './tabs/reference-tab/reference-tab';
 import { QuantitiesTab } from './tabs/quantities-tab/quantities-tab';
 import { AdditionalTimesTab } from './tabs/additionaltimes-tab/additionaltimes-tab';
+import { ManualStages, ManualStageKey } from '../manual-stages/manual-stages';
 import { StampingRecordDataService } from './stamping-record-data-service';
 import { ProductionContextService } from '../../../../../services/production/production-context-service';
 import { StampingReferenceSam } from '../../../../../models/stamping/stamping-reference-sam';
@@ -21,7 +22,7 @@ import { getAuditedMetersTotal, isProcessesOrder } from '../../../../../common/f
   selector: 'app-stamping-record',
   standalone: true,
   imports: [
-    BoxLayout, UiButton, UiStepper, ShiftCyclesFab, ReactiveFormsModule,
+    BoxLayout, UiButton, UiStepper, ManualStages, ShiftCyclesFab, ReactiveFormsModule,
     ReferenceTab, QuantitiesTab, AdditionalTimesTab,
   ],
   providers: [StampingRecordDataService],
@@ -256,6 +257,10 @@ export class StampingRecord {
         : this.selectedAdditionalTimeIds().length > 0 && !this.hasInvalidAdditionalTimeQuantity,
     }));
   }
+
+  // Extension point: the manual variant shows the five-stage progress (wizard + summary + confirmation).
+  protected readonly showManualStages: boolean = false;
+  protected readonly manualUnlockedStages: ManualStageKey[] = ['reference', 'quantities', 'additionaltimes'];
 
   // Extension point: manual variant reports how many records are already queued.
   protected get queuedCount(): number {

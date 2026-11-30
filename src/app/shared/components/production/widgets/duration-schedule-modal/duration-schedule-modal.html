@@ -3,6 +3,16 @@
 
     <div box-content class="flex flex-col w-full gap-4">
 
+        @if(showStages){
+        <!-- Stage 5 stays active until the batch is saved; Resumen goes back to the pending bar (records kept) -->
+        <app-manual-stages
+            [activeKey]="'confirm'"
+            [hasPending]="records.length > 0"
+            [unlocked]="saving ? [] : ['summary']"
+            (stepChange)="onCancel.emit()">
+        </app-manual-stages>
+        }
+
         <!-- Referencia y módulo -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
@@ -25,7 +35,7 @@
             <table class="w-full text-sm text-left border-collapse">
                 <thead class="bg-gray-100 text-gray-700 sticky top-0">
                     <tr>
-                        <th class="px-4 py-2 font-medium">OP / Referencia</th>
+                        <th class="px-4 py-2 font-medium">{{ variant === 'stamping' ? 'OP / Referencia' : 'OP' }}</th>
                         @if(variant === 'stamping'){
                         <th class="px-4 py-2 font-medium text-center">Cantidad</th>
                         <th class="px-4 py-2 font-medium text-center">Tiempos adicionales (min)</th>

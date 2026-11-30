@@ -12,15 +12,25 @@
       </div>
     }
 
-    <app-ui-stepper class="w-full"
-      [steps]="stepsView"
-      [activeKey]="activeTab()"
-      [size]="'small'"
-      (stepChange)="onTabChange($event)">
-    </app-ui-stepper>
+    @if (showManualStages) {
+      <app-manual-stages class="w-full"
+        [activeKey]="$any(activeTab())"
+        [wizardSteps]="stepsView"
+        [hasPending]="queuedCount > 0"
+        [unlocked]="manualUnlockedStages"
+        (stepChange)="onTabChange($event)">
+      </app-manual-stages>
+    } @else {
+      <app-ui-stepper class="w-full"
+        [steps]="stepsView"
+        [activeKey]="activeTab()"
+        [size]="'small'"
+        (stepChange)="onTabChange($event)">
+      </app-ui-stepper>
+    }
 
     <!-- Review of earlier steps: always visible, click to go back and edit (data is kept) -->
-    @if (activeTab() !== 'reference' && selectedReferenceSam; as sam) {
+    @if (!isOrderCompleted() && activeTab() !== 'reference' && selectedReferenceSam; as sam) {
       <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
         <button type="button" class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700 cursor-pointer hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-brand-300"
           (click)="onTabChange('reference')">
