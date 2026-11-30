@@ -8,6 +8,7 @@ import { UiTooltip } from '../../../../elements/ui-tooltip/ui-tooltip';
 import { TableColumnFilter } from '../../../table/table-column-filter/table-column-filter';
 import { UiIconStateDirective } from '../../../../../directives/ui-icon-state-directive';
 import { buildColorSizeMatrix } from '../production-orders-table/color-size-matrix';
+import { calculateMeters, isProcessesOrder } from '../../../../../common/functions/processes-machine-type';
 
 export interface OpColorRow {
   color: string;
@@ -39,6 +40,7 @@ export class OrderSkuAuditTable {
   protected formatTotal(value: number): string | number {
     return this.unit ? value.toFixed(2) : value;
   }
+  private yieldFactor: number | null = null;
   private auditByColor = new Map<string, AuditRecord>();
 
   @Input() set auditRecords(records: AuditRecord[] | null) {
@@ -65,6 +67,7 @@ export class OrderSkuAuditTable {
   @Input()
   set productionOrder(order: ProductionOrder | null) {
     this.selectedColors.clear();
+    this.yieldFactor = isProcessesOrder(order) ? (order?.fabricShrinkage ?? null) : null;
 
     if (!order) {
       this.sizes = [];
@@ -106,14 +109,14 @@ export class OrderSkuAuditTable {
     return this.auditByColor.get(color)?.audited_quantity ?? null;
   }
 
-  // Meters (CALANDRA, i.e. when `unit` is set) are a separate manual value, never mixed with the kg above.
-  protected auditedMeters(color: string): number | null {
-    const meters = this.auditByColor.get(color)?.audited_meters;
-    return meters == null ? null : Number(meters);
+  // CALANDRA only: informational meters calculated from the row kg and the order yield factor.
+  // Never mixed with the manually audited meters and never persisted.
+  protected meters(row: OpColorRow): number | null {
+    return calculateMeters(row.total, this.yieldFactor);
   }
 
   protected get footerMeters(): number {
-    return this.filteredRows.reduce((sum, r) => sum + (this.auditedMeters(r.color) ?? 0), 0);
+    return this.filteredRows.reduce((sum, r) => sum + (this.meters(r) ?? 0), 0);
   }
 
   // Footer totals — always sum the currently filtered rows (not the full

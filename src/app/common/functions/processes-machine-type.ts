@@ -24,6 +24,14 @@ export function getAuditedMetersTotal(order?: MachineTypeSource | null): number 
   return Number(order.auditedMetersTotal);
 }
 
+// Informational meters of a processes order (CALANDRA): kg × fabric yield factor, rounded up. Display only,
+// never persisted or sent. null when the factor is invalid or kg is not positive.
+export function calculateMeters(kg: number, factor: number | string | null | undefined): number | null {
+  const yieldFactor = Number(factor);
+  if (!(yieldFactor > 0) || !(kg > 0)) return null;
+  return Math.ceil(kg * yieldFactor);
+}
+
 // Single place that decides the unit quantities are shown in: 'kg' for processes machines, null (the
 // existing unit) otherwise. Quantities from production-orders/processes are shown as returned: never convert.
 export function getQuantityUnit(order?: MachineTypeSource | null): string | null {

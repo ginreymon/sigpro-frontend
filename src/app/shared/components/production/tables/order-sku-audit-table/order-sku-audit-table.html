@@ -34,7 +34,7 @@
                     }
 
                     @if(unit){
-                    <th class="px-6 py-3 title-font tracking-wider font-medium text-right">Metros</th>
+                    <th class="px-6 py-3 title-font tracking-wider font-medium text-right" title="Calculado: kg × factor de rendimiento">Metros (calculado)</th>
                     }
 
                     @if(hasAnyAction){
@@ -70,7 +70,7 @@
                     }
 
                     @if(unit){
-                    <td class="px-6 py-3 text-right font-semibold text-green-600">{{ auditedMeters(row.color) ?? '' }}</td>
+                    <td class="px-6 py-3 text-right font-semibold" title="Calculado: kg × factor de rendimiento">{{ meters(row) ?? '' }}</td>
                     }
 
                     @if(hasAnyAction){
@@ -134,7 +134,7 @@
                     }
 
                     @if(unit){
-                    <td class="px-6 py-3 text-right font-semibold text-green-600">{{ footerMeters }}</td>
+                    <td class="px-6 py-3 text-right font-semibold" title="Calculado: kg × factor de rendimiento">{{ footerMeters }}</td>
                     }
 
                     @if(hasAnyAction){
@@ -200,8 +200,8 @@
 
                     @if(unit){
                     <div class="flex justify-between items-center text-sm min-h-11 py-1.5">
-                        <span class="text-gray-500">Metros</span>
-                        <span class="font-semibold text-green-600">{{ auditedMeters(row.color) ?? '' }}</span>
+                        <span class="text-gray-500">Metros (calculado)</span>
+                        <span class="font-semibold">{{ meters(row) ?? '' }}</span>
                     </div>
                     }
 
