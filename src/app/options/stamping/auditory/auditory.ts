@@ -546,11 +546,9 @@ export class StampingAuditory extends BaseProductionOrderPage {
     const order = this.productionOrder();
     if (!order) return;
 
-    // CALANDRA: the modal only edits the meters; they are saved when the auditor confirms the color.
-    if (this.quantityUnit()) {
-      this.setMeterDraft(row.color, row.meters ?? null);
-      return;
-    }
+    // CALANDRA: keep the typed meters as a draft while saving, so they survive a failed save (never shown as
+    // confirmed); saveAuditRow clears the draft once the backend confirms.
+    if (this.quantityUnit()) this.setMeterDraft(row.color, row.meters ?? null);
 
     this.loaderService.showLoader();
     this.saveAuditRow(order, row)
