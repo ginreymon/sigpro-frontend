@@ -25,6 +25,9 @@ export class DialogService implements IDialogService {
   private toastVisibleSubject = new BehaviorSubject<boolean>(false);
   toastVisible$ = this.toastVisibleSubject.asObservable();
 
+  // Pending auto-close of the current toast; cleared whenever a toast closes so an old timer can never close a newer one.
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+
   openModal(title?: string, acceptLabel?: string, confirmCallback?: () => void) {
     this.closeAll();
     this.title = title ?? null;
@@ -58,7 +61,7 @@ export class DialogService implements IDialogService {
     this.iconName = iconName ?? '';
     this.toastVisibleSubject.next(true);
     const seconds = duration ?? 5000;
-    setTimeout(() => {
+    this.toastTimer = setTimeout(() => {
       this.closeToast();
     }, seconds);
   }
@@ -87,6 +90,10 @@ export class DialogService implements IDialogService {
   }
 
   closeToast() {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+      this.toastTimer = null;
+    }
     this.title = null;
     this.message = null;
     this.iconName = null;
