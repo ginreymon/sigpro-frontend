@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { catchError, finalize, forkJoin, Observable, of, switchMap, tap } from 'rxjs';
+import { catchError, finalize, forkJoin, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { WorkSpaceLayout } from '../../../layouts/work-space-layout/work-space-layout';
 import { UiTabs, TabItem } from '../../../shared/elements/ui-tabs/ui-tabs';
@@ -13,6 +13,7 @@ import { DataTable } from '../../../shared/components/table/data-table/data-tabl
 import { BaseProductionOrderPage } from '../../../common/classes/base-production-order-page';
 import { ProductionOrder } from '../../../models/production/production-order';
 import { UiButton } from '../../../shared/elements/ui-button/ui-button';
+import { AuditStatusSummary, OpApprovalStatus } from './audit-status-summary/audit-status-summary';
 import { UiBadge, BadgeIntent } from '../../../shared/elements/ui-badge/ui-badge';
 import { SideModalLayout } from '../../../shared/components/layout/side-modal-layout/side-modal-layout';
 import { Metadata } from '../../../shared/components/widgets/metadata/metadata';
@@ -20,7 +21,7 @@ import { AuditQuantityModal, AuditedColorQuantity } from '../../../shared/compon
 import { AuditQuantityModalService } from '../../../services/common/audit-quantity-modal-service';
 import { DialogService } from '../../../services/common/dialog-service';
 import { AuditRecordService } from '../../../services/stamping/audit-record-service';
-import { AuditRecord, AuditRecordBulkPayload, AuditedOpSummary } from '../../../models/stamping/audit-record';
+import { AuditRecord, AuditRecordBulkPayload, AuditedOpSummary, AuditStatus } from '../../../models/stamping/audit-record';
 import { OPStampingService } from '../../../services/stamping/op-stamping-service';
 import { StampingOrderDetail } from '../../../models/stamping/stamping-order-detail';
 import { PaginatedResponse } from '../../../common/interfaces/paginated-response';
@@ -30,6 +31,10 @@ import { TableActionEvent } from '../../../common/interfaces/table-action-event'
 import { TableTemplate } from '../../../directives/table-template';
 import { SHIFT_CYCLES_CONFIG } from '../../../common/const/shift-cycles-config';
 import { getQuantityUnit } from '../../../common/functions/processes-machine-type';
+import { orderErrorMessage } from '../../../common/functions/order-visibility';
+import { AppConfigService } from '../../../services/core/app-config-service';
+import { UiErrorMessage } from '../../../shared/elements/ui-error-message/ui-error-message';
+import { CharSquare } from '../../../shared/components/widgets/char-square/char-square';
 
 const TABS: TabItem[] = [
   { key: 'tab1', label: 'Auditar OP' },
@@ -38,7 +43,7 @@ const TABS: TabItem[] = [
 
 @Component({
   selector: 'app-stamping-auditory',
-  imports: [WorkSpaceLayout, UiTabs, UiIcon, OrderHeader, OrderSkuAuditTable, OrderSearcher, UiButton, AuditQuantityModal, DataTable, TableTemplate, UiBadge, DatePipe, DecimalPipe, SideModalLayout, Metadata],
+  imports: [UiErrorMessage, WorkSpaceLayout, UiTabs, UiIcon, OrderHeader, OrderSkuAuditTable, OrderSearcher, UiButton, AuditQuantityModal, DataTable, TableTemplate, UiBadge, DatePipe, DecimalPipe, SideModalLayout, Metadata, AuditStatusSummary, CharSquare],
   templateUrl: './auditory.html',
 })
 export class StampingAuditory extends BaseProductionOrderPage {
@@ -46,8 +51,18 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // Same source as shift-cycles: stamping-orders/detail already carries everything, so the generic
   // production-orders/detail is not requested on the deep-link path. Processes machines (CALANDRA)
   // are detected from the SAM machine type and loaded from production-orders/processes.
+  // The context swallows loader errors (the order just stays null), so the reason a direct URL could not load
+  // its order (not found, restricted ERP state or technical error) is kept here to show it next to the searcher.
+  private appConfig = inject(AppConfigService);
+  protected orderLoadError = signal<string | null>(null);
+
   protected override orderLoader = (docType: string, docNumber: number) =>
-    this.opStampingService.getOrderByMachineType(docType, docNumber);
+    this.opStampingService.getOrderByMachineType(docType, docNumber).pipe(
+      catchError((err) => {
+        this.orderLoadError.set(orderErrorMessage(err, docType, docNumber, this.appConfig.showAllProductionOrders));
+        return throwError(() => err);
+      }),
+    );
 
   // OP search here is by number only, across doc types — same traceability
   // lookup used by the stamping module's shift-cycles searcher.
@@ -106,6 +121,13 @@ export class StampingAuditory extends BaseProductionOrderPage {
   });
 
   // Processes machines (CALANDRA) measure the order in kg: every quantity on this page is kg.
+  // ERP cut / stamping TP status of the loaded OP; null while loading or when the status call fails ('unavailable').
+  protected opErpStatus = signal<AuditStatus | null>(null);
+
+  // True only once the audit records of the loaded OP have been resolved. Until then (and if loading fails)
+  // no editing action is shown, so default empty records never look like an editable audit.
+  protected auditReady = signal(false);
+
   protected quantityUnit = computed<string | null>(() => getQuantityUnit(this.productionOrder()));
 
   protected headerExtraCards = computed(() => {
@@ -123,6 +145,12 @@ export class StampingAuditory extends BaseProductionOrderPage {
   private auditedOpsPage = 1;
   private auditedOpsLimit = environment.DEFAULT_PAGE_SIZE;
   private auditedOpsSearchTerm = '';
+
+  // Display mapping of an audited-OP row's own totals (same rule the row badge used before).
+  protected rowApprovalStatus(op: Pick<AuditedOpSummary, 'matches_total' | 'total_audited_quantity' | 'total_ordered_quantity'>): OpApprovalStatus {
+    if (op.matches_total) return 'approved';
+    return op.total_audited_quantity > op.total_ordered_quantity ? 'surplus' : 'incomplete';
+  }
 
   // Display mapping of the backend's cut_completed (true / false / null) — no completion logic here.
   protected cutStatus(op: AuditedOpSummary): { intent: BadgeIntent; label: string } {
@@ -144,7 +172,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
     { field: 'op_number', label: 'N° OP' },
     { field: 'cut_completed', label: 'TP corte', type: 'template', templateName: 'cutStatusTemplate', align: 'center', filterValue: (row) => this.cutStatus(row).label },
     { field: 'matches_total', label: 'Resultado', type: 'template', templateName: 'matchesTotalTemplate', align: 'center' },
-    { field: 'total_ordered_quantity', label: 'Cant Ordenada', align: 'center' },
+    { field: 'total_ordered_quantity', label: 'Cantidad Ord.', align: 'center' },
   ];
 
   protected auditedOpsActions: TableActions = {
@@ -219,7 +247,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
   protected get opTableActions(): TableActions {
     return {
       view: { enabled: false },
-      edit: { enabled: !this.isConfirmed(), title: 'Editar color', iconName: 'pencil', toolTip: 'Editar' },
+      edit: { enabled: this.auditReady() && !this.isConfirmed(), title: 'Editar color', iconName: 'pencil', toolTip: 'Editar' },
       delete: { enabled: false },
       create: { enabled: false },
     };
@@ -227,6 +255,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
   protected override beforeLoad(): void {
     this.activeTab.set('tab1');
+    this.orderLoadError.set(null);
   }
 
   onTabChange(key: string): void {
@@ -244,9 +273,12 @@ export class StampingAuditory extends BaseProductionOrderPage {
     this.productionOrder.set(null);
     this.auditRecordsAll.set([]);
     this.stampingOrderDetail.set(null);
+    this.opErpStatus.set(null);
+    this.auditReady.set(false);
   }
 
   override setDocument(doc: ProductionOrder | null): void {
+    this.auditReady.set(false);
     super.setDocument(doc);
     if (!doc) return;
     this.loadOrderExtras(doc);
@@ -259,6 +291,9 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // fastest one finishes.
   private loadOrderExtras(order: ProductionOrder): void {
     this.loaderService.showLoader();
+    // Called inside loadContext's `next`, before its finalize releases the counter: the layout skeleton
+    // stays until records and status resolve, so the table never appears in its default state.
+    this.wslService.start();
     forkJoin({
       records: this.auditRecordService.all({ op_number: order.documentNumber, op_rowid: order.rowId, op_type: order.documentType }),
       // The searcher already fetched stamping-orders/detail: reuse it instead of requesting it again.
@@ -267,11 +302,16 @@ export class StampingAuditory extends BaseProductionOrderPage {
         : this.opStampingService
             .getOrderDetail(order.documentType, order.documentNumber)
             .pipe(catchError(() => of(null))),
+      erpStatus: this.auditRecordService
+        .getStatus(order.documentType, order.documentNumber)
+        .pipe(catchError(() => of(null))),
     })
-      .pipe(finalize(() => this.loaderService.hideLoader()))
-      .subscribe(({ records, detail }) => {
+      .pipe(finalize(() => { this.loaderService.hideLoader(); this.wslService.end(); }))
+      .subscribe(({ records, detail, erpStatus }) => {
         this.auditRecordsAll.set(records);
+        this.opErpStatus.set(erpStatus);
         this.stampingOrderDetail.set(detail);
+        this.auditReady.set(true);
       });
   }
 

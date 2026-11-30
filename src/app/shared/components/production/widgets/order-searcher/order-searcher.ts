@@ -4,7 +4,8 @@ import { UiFormField } from '../../../../elements/ui-form-field/ui-form-field';
 import { UiInput } from '../../../../elements/ui-input/ui-input';
 import { UiSelect } from '../../../../elements/ui-select/ui-select';
 import { DocType } from '../../../../../models/production/doc-type';
-import { finalize, Observable } from 'rxjs';
+import { finalize, Observable, switchMap } from 'rxjs';
+import { isOrderStatusAllowed, notFoundMessage, orderErrorMessage, orderLabel, statusNotAllowedMessage } from '../../../../../common/functions/order-visibility';
 import { ProductionOrderService } from '../../../../../services/production/production-order-service';
 import { WorkSpaceLoaderService } from '../../../../../services/common/work-space-loader-service';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
@@ -149,16 +150,23 @@ export class OrderSearcher implements OnInit {
     if (this.traceabilityMode) {
       this.results.set([]);
       const { documentType, documentNumber } = this.orderForm.value;
-      this.opStampingService
-        .getTraceability(documentNumber, documentType)
+      // Settings are loaded lazily by whoever asks first; without waiting for them here a fresh page
+      // (e.g. the auditory deep link) reads SHOW_ALL_PRODUCTION_ORDERS as false and drops OPs that are not 1/2.
+      this.appConfig
+        .load()
+        .pipe(switchMap(() => this.opStampingService.getTraceability(documentNumber, documentType)))
         .subscribe({
           next: (ops) => {
-            const activeOps = this.appConfig.showAllProductionOrders
-              ? ops
-              : ops.filter((o) => o.status === 1 || o.status === 2);
+            const showAll = this.appConfig.showAllProductionOrders;
+            const activeOps = ops.filter((o) => isOrderStatusAllowed(o.status, showAll));
             if (!activeOps.length) {
               this.loaderServive.hideLoader();
-              this.errorMessage.set('No se encontraron resultados');
+              // Orders were found but none may be opened: say why instead of "not found".
+              this.errorMessage.set(
+                ops.length
+                  ? statusNotAllowedMessage(orderLabel(ops[0].documentType, ops[0].documentNumber), ops[0].status, showAll)
+                  : notFoundMessage(orderLabel(documentType, documentNumber)),
+              );
             } else if (activeOps.length === 1) {
               this.selectResult(activeOps[0]);
             } else {
@@ -168,7 +176,7 @@ export class OrderSearcher implements OnInit {
           },
           error: (err) => {
             this.loaderServive.hideLoader();
-            this.errorMessage.set('No se encontraron resultados');
+            this.errorMessage.set(orderErrorMessage(err, documentType, documentNumber, this.appConfig.showAllProductionOrders));
           },
         });
       return;
@@ -179,7 +187,7 @@ export class OrderSearcher implements OnInit {
       .pipe(finalize(() => this.loaderServive.hideLoader()))
       .subscribe({
         next: (op) => this.onFoundDoc.emit(op),
-        error: (err) => this.errorMessage.set('No se encontraron resultados'),
+        error: (err) => this.errorMessage.set(orderErrorMessage(err, documentType, documentNumber, this.appConfig.showAllProductionOrders)),
       });
   }
 
@@ -191,7 +199,7 @@ export class OrderSearcher implements OnInit {
       .pipe(finalize(() => this.loaderServive.hideLoader()))
       .subscribe({
         next: (op) => this.onFoundDoc.emit(op),
-        error: (err) => this.errorMessage.set('No se encontraron resultados'),
+        error: (err) => this.errorMessage.set(orderErrorMessage(err, order.documentType, order.documentNumber, this.appConfig.showAllProductionOrders)),
       });
   }
 }
