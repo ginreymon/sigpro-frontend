@@ -3,7 +3,7 @@
 
     <div box-content class="flex flex-col justify-center items-center">
 
-        <app-sku-detail class="w-full" [selectedSKU]="selectedSKU"></app-sku-detail>
+        <app-sku-detail class="w-full" [flush]="!maxAvailable" [selectedSKU]="selectedSKU"></app-sku-detail>
 
         @if(maxAvailable){
         <form id="quantityForm" class="w-full mt-4  max-h-[40vh] overflow-y-auto" [formGroup]="recordForm">

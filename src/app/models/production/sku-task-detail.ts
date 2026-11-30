@@ -1,3 +1,15 @@
+/** One local production record of the SKU, as returned inside sku-detail/. */
+export interface SkuRecordItem {
+  id: number;
+  startTime: string;
+  endTime: string | null;
+  completedQty: number;
+  scrapQty: number;
+  rejectedQty: number;
+  status: 'OPEN' | 'PENDING' | 'PROCESSED';
+  moduleName: string;
+}
+
 export interface SkuTaskDetail {
   opRowId: number;
   opType: string;
@@ -15,4 +27,5 @@ export interface SkuTaskDetail {
   baseRouteQuantity: number;
   hasOpenRecords: boolean;
   sam: number | null;
+  records?: SkuRecordItem[];
 }
