@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ProductionOrder } from '../../../../../models/production/production-order';
 import { AuditRecord } from '../../../../../models/stamping/audit-record';
@@ -8,6 +9,7 @@ import { UiTooltip } from '../../../../elements/ui-tooltip/ui-tooltip';
 import { TableColumnFilter } from '../../../table/table-column-filter/table-column-filter';
 import { UiIconStateDirective } from '../../../../../directives/ui-icon-state-directive';
 import { buildColorSizeMatrix } from '../production-orders-table/color-size-matrix';
+import { calculateMeters, isProcessesOrder } from '../../../../../common/functions/processes-machine-type';
 
 export interface OpColorRow {
   color: string;
@@ -17,7 +19,7 @@ export interface OpColorRow {
 
 @Component({
   selector: 'app-order-sku-audit-table',
-  imports: [UiIcon, UiTooltip, TableColumnFilter, UiIconStateDirective],
+  imports: [UiIcon, UiTooltip, TableColumnFilter, UiIconStateDirective, NgTemplateOutlet],
   templateUrl: './order-sku-audit-table.html',
 })
 export class OrderSkuAuditTable {
@@ -39,6 +41,7 @@ export class OrderSkuAuditTable {
   protected formatTotal(value: number): string | number {
     return this.unit ? value.toFixed(2) : value;
   }
+  private yieldFactor: number | null = null;
   private auditByColor = new Map<string, AuditRecord>();
 
   @Input() set auditRecords(records: AuditRecord[] | null) {
@@ -65,6 +68,7 @@ export class OrderSkuAuditTable {
   @Input()
   set productionOrder(order: ProductionOrder | null) {
     this.selectedColors.clear();
+    this.yieldFactor = isProcessesOrder(order) ? (order?.fabricShrinkage ?? null) : null;
 
     if (!order) {
       this.sizes = [];
@@ -106,14 +110,50 @@ export class OrderSkuAuditTable {
     return this.auditByColor.get(color)?.audited_quantity ?? null;
   }
 
-  // Meters (CALANDRA, i.e. when `unit` is set) are a separate manual value, never mixed with the kg above.
-  protected auditedMeters(color: string): number | null {
+  // CALANDRA only: unconfirmed meters typed by the auditor (color -> meters). Never persisted until confirmed.
+  @Input() meterDrafts: Record<string, number> = {};
+
+  private savedMeters(color: string): number | null {
     const meters = this.auditByColor.get(color)?.audited_meters;
     return meters == null ? null : Number(meters);
   }
 
+  // CALANDRA only: draft, else the saved value, else kg × yield factor rounded up (a suggestion, not a confirmation).
+  protected meters(row: OpColorRow): number | null {
+    return this.meterDrafts[row.color] ?? this.savedMeters(row.color) ?? calculateMeters(row.total, this.yieldFactor);
+  }
+
+  // Confirmed = the shown value is the one saved by the audit; calculated values and drafts never count.
+  protected metersConfirmed(row: OpColorRow): boolean {
+    const saved = this.savedMeters(row.color);
+    return saved != null && saved === this.meters(row);
+  }
+
+  // Same gate as the row edit action: no editing while loading or once the audit is confirmed.
+  protected get metersEditable(): boolean {
+    return this._actions.edit.enabled;
+  }
+
+  protected metersEditHandler(row: OpColorRow): void {
+    if (this.metersEditable) this.actionHandler(row, 'edit');
+  }
+
+  // Actions-column check: standard orders approve by matching quantity, CALANDRA by confirming its meters.
+  protected checkDone(row: OpColorRow): boolean {
+    return this.unit ? this.metersConfirmed(row) : this.matchesTotal(row) === true;
+  }
+
+  protected checkDisabled(row: OpColorRow): boolean {
+    return this.checkDone(row) || this.checkBusy || (!!this.unit && this.meters(row) == null);
+  }
+
+  protected checkClick(row: OpColorRow): void {
+    if (!this.unit) this.checkHandler(row);
+    else if (!this.checkDisabled(row)) this.onCheckRow.emit(row);
+  }
+
   protected get footerMeters(): number {
-    return this.filteredRows.reduce((sum, r) => sum + (this.auditedMeters(r.color) ?? 0), 0);
+    return this.filteredRows.reduce((sum, r) => sum + (this.meters(r) ?? 0), 0);
   }
 
   // Footer totals — always sum the currently filtered rows (not the full

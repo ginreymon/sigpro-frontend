@@ -1,3 +1,13 @@
+<ng-template #metersCell let-row>
+    <span class="inline-flex items-center justify-end gap-1">
+        @if(metersEditable){
+        <button type="button" [class]="'font-semibold cursor-pointer rounded px-1 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (metersConfirmed(row) ? 'text-green-600' : 'text-gray-400 italic')" aria-label="Editar metros" (click)="metersEditHandler(row)">{{ meters(row) ?? '' }}</button>
+        } @else {
+        <span [class]="'font-semibold px-1 ' + (metersConfirmed(row) ? 'text-green-600' : 'text-gray-400 italic')">{{ meters(row) ?? '' }}</span>
+        }
+        <app-ui-icon [iconName]="'check'" [class]="'h-5 w-5 inline-block ' + (metersConfirmed(row) ? 'text-green-600' : 'invisible')"></app-ui-icon>
+    </span>
+</ng-template>
 <div class="h-full flex flex-col justify-between">
 
     <div class="flex-1 overflow-auto min-h-0 hidden md:block">
@@ -70,16 +80,16 @@
                     }
 
                     @if(unit){
-                    <td class="px-6 py-3 text-right font-semibold text-green-600">{{ auditedMeters(row.color) ?? '' }}</td>
+                    <td class="px-6 py-3 text-right"><ng-container *ngTemplateOutlet="metersCell; context: { $implicit: row }"></ng-container></td>
                     }
 
                     @if(hasAnyAction){
                     <td class="px-6 py-3">
                         <div class="inline-flex items-center justify-center gap-3 w-full">
                             @if(checkEnabled){
-                            <app-ui-tooltip [message]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'">
-                                <button class="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200" [attr.aria-label]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'" [class.cursor-pointer]="matchesTotal(row) !== true && !checkBusy" [class.cursor-default]="matchesTotal(row) === true || checkBusy" [disabled]="matchesTotal(row) === true || checkBusy" (click)="checkHandler(row)">
-                                    <app-ui-icon [iconName]="'circleCheck'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (matchesTotal(row) === true ? 'text-brand-400' : 'text-gray-300')"></app-ui-icon>
+                            <app-ui-tooltip [message]="checkDone(row) ? 'Aprobada' : 'Aprobar'">
+                                <button class="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200" [attr.aria-label]="checkDone(row) ? 'Aprobada' : 'Aprobar'" [class.cursor-pointer]="!checkDisabled(row)" [class.cursor-default]="checkDisabled(row)" [disabled]="checkDisabled(row)" (click)="checkClick(row)">
+                                    <app-ui-icon [iconName]="'circleCheck'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (checkDone(row) ? 'text-brand-400' : 'text-gray-300')"></app-ui-icon>
                                 </button>
                             </app-ui-tooltip>
                             }
@@ -134,7 +144,7 @@
                     }
 
                     @if(unit){
-                    <td class="px-6 py-3 text-right font-semibold text-green-600">{{ footerMeters }}</td>
+                    <td class="px-6 py-3 text-right font-semibold"><span class="inline-flex items-center gap-1"><span class="px-1">{{ footerMeters }}</span><app-ui-icon [iconName]="'check'" [class]="'h-5 w-5 inline-block invisible'"></app-ui-icon></span></td>
                     }
 
                     @if(hasAnyAction){
@@ -201,7 +211,7 @@
                     @if(unit){
                     <div class="flex justify-between items-center text-sm min-h-11 py-1.5">
                         <span class="text-gray-500">Metros</span>
-                        <span class="font-semibold text-green-600">{{ auditedMeters(row.color) ?? '' }}</span>
+                        <ng-container *ngTemplateOutlet="metersCell; context: { $implicit: row }"></ng-container>
                     </div>
                     }
 
@@ -210,9 +220,9 @@
                         <span class="text-gray-500">Acciones</span>
                         <div class="inline-flex items-center gap-3">
                             @if(checkEnabled){
-                            <app-ui-tooltip [message]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'">
-                                <button class="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200" [attr.aria-label]="matchesTotal(row) === true ? 'Aprobada' : 'Aprobar'" [class.cursor-pointer]="matchesTotal(row) !== true && !checkBusy" [class.cursor-default]="matchesTotal(row) === true || checkBusy" [disabled]="matchesTotal(row) === true || checkBusy" (click)="checkHandler(row)">
-                                    <app-ui-icon [iconName]="'circleCheck'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (matchesTotal(row) === true ? 'text-brand-400' : 'text-gray-300')"></app-ui-icon>
+                            <app-ui-tooltip [message]="checkDone(row) ? 'Aprobada' : 'Aprobar'">
+                                <button class="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200" [attr.aria-label]="checkDone(row) ? 'Aprobada' : 'Aprobar'" [class.cursor-pointer]="!checkDisabled(row)" [class.cursor-default]="checkDisabled(row)" [disabled]="checkDisabled(row)" (click)="checkClick(row)">
+                                    <app-ui-icon [iconName]="'circleCheck'" [class]="'h-5 w-5 transition-colors duration-200 ease-in-out ' + (checkDone(row) ? 'text-brand-400' : 'text-gray-300')"></app-ui-icon>
                                 </button>
                             </app-ui-tooltip>
                             }

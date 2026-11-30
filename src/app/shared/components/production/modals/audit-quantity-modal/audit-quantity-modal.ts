@@ -33,6 +33,13 @@ export interface MeterRange {
   max: number;
 }
 
+// CALANDRA: allowed meters = kg × (factor ± FACTOR_TOLERANCE); null when the kg or the factor are not usable.
+export function calculateMeterRange(kg: number, shrinkage: number | string | null | undefined): MeterRange | null {
+  const factor = Number(shrinkage);
+  if (!(factor > 0) || !(kg > 0)) return null;
+  return { min: kg * (factor - FACTOR_TOLERANCE), max: kg * (factor + FACTOR_TOLERANCE) };
+}
+
 // Inclusive range check on the entered integer meters; no-op while there is no range or no value.
 export function metersRangeValidator(getRange: () => MeterRange | null): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -68,10 +75,8 @@ export class AuditQuantityModal {
   // CALANDRA only: allowed meters = kg × (fabricShrinkage ± FACTOR_TOLERANCE), i.e. |meters / kg − shrinkage| ≤ tolerance.
   // Null when not applicable.
   protected meterRange = computed<MeterRange | null>(() => {
-    const shrinkage = Number(this.productionOrder()?.fabricShrinkage);
-    const kg = this.colorData()?.total ?? 0;
-    if (!this.isKg() || !(shrinkage > 0) || !(kg > 0)) return null;
-    return { min: kg * (shrinkage - FACTOR_TOLERANCE), max: kg * (shrinkage + FACTOR_TOLERANCE) };
+    if (!this.isKg()) return null;
+    return calculateMeterRange(this.colorData()?.total ?? 0, this.productionOrder()?.fabricShrinkage);
   });
 
   // The single color being audited — never the full order color set.
