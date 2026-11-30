@@ -20,6 +20,7 @@ import {
 } from '../../models/auth/login-request';
 import { ResetPwRequest } from '../../models/auth/reset-pw-request';
 import { ConfirmPwRequest } from '../../models/auth/confirm-pw-request';
+import { ChangePwRequest } from '../../models/auth/change-pw-request';
 import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
 import { RegisterRequest } from '../../models/auth/register-request';
@@ -140,6 +141,11 @@ export class AuthService {
 
   confirmPassword(data: ConfirmPwRequest): Observable<any> {
     return this.http.post(`${this.path}/password-reset-confirm/`, data);
+  }
+
+  /** Changes the password of the authenticated user (bearer token attached by the interceptor). */
+  changePassword(data: ChangePwRequest): Observable<any> {
+    return this.http.post(`${this.path}/change-password/`, data);
   }
 
   registerRequest(data: RegisterRequest): Observable<any> {

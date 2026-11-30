@@ -19,6 +19,8 @@ export class UiInput extends BaseControlValueAccessor<string> {
   @Input() type: string = 'text';
   @Input() isFloat: boolean = false;
   @Input() large: boolean = false;
+  /** Optional autocomplete token (e.g. current-password, new-password). */
+  @Input() autocomplete: string | null = null;
 
   handleInput(event: Event) {
     const input = event.target as HTMLInputElement;

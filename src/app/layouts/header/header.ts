@@ -5,15 +5,17 @@ import { LocationOption } from '../../common/classes/location-option';
 import { RouterLink } from '@angular/router';
 import { UiIcon } from '../../shared/elements/ui-icon/ui-icon';
 import { TitleCasePipe } from '@angular/common';
+import { ChangePasswordModal } from '../../shared/components/layout/change-password-modal/change-password-modal';
 
 @Component({
   selector: 'app-header',
-  imports: [UiHeaderMenuItem, RouterLink, UiIcon, TitleCasePipe],
+  imports: [UiHeaderMenuItem, RouterLink, UiIcon, TitleCasePipe, ChangePasswordModal],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
 export class Header extends LocationOption implements OnInit {  
   showUserMenu = signal(false);
+  showChangePassword = signal(false);
 
   constructor(private authService: AuthService,private elementRef: ElementRef) {
     super();
@@ -37,6 +39,11 @@ export class Header extends LocationOption implements OnInit {
   toggleShowUserMenu(){
     const value = this.showUserMenu();
     this.showUserMenu.set(!value);
+  }
+
+  openChangePassword() {
+    this.showUserMenu.set(false);
+    this.showChangePassword.set(true);
   }
 
   getUser() {

@@ -50,6 +50,11 @@
             <span class="text-sm font-medium ml-2">Configuración</span>
           </app-ui-header-menu-item> -->
 
+          <app-ui-header-menu-item (itemClick)="openChangePassword()">
+            <app-ui-icon [iconName]="'lock'" [class]="'w-5 h-5'"></app-ui-icon>
+            <span class="text-sm font-medium ml-2">Contraseña</span>
+          </app-ui-header-menu-item>
+
           <app-ui-header-menu-item (itemClick)="logout()">
             <app-ui-icon [iconName]="'logout'" [class]="'w-5 h-5'"></app-ui-icon>           
             <span class="text-sm font-medium ml-2">Cerrar sesión</span>
@@ -62,3 +67,5 @@
 
   </div>
 </header>
+
+<app-change-password-modal [visible]="showChangePassword()" (closed)="showChangePassword.set(false)"></app-change-password-modal>
