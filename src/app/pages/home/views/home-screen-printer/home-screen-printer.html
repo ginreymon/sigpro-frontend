@@ -1,12 +1,5 @@
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
-    <!-- Información del módulo: above the cards, own row so their height is untouched -->
-    @if (activeSession(); as session) {
-    <div class="md:col-span-2 lg:col-span-3">
-        <app-home-module-info-card [moduleId]="session.current_module?.id"></app-home-module-info-card>
-    </div>
-    }
-
     <!-- A. Acciones -->
     <div class="md:col-span-2 lg:col-span-1">
         <app-home-action-card class="h-full" [loading]="isLoading()" [hasPending]="hasPendingSession()"
@@ -31,5 +24,12 @@
         <ng-container *ngComponentOutlet="shiftCard; inputs: { variant: 'daily', session: activeSession() }" />
         }
     </div>
+
+    <!-- Información del módulo: full-width row below the cards; the skeleton is shown while the session loads so the row never pops in -->
+    @if (isLoading() || activeSession()) {
+    <div class="md:col-span-2 lg:col-span-3">
+        <app-home-module-info-card [moduleId]="activeSession()?.current_module?.id" [pending]="isLoading()"></app-home-module-info-card>
+    </div>
+    }
 
 </div>

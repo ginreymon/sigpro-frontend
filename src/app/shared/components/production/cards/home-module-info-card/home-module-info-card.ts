@@ -14,6 +14,8 @@ import { formatLocalDateTime } from '../../../../../common/functions/date-utils'
 export class HomeModuleInfoCard {
   /** Module of the active session. */
   readonly moduleId = input<number | null | undefined>(null);
+  /** True while the parent still loads the session (module unknown yet): keeps the skeleton so the row does not pop in. */
+  readonly pending = input(false);
 
   private readonly context = inject(ProductionContextService);
 
@@ -24,7 +26,7 @@ export class HomeModuleInfoCard {
   });
 
   // A session without module never requests the summary: show dashes instead of an endless skeleton.
-  readonly loading = computed(() => this.moduleId() != null && this.info() === null);
+  readonly loading = computed(() => this.pending() || (this.moduleId() != null && this.info() === null));
   readonly failed = computed(() => this.info()?.failed === true);
   readonly location = computed(() => this.info()?.location || '—');
   readonly description = computed(() => this.info()?.description || '—');
