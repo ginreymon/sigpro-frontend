@@ -44,7 +44,8 @@
             [auditRecords]="auditRecordsAll()"
             [unit]="quantityUnit()"
             [actions]="opTableActions"
-            [checkEnabled]="opTableActions.edit.enabled && !quantityUnit() && !checkInFlight"
+            [checkEnabled]="opTableActions.edit.enabled && !quantityUnit()"
+            [checkBusy]="checkInFlight"
             (onAction)="onOpTableAction($event)"
             (onCheckRow)="onCheckOrderColor($event)">
           </app-order-sku-audit-table>
