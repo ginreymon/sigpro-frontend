@@ -107,16 +107,12 @@
       [disabled]="!selectable()"
       [selected]="isSelected(emp.id)"
       (onToggle)="toggle(emp.id)">
-      <div class="font-medium text-sm flex flex-row justify-between items-center w-full">
-        <div class="font-medium text-sm flex flex-row justify-start items-center gap-2">
-          <app-ui-icon [iconName]="'user'" class="h-5 w-5"></app-ui-icon>
-          <p>
-            {{ emp.first_name | titlecase }}
-            {{ emp.last_name1 | titlecase }}
-            @if (emp.last_name2) { {{ emp.last_name2 | titlecase }} }
-          </p>
-        </div>
-        <div class="flex items-center justify-center gap-3">
+      <div class="flex items-center gap-3 w-full min-h-12">
+        <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500" aria-hidden="true">
+          <app-ui-icon [iconName]="'user'" [class]="'w-5 h-5'"></app-ui-icon>
+        </span>
+        <span class="flex-1 min-w-0 text-sm font-medium text-gray-700 truncate" [title]="fullName(emp)">{{ fullName(emp) }}</span>
+        <div class="flex shrink-0 items-center justify-center gap-3">
           @if (showModule() && emp.last_module?.name?.trim()) {
             <span
               [title]="emp.last_module!.name"
@@ -144,9 +140,14 @@
             <span class="text-xs px-1.5 py-0.5 rounded border font-medium bg-red-100 border-red-400 text-red-700">Aprendiz</span>
           }
           @if (deletable()) {
-            <app-ui-tooltip [message]="'Sacar de la lista'" [tooltip]="'left'">
-              <app-ui-close-button (onClose)="remove(emp.id)"></app-ui-close-button>
-            </app-ui-tooltip>
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-lg text-slate-500 transition-colors duration-200 cursor-pointer outline-none hover:bg-red-50 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-brand-200"
+              [attr.aria-label]="'Quitar a ' + fullName(emp)"
+              title="Sacar de la lista"
+              (click)="$event.stopPropagation(); remove(emp.id)">
+              <app-ui-icon [iconName]="'xmark'" [class]="'w-4 h-4'"></app-ui-icon>
+            </button>
           }
         </div>
       </div>

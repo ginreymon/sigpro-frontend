@@ -1,17 +1,15 @@
 import { Component, computed, effect, input, output, signal, untracked, ViewChild } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
 import { Employee } from '../../../../../models/production/employee';
 import { Searcher } from '../../../form-controls/searcher/searcher';
 import { UiOptionCard } from '../../../../elements/ui-option-card/ui-option-card';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
-import { UiCloseButton } from '../../../../elements/ui-close-button/ui-close-button';
 import { UiTooltip } from '../../../../elements/ui-tooltip/ui-tooltip';
 import { UiLabelButton } from '../../../../elements/ui-label-button/ui-label-button';
 
 @Component({
   selector: 'app-employee-picker',
   standalone: true,
-  imports: [TitleCasePipe, Searcher, UiOptionCard, UiIcon, UiCloseButton, UiTooltip, UiLabelButton],
+  imports: [Searcher, UiOptionCard, UiIcon, UiTooltip, UiLabelButton],
   templateUrl: './employee-picker.html',
   host: { class: 'flex flex-col flex-1 min-h-0' },
 })
