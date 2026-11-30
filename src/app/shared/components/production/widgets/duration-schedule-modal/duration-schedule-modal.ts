@@ -8,6 +8,7 @@ import { StampingRecord } from '../../../../../models/stamping/stamping-record';
 import { BoxLayout } from '../../../layout/box-layout/box-layout';
 import { UiButton } from '../../../../elements/ui-button/ui-button';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
+import { ManualStages } from '../manual-stages/manual-stages';
 import { UiHourInput } from '../../../../elements/ui-hour-input/ui-hour-input';
 import { timeMinusMinutes } from '../../../../../common/functions/time-range';
 import { extractFieldErrorMessage } from '../../../../../common/functions/session-errors';
@@ -30,7 +31,7 @@ export interface ManualBatchConfirmation {
 @Component({
   selector: 'app-duration-schedule-modal',
   standalone: true,
-  imports: [BoxLayout, UiButton, UiIcon, UiHourInput, ReactiveFormsModule],
+  imports: [BoxLayout, UiButton, UiIcon, UiHourInput, ManualStages, ReactiveFormsModule],
   templateUrl: './duration-schedule-modal.html',
 })
 export class DurationScheduleModal implements OnChanges {
@@ -46,6 +47,12 @@ export class DurationScheduleModal implements OnChanges {
   // AdditionalStampingTime id -> standard_time (minutes per unit), used to total
   // the additional minutes of a stamping record ({id, count} only).
   @Input() additionalTimeMinutes: Record<number, number> = {};
+  // Manual stamping flow only: shows the five-stage progress with the confirmation stage active.
+  @Input() showStages = false;
+  // Display-only names of each queued order ("OP 123" -> reference + description)
+  // and of each stamping reference (SAM id -> code); optional.
+  @Input() orderLabels: Record<string, string> = {};
+  @Input() referenceLabels: Record<number, string> = {};
   // true while the page persists the batch (confirm already pressed).
   @Input() saving = false;
 
@@ -263,6 +270,15 @@ export class DurationScheduleModal implements OnChanges {
       (sum, r) => sum + Number(r.completed_quantity ?? 0) + Number(r.rejected_quantity ?? 0) + Number(r.scrap_quantity ?? 0),
       0,
     );
+  }
+
+  protected orderKey(record: PendingReviewRecord): string {
+    return `${record.op_type} ${record.op_number}`;
+  }
+
+  // Distinct orders in the batch; more than one means the single header reference would mislead.
+  protected get orderCount(): number {
+    return new Set(this.records.map((r) => this.orderKey(r))).size;
   }
 
   protected additionalTimesMinutes(record: PendingReviewRecord): number {

@@ -2,7 +2,8 @@ import { Component, inject, OnChanges } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BoxLayout } from '../../../layout/box-layout/box-layout';
 import { UiButton } from '../../../../elements/ui-button/ui-button';
-import { UiTabs } from '../../../../elements/ui-tabs/ui-tabs';
+import { UiStepper } from '../../../../elements/ui-stepper/ui-stepper';
+import { ManualStages } from '../manual-stages/manual-stages';
 import { ShiftCyclesFab } from '../shift-cycles-fab/shift-cycles-fab';
 import { ReferenceTab } from '../stamping-record/tabs/reference-tab/reference-tab';
 import { QuantitiesTab } from '../stamping-record/tabs/quantities-tab/quantities-tab';
@@ -28,7 +29,7 @@ import { ManualStampingRecordsStore } from '../../../../../services/stamping/man
   selector: 'app-stamping-record-manual',
   standalone: true,
   imports: [
-    BoxLayout, UiButton, UiTabs, ShiftCyclesFab, ReactiveFormsModule,
+    BoxLayout, UiButton, UiStepper, ManualStages, ShiftCyclesFab, ReactiveFormsModule,
     ReferenceTab, QuantitiesTab, AdditionalTimesTab,
   ],
   providers: [StampingRecordDataService],
@@ -39,6 +40,19 @@ export class StampingRecordManual extends StampingRecord implements OnChanges {
   protected override saveButtonLabel = 'Agregar';
 
   private manualStampingRecordsStore = inject(ManualStampingRecordsStore);
+
+  // Remember the reference code so the pending bar / confirmation modal can name it.
+  protected override selectReference(id: number): void {
+    super.selectReference(id);
+    const sam = this.selectedReferenceSam;
+    if (sam) this.manualStampingRecordsStore.rememberReference(sam.id, sam.reference_code);
+  }
+
+  protected override readonly showManualStages = true;
+
+  protected override get queuedCount(): number {
+    return this.manualStampingRecordsStore.records().length;
+  }
 
   ngOnChanges(): void {
     this.inWindow = true;

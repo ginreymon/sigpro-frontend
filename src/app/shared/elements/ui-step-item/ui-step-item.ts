@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { UiIcon } from '../ui-icon/ui-icon';
-import { StepItem, StepperOrientation, StepperSize, StepState } from '../ui-stepper/stepper.types';
+import { StepItem, StepperLabelPosition, StepperOrientation, StepperSize, StepState } from '../ui-stepper/stepper.types';
 
 /** Single step indicator: circle, label and the connector to the next step. Used by `app-ui-stepper`. */
 @Component({
@@ -21,15 +21,19 @@ export class UiStepItem {
   readonly compact = input(false);
   /** The connector after this step is drawn in the brand color. */
   readonly connectorDone = input(false);
+  readonly labelPosition = input<StepperLabelPosition>('beside');
+  /** The connector before this step (`above` layout) is drawn in the brand color. */
+  readonly connectorBeforeDone = input(false);
   readonly clickable = input(true);
   readonly select = output<string>();
 
   protected readonly isLast = computed(() => this.index() === this.total() - 1);
   protected readonly vertical = computed(() => this.orientation() === 'vertical');
+  protected readonly above = computed(() => this.labelPosition() === 'above' && !this.vertical());
   protected readonly small = computed(() => this.size() === 'small');
 
   protected readonly hostClass = computed(() =>
-    this.vertical() ? 'flex gap-3' : 'flex items-center min-w-0 ' + (this.isLast() ? '' : 'flex-1'),
+    this.vertical() ? 'flex gap-3' : this.above() ? 'flex flex-col min-w-0 flex-1' : 'flex items-center min-w-0 ' + (this.isLast() ? '' : 'flex-1'),
   );
 
   protected readonly circleClass = computed(() => {
@@ -68,6 +72,23 @@ export class UiStepItem {
           : 'max-sm:hidden ';
     return `${size} ${color} ${hide}whitespace-nowrap transition-colors duration-200`;
   });
+
+  // `above` layout: label sits over the indicator, wraps instead of truncating, fixed two-line height so indicators align.
+  protected readonly labelAboveClass = computed(() => {
+    const color = {
+      active: 'text-gray-900 font-semibold',
+      completed: 'text-gray-700 font-medium',
+      error: 'text-red-600 font-medium',
+      disabled: 'text-gray-300 font-medium',
+      pending: 'text-slate-500 font-medium',
+    }[this.state()];
+    const cursor = this.state() !== 'disabled' && this.clickable() ? 'cursor-pointer' : '';
+    return `${color} ${cursor} flex min-h-8 w-full items-end justify-center px-0.5 text-center text-[0.6875rem] leading-tight sm:text-xs transition-colors duration-200`;
+  });
+
+  protected readonly halfConnectorClass = computed(
+    () => 'h-0.5 flex-1 rounded-full transition-colors duration-300 ',
+  );
 
   protected readonly buttonClass = computed(
     () =>

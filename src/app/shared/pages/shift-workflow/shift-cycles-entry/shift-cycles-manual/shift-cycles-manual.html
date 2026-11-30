@@ -3,6 +3,8 @@
     @if(config.showStampingRecord){
     <app-pending-records-bar
         [records]="manualStampingRecordsStore.records()"
+        [orderLabels]="manualStampingRecordsStore.orderLabels()"
+        [showStages]="true"
         [forceHidden]="stampingBatchHidesBar()"
         [busy]="precalcBusy()"
         (onSave)="onStampingSaveAllPending()"
@@ -55,11 +57,14 @@
         [visible]="stampingScheduleModalVisible()"
         [enable]="inWindow() || finalizeDay()"
         [variant]="'stamping'"
+        [showStages]="true"
         [referenceLabel]="referenceLabel()"
         [moduleLabel]="moduleLabel()"
         [additionalTimeMinutes]="additionalTimeMinutes()"
         [saving]="batchSaving()"
         [records]="manualStampingRecordsStore.records()"
+        [orderLabels]="manualStampingRecordsStore.orderLabels()"
+        [referenceLabels]="manualStampingRecordsStore.referenceLabels()"
         [simulate]="simulateStamping"
         [initialSimulation]="stampingPrecalc()"
         (onConfirm)="onStampingConfirmBatch($event)"

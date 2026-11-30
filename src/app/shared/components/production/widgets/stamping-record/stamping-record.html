@@ -2,14 +2,47 @@
 <app-box-layout [purpose]="'register'" [title]="'Registro Hora'" [classNames]="'max-w-md'">
 
   <div box-content class="flex flex-col">
-    <app-ui-tabs class="w-full"
-      [tabs]="tabsView"
-      [activeKey]="activeTab()"
-      (tabChange)="onTabChange($event)">
-    </app-ui-tabs>
+    <!-- Order context: which OP is being registered and how many records are already queued -->
+    @if (orderLabel) {
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded-md bg-brand-50 px-2 py-1 font-semibold text-brand-700">{{ orderLabel }}</span>
+        @if (queuedCount > 0) {
+          <span class="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">{{ queuedCount }} {{ queuedCount === 1 ? 'registro en cola' : 'registros en cola' }}</span>
+        }
+      </div>
+    }
 
-    @if (tabsView.length > 1) {
-      <p class="mt-3 text-xs font-medium text-slate-500">Paso {{ currentTabIndex + 1 }} de {{ tabsView.length }}</p>
+    @if (showManualStages) {
+      <app-manual-stages class="w-full"
+        [activeKey]="$any(activeTab())"
+        [wizardSteps]="stepsView"
+        [hasPending]="queuedCount > 0"
+        [unlocked]="manualUnlockedStages"
+        (stepChange)="onTabChange($event)">
+      </app-manual-stages>
+    } @else {
+      <app-ui-stepper class="w-full"
+        [steps]="stepsView"
+        [activeKey]="activeTab()"
+        [size]="'small'"
+        (stepChange)="onTabChange($event)">
+      </app-ui-stepper>
+    }
+
+    <!-- Review of earlier steps: always visible, click to go back and edit (data is kept) -->
+    @if (!isOrderCompleted() && activeTab() !== 'reference' && selectedReferenceSam; as sam) {
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700 cursor-pointer hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-brand-300"
+          (click)="onTabChange('reference')">
+          {{ sam.reference_code }} · SAM {{ sam.sam }}
+        </button>
+        @if (activeTab() === 'additionaltimes' && newCompletedQty > 0) {
+          <button type="button" class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-1 font-medium text-slate-700 cursor-pointer hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-brand-300"
+            (click)="onTabChange('quantities')">
+            Cantidad: {{ newCompletedQty }}
+          </button>
+        }
+      </div>
     }
 
     @if (metersNotAudited()) {

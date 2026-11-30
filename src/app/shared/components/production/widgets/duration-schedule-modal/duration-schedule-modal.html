@@ -3,11 +3,26 @@
 
     <div box-content class="flex flex-col w-full gap-4">
 
+        @if(showStages){
+        <!-- Stage 5 stays active until the batch is saved; Resumen goes back to the pending bar (records kept) -->
+        <app-manual-stages
+            [activeKey]="'confirm'"
+            [hasPending]="records.length > 0"
+            [unlocked]="saving ? [] : ['summary']"
+            (stepChange)="onCancel.emit()">
+        </app-manual-stages>
+        }
+
         <!-- Referencia y módulo -->
-        <div class="grid grid-cols-2 gap-3 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                @if(orderCount > 1){
+                <p class="text-xs text-slate-500">Órdenes de producción</p>
+                <p class="font-medium text-slate-800 truncate">{{ orderCount }} órdenes · {{ records.length }} registros</p>
+                } @else {
                 <p class="text-xs text-slate-500">Referencia</p>
                 <p class="font-medium text-slate-800 truncate">{{ referenceLabel || '—' }}</p>
+                }
             </div>
             <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                 <p class="text-xs text-slate-500">Módulo</p>
@@ -16,11 +31,11 @@
         </div>
 
         <!-- Unidades a registrar (puede haber varias referencias / OP) -->
-        <div class="overflow-auto max-h-[28vh] border border-gray-200 rounded-lg">
+        <div class="overflow-auto max-h-[32vh] border border-gray-200 rounded-lg">
             <table class="w-full text-sm text-left border-collapse">
                 <thead class="bg-gray-100 text-gray-700 sticky top-0">
                     <tr>
-                        <th class="px-4 py-2 font-medium">OP</th>
+                        <th class="px-4 py-2 font-medium">{{ variant === 'stamping' ? 'OP / Referencia' : 'OP' }}</th>
                         @if(variant === 'stamping'){
                         <th class="px-4 py-2 font-medium text-center">Cantidad</th>
                         <th class="px-4 py-2 font-medium text-center">Tiempos adicionales (min)</th>
@@ -35,7 +50,15 @@
                 <tbody class="divide-y divide-gray-200">
                     @for(record of records; track $index){
                     <tr>
-                        <td class="px-4 py-2">{{ record.op_type }} {{ record.op_number }}</td>
+                        <td class="px-4 py-2 max-w-60">
+                            <p class="font-medium text-slate-800">{{ orderKey(record) }}</p>
+                            @if(orderLabels[orderKey(record)]; as label){
+                            <p class="text-xs text-slate-500 truncate" [title]="label">{{ label }}</p>
+                            }
+                            @if(variant === 'stamping' && record.stamping_reference_sam != null && referenceLabels[record.stamping_reference_sam]; as ref){
+                            <span class="mt-1 inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">{{ ref }}</span>
+                            }
+                        </td>
                         @if(variant === 'stamping'){
                         <td class="px-4 py-2 text-center font-semibold text-green-600">{{ record.completed_quantity }}</td>
                         <td class="px-4 py-2 text-center">{{ additionalTimesMinutes(record) }}</td>
@@ -45,7 +68,7 @@
                         <td class="px-4 py-2 text-center font-semibold text-red-500">{{ record.scrap_quantity }}</td>
                         }
                         <td class="pl-4 pr-2 py-2 text-center">
-                            <button type="button" [disabled]="saving" (click)="onRemove.emit($index)" class="text-gray-400 hover:text-brand transition-colors duration-200 ease-in-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <button type="button" aria-label="Quitar registro" [disabled]="saving" (click)="onRemove.emit($index)" class="rounded-full p-1 text-gray-400 hover:bg-brand-50 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand-300 transition-colors duration-200 ease-in-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                                 <app-ui-icon [iconName]="'circleXmark'" class="h-5 w-5"></app-ui-icon>
                             </button>
                         </td>
@@ -55,7 +78,7 @@
             </table>
         </div>
         <p class="text-sm text-brand-700 bg-brand-100 border border-brand-200 rounded-lg px-3 py-2">
-            Total unidades: <span class="font-medium">{{ totalUnits }}</span>
+            Total unidades: <span class="font-medium">{{ totalUnits }}</span> · {{ records.length }} {{ records.length === 1 ? 'registro' : 'registros' }}
         </p>
 
         <!-- Tiempo empleado -->

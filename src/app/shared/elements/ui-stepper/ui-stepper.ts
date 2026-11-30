@@ -1,6 +1,6 @@
 import { Component, ElementRef, computed, inject, input, output } from '@angular/core';
 import { UiStepItem } from '../ui-step-item/ui-step-item';
-import { StepItem, StepperOrientation, StepperSize, StepState } from './stepper.types';
+import { StepItem, StepperLabelPosition, StepperOrientation, StepperSize, StepState } from './stepper.types';
 
 /**
  * Step indicator for multi-step forms. It only renders state: the parent owns the form, sets
@@ -18,6 +18,8 @@ export class UiStepper {
   readonly activeKey = input<string>('');
   readonly orientation = input<StepperOrientation>('horizontal');
   readonly size = input<StepperSize>('normal');
+  /** `above`: label centered over its indicator with connectors on the indicator row (horizontal only). */
+  readonly labelPosition = input<StepperLabelPosition>('beside');
   /** Minimal footprint: horizontal steps show only their indicators. */
   readonly compact = input(false);
   /** Only allow jumping to a step when every earlier (enabled) step is completed. Going back is always allowed. */
@@ -56,8 +58,9 @@ export class UiStepper {
       return {
         step,
         state,
-        clickable: !step.disabled && (!this.linear() || clickable),
+        clickable: !step.disabled && !step.locked && (!this.linear() || clickable),
         connectorDone: !!step.completed || finished,
+        connectorBeforeDone: i > 0 && (!!steps[i - 1].completed || finished),
       };
     });
   });

@@ -13,6 +13,28 @@
       <p class="mt-0.5 text-xs text-slate-500">{{ step().description }}</p>
     }
   </div>
+} @else if (above()) {
+  <span [class]="labelAboveClass()" (click)="onClick()">
+    <span class="max-sm:hidden">{{ step().label }}</span>
+    <span class="sm:hidden">{{ step().shortLabel ?? step().label }}</span>
+  </span>
+  <div class="mt-1.5 flex w-full items-center gap-1">
+    <span [class]="halfConnectorClass() + (index() === 0 ? 'invisible ' : connectorBeforeDone() ? 'bg-brand' : 'bg-slate-200')" aria-hidden="true"></span>
+    <button
+      type="button"
+      data-step
+      [class]="buttonClass()"
+      [disabled]="state() === 'disabled'"
+      [attr.aria-current]="state() === 'active' ? 'step' : null"
+      [attr.aria-label]="ariaLabel()"
+      [attr.tabindex]="state() === 'active' ? 0 : -1"
+      (click)="onClick()">
+      <span [class]="circleClass()" aria-hidden="true">
+        <ng-container *ngTemplateOutlet="mark" />
+      </span>
+    </button>
+    <span [class]="halfConnectorClass() + (isLast() ? 'invisible ' : connectorDone() ? 'bg-brand' : 'bg-slate-200')" aria-hidden="true"></span>
+  </div>
 } @else {
   <ng-container *ngTemplateOutlet="trigger" />
   @if (!isLast()) {

@@ -1,13 +1,48 @@
 <div class="fixed bottom-20 lg:absolute lg:bottom-0 inset-x-0 z-60 flex justify-center pointer-events-none">
   <div [class]="forceHidden() ? 'hidden' : 'transform transition-all duration-500 ease-out ' + (hasRecords() ? 'translate-y-0 opacity-100' : '-translate-y-[100vh] opacity-0')">
-    <div [class]="'pointer-events-auto flex items-center bg-gray-50 rounded-lg p-1.5 border border-gray-200 shadow-2xl mx-auto ' + (shake() ? 'animate-shake' : '')">
+    <div [class]="'pointer-events-auto flex flex-col bg-gray-50 rounded-xl p-1.5 border border-slate-200 shadow-2xl mx-auto max-w-[calc(100vw-1rem)] ' + (showStages() ? 'w-160 ' : '') + (shake() ? 'animate-shake' : '')">
 
+      @if (showStages()) {
+        <div class="mb-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2">
+          <app-manual-stages [activeKey]="'summary'" [hasPending]="hasRecords()"></app-manual-stages>
+        </div>
+      }
+
+      @if (expanded() && orderGroups().length > 1) {
+        <ul class="mb-1.5 max-h-40 overflow-y-auto divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white text-sm" aria-label="Órdenes con registros pendientes">
+          @for (group of orderGroups(); track group.key) {
+            <li class="flex items-center justify-between gap-4 px-3 py-1.5">
+              <span class="min-w-0">
+                <span class="font-medium text-slate-800">{{ group.key }}</span>
+                @if (orderLabels()[group.key]; as label) {
+                  <span class="block max-w-64 truncate text-xs text-slate-500">{{ label }}</span>
+                }
+              </span>
+              <span class="shrink-0 text-xs text-slate-500">
+                {{ group.count }} {{ group.count === 1 ? 'registro' : 'registros' }} · <strong class="text-slate-900">{{ group.units }}</strong> u.
+              </span>
+            </li>
+          }
+        </ul>
+      }
+
+      <div class="flex items-center">
       <div class="flex items-center space-x-4 px-3 text-sm text-gray-700">
         <div class="flex items-center">
           <app-ui-icon [iconName]="'fileLines'" class="h-4 w-4 mr-1.5 text-brand"></app-ui-icon>
           <span class="font-bold">{{ pendingCount() }}</span>
           <span class="ml-1 text-gray-500">{{ pendingCount() === 1 ? 'Registro' : 'Registros' }}</span>
         </div>
+
+        @if (orderGroups().length > 1) {
+          <div class="w-px h-4 bg-gray-300"></div>
+          <button type="button" (click)="toggleExpanded()" [attr.aria-expanded]="expanded()"
+            class="flex items-center rounded px-1 text-brand cursor-pointer hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-300">
+            <span class="font-bold">{{ orderGroups().length }}</span>
+            <span class="ml-1">OP</span>
+            <span class="ml-1 text-xs" aria-hidden="true">{{ expanded() ? '▾' : '▴' }}</span>
+          </button>
+        }
 
         <div class="w-px h-4 bg-gray-300"></div>
 
@@ -28,6 +63,7 @@
           <app-ui-icon [iconName]="'upload'" class="h-4 w-4 mr-1.5"></app-ui-icon>
           {{ busy() ? 'Calculando…' : 'Guardar' }}
         </app-ui-button>
+      </div>
       </div>
 
     </div>

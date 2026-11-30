@@ -12,6 +12,21 @@ export class ManualStampingRecordsStore {
   private readonly _records = signal<Partial<StampingRecord>[]>([]);
   readonly records = this._records.asReadonly();
 
+  // Display-only labels (never sent to the backend) so the pending bar and the
+  // confirmation modal can name each queued record's order and reference.
+  private readonly _orderLabels = signal<Record<string, string>>({});
+  private readonly _referenceLabels = signal<Record<number, string>>({});
+  readonly orderLabels = this._orderLabels.asReadonly();
+  readonly referenceLabels = this._referenceLabels.asReadonly();
+
+  rememberOrder(opType: string, opNumber: number, label: string): void {
+    this._orderLabels.update((labels) => ({ ...labels, [`${opType} ${opNumber}`]: label }));
+  }
+
+  rememberReference(samId: number, label: string): void {
+    this._referenceLabels.update((labels) => ({ ...labels, [samId]: label }));
+  }
+
   add(record: Partial<StampingRecord>): void {
     this._records.update((records) => [...records, record]);
   }
