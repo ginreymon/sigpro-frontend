@@ -15,6 +15,7 @@ export class QuantityDetail implements OnChanges {
   private poService = inject(ProductionOrderService);
   /** Records fetched here only when the parent's SKU came without them. */
   private fetched = signal<SkuRecordItem[] | null>(null);
+  protected open = signal(false);
   protected loading = signal(false);
   protected error = signal(false);
 
@@ -35,10 +36,12 @@ export class QuantityDetail implements OnChanges {
 
   get cards() {
     if (!this.selectedSKU) return [];
+    const idle = { bg: 'bg-slate-50', label: 'text-slate-500', value: 'text-slate-600' };
+    const { completedQty, rejectedQty, wasteQty } = this.selectedSKU;
     return [
-      { title: 'Completadas', data: this.selectedSKU.completedQty ?? '' },
-      { title: 'Saldos', data: this.selectedSKU.rejectedQty ?? '', error: true },
-      { title: 'Bajas', data: this.selectedSKU.wasteQty ?? '', error: true },
+      { title: 'Completadas', data: completedQty ?? 0, tone: { bg: 'bg-emerald-50', label: 'text-emerald-700', value: 'text-emerald-800' } },
+      { title: 'Saldos', data: rejectedQty ?? 0, tone: Number(rejectedQty) > 0 ? { bg: 'bg-amber-50', label: 'text-amber-700', value: 'text-amber-800' } : idle },
+      { title: 'Bajas', data: wasteQty ?? 0, tone: Number(wasteQty) > 0 ? { bg: 'bg-red-50', label: 'text-red-700', value: 'text-red-800' } : idle },
     ];
   }
 
