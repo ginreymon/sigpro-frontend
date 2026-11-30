@@ -30,9 +30,10 @@
           <app-order-sku-audit-table
             [productionOrder]="productionOrder()"
             [auditRecords]="auditRecordsAll()"
+            [meterDrafts]="meterDrafts()"
             [unit]="quantityUnit()"
             [actions]="opTableActions"
-            [checkEnabled]="opTableActions.edit.enabled && !quantityUnit()"
+            [checkEnabled]="opTableActions.edit.enabled"
             [checkBusy]="checkInFlight"
             (onAction)="onOpTableAction($event)"
             (onCheckRow)="onCheckOrderColor($event)">

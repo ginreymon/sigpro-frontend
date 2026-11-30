@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ProductionOrder } from '../../../../../models/production/production-order';
 import { AuditRecord } from '../../../../../models/stamping/audit-record';
@@ -18,7 +19,7 @@ export interface OpColorRow {
 
 @Component({
   selector: 'app-order-sku-audit-table',
-  imports: [UiIcon, UiTooltip, TableColumnFilter, UiIconStateDirective],
+  imports: [UiIcon, UiTooltip, TableColumnFilter, UiIconStateDirective, NgTemplateOutlet],
   templateUrl: './order-sku-audit-table.html',
 })
 export class OrderSkuAuditTable {
@@ -109,10 +110,46 @@ export class OrderSkuAuditTable {
     return this.auditByColor.get(color)?.audited_quantity ?? null;
   }
 
-  // CALANDRA only: informational meters calculated from the row kg and the order yield factor.
-  // Never mixed with the manually audited meters and never persisted.
+  // CALANDRA only: unconfirmed meters typed by the auditor (color -> meters). Never persisted until confirmed.
+  @Input() meterDrafts: Record<string, number> = {};
+
+  private savedMeters(color: string): number | null {
+    const meters = this.auditByColor.get(color)?.audited_meters;
+    return meters == null ? null : Number(meters);
+  }
+
+  // CALANDRA only: draft, else the saved value, else kg × yield factor rounded up (a suggestion, not a confirmation).
   protected meters(row: OpColorRow): number | null {
-    return calculateMeters(row.total, this.yieldFactor);
+    return this.meterDrafts[row.color] ?? this.savedMeters(row.color) ?? calculateMeters(row.total, this.yieldFactor);
+  }
+
+  // Confirmed = the shown value is the one saved by the audit; calculated values and drafts never count.
+  protected metersConfirmed(row: OpColorRow): boolean {
+    const saved = this.savedMeters(row.color);
+    return saved != null && saved === this.meters(row);
+  }
+
+  // Same gate as the row edit action: no editing while loading or once the audit is confirmed.
+  protected get metersEditable(): boolean {
+    return this._actions.edit.enabled;
+  }
+
+  protected metersEditHandler(row: OpColorRow): void {
+    if (this.metersEditable) this.actionHandler(row, 'edit');
+  }
+
+  // Actions-column check: standard orders approve by matching quantity, CALANDRA by confirming its meters.
+  protected checkDone(row: OpColorRow): boolean {
+    return this.unit ? this.metersConfirmed(row) : this.matchesTotal(row) === true;
+  }
+
+  protected checkDisabled(row: OpColorRow): boolean {
+    return this.checkDone(row) || this.checkBusy || (!!this.unit && this.meters(row) == null);
+  }
+
+  protected checkClick(row: OpColorRow): void {
+    if (!this.unit) this.checkHandler(row);
+    else if (!this.checkDisabled(row)) this.onCheckRow.emit(row);
   }
 
   protected get footerMeters(): number {

@@ -17,7 +17,7 @@ import { AuditStatusSummary, OpApprovalStatus } from './audit-status-summary/aud
 import { UiBadge, BadgeIntent } from '../../../shared/elements/ui-badge/ui-badge';
 import { SideModalLayout } from '../../../shared/components/layout/side-modal-layout/side-modal-layout';
 import { Metadata } from '../../../shared/components/widgets/metadata/metadata';
-import { AuditQuantityModal, AuditedColorQuantity } from '../../../shared/components/production/modals/audit-quantity-modal/audit-quantity-modal';
+import { AuditQuantityModal, AuditedColorQuantity, calculateMeterRange } from '../../../shared/components/production/modals/audit-quantity-modal/audit-quantity-modal';
 import { AuditQuantityModalService } from '../../../services/common/audit-quantity-modal-service';
 import { DialogService } from '../../../services/common/dialog-service';
 import { AuditRecordService } from '../../../services/stamping/audit-record-service';
@@ -30,7 +30,7 @@ import { TableActions } from '../../../common/interfaces/table-actions';
 import { TableActionEvent } from '../../../common/interfaces/table-action-event';
 import { TableTemplate } from '../../../directives/table-template';
 import { SHIFT_CYCLES_CONFIG } from '../../../common/const/shift-cycles-config';
-import { getQuantityUnit } from '../../../common/functions/processes-machine-type';
+import { calculateMeters, getQuantityUnit } from '../../../common/functions/processes-machine-type';
 import { orderErrorMessage } from '../../../common/functions/order-visibility';
 import { AppConfigService } from '../../../services/core/app-config-service';
 import { UiErrorMessage } from '../../../shared/elements/ui-error-message/ui-error-message';
@@ -98,6 +98,14 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // clicked — needed to merge the modal's single-color result back into a
   // complete replaceBulk payload (the other colors must survive the replace).
   private currentAuditRecords: AuditRecord[] = [];
+
+  // CALANDRA only: meters typed in the edit modal (color -> meters). They stay local, and are saved only when the
+  // auditor confirms the color with its check icon, so a draft is never treated as confirmed.
+  protected meterDrafts = signal<Record<string, number>>({});
+
+  private setMeterDraft(color: string, meters: number | null): void {
+    this.meterDrafts.update(({ [color]: _, ...rest }) => (meters == null ? rest : { ...rest, [color]: meters }));
+  }
 
   // "Piezas a estampar" header stat — sourced from the stamping-orders/detail
   // endpoint (same one stamping-record uses), not production-orders/detail,
@@ -271,6 +279,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
   goToSearch(): void {
     this.productionOrder.set(null);
+    this.meterDrafts.set({});
     this.auditRecordsAll.set([]);
     this.stampingOrderDetail.set(null);
     this.opErpStatus.set(null);
@@ -279,6 +288,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
   override setDocument(doc: ProductionOrder | null): void {
     this.auditReady.set(false);
+    this.meterDrafts.set({});
     super.setDocument(doc);
     if (!doc) return;
     this.loadOrderExtras(doc);
@@ -390,6 +400,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
               const current = this.productionOrder();
               if (current && current.documentNumber === row.op_number && current.documentType === row.op_type) {
                 this.auditRecordsAll.set([]);
+                this.meterDrafts.set({});
               }
 
               this.dialogService.openToast('Auditoría eliminada', `Se eliminó la auditoría de la OP ${row.op_number}.`, 'check');
@@ -410,6 +421,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
   private openColorEditModal(color: string): void {
     const order = this.productionOrder();
     if (!order) return;
+    const colorRow = order.colorRows.find((c) => c.color === color);
 
     this.loaderService.showLoader();
     this.auditRecordService
@@ -418,7 +430,10 @@ export class StampingAuditory extends BaseProductionOrderPage {
       .subscribe((records) => {
         this.currentAuditRecords = records;
         const existing = records.find((r) => r.color === color);
-        this.auditQuantityModal.open(order, color, existing?.audited_quantity ?? null, this.toMeters(existing?.audited_meters));
+        // CALANDRA: prefill with what the table shows (draft, saved or calculated), so the auditor edits that value.
+        const meters = this.meterDrafts()[color] ?? this.toMeters(existing?.audited_meters)
+          ?? (this.quantityUnit() ? calculateMeters(Number(colorRow?.totals?.orderedQty) || 0, order.fabricShrinkage) : null);
+        this.auditQuantityModal.open(order, color, existing?.audited_quantity ?? null, meters);
       });
   }
 
@@ -428,13 +443,26 @@ export class StampingAuditory extends BaseProductionOrderPage {
   // One-click "check" action from the table — audits the color with its
   // ordered (estipulada) quantity directly, skipping the modal, then saves
   // through the same path as a manual edit. Standard orders only: the table
-  // hides the button for processes machines (CALANDRA), which need meters.
+  // hides that button for processes machines (CALANDRA); there the check next to the meters confirms the shown
+  // meters (draft, else the calculated suggestion) and saves them through the same path.
   protected onCheckOrderColor(row: OpColorRow): void {
     const order = this.productionOrder();
-    if (!order || this.quantityUnit() || this.checkInFlight) return;
+    if (!order || this.checkInFlight) return;
 
     const match = order.colorRows.find((c) => c.color === row.color);
     if (!match) return;
+
+    let meters: number | undefined;
+    if (this.quantityUnit()) {
+      const kg = Number(match.totals?.orderedQty) || 0;
+      const value = this.meterDrafts()[row.color] ?? calculateMeters(kg, order.fabricShrinkage);
+      const range = calculateMeterRange(kg, order.fabricShrinkage);
+      if (value == null || (range && (value < range.min || value > range.max))) {
+        this.dialogService.openToast('No se pudo auditar', 'Cantidad de metros no válida. Verifique el peso registrado y el factor de rendimiento de la tela.', 'fail');
+        return;
+      }
+      meters = value;
+    }
 
     this.checkInFlight = true;
     this.loaderService.showLoader();
@@ -451,6 +479,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
             quantity,
             orderedQty: quantity,
             skuRowIds: match.skus.map((s) => s.skuRowId),
+            ...(meters !== undefined ? { meters } : {}),
           });
         }),
         finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }),
@@ -479,6 +508,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
           .subscribe({
             next: () => {
               this.auditRecordsAll.set([]);
+              this.meterDrafts.set({});
               this.refreshAuditedOps();
               this.dialogService.openToast('Auditoría eliminada', `Se eliminó la auditoría de la OP ${order.documentNumber}.`, 'check');
             },
@@ -515,6 +545,12 @@ export class StampingAuditory extends BaseProductionOrderPage {
   onAuditQuantitySaved(row: AuditedColorQuantity): void {
     const order = this.productionOrder();
     if (!order) return;
+
+    // CALANDRA: the modal only edits the meters; they are saved when the auditor confirms the color.
+    if (this.quantityUnit()) {
+      this.setMeterDraft(row.color, row.meters ?? null);
+      return;
+    }
 
     this.loaderService.showLoader();
     this.saveAuditRow(order, row)
@@ -559,6 +595,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
     return this.auditRecordService.replaceBulk(payload).pipe(
       tap((records) => {
         this.auditRecordsAll.set(records);
+        this.setMeterDraft(row.color, null);
         this.auditedOpsDirty = true;
         this.dialogService.openToast('Auditoría guardada', `Se registró la cantidad auditada de ${row.color}.`, 'check');
       }),
