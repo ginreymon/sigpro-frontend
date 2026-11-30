@@ -1,6 +1,22 @@
 <div class="fixed inset-0 flex items-center justify-center overflow-x-hidden overflow-y-auto transition-all duration-300 cursor-default" [ngClass]="zClass"
      [class]="transparent ? 'bg-transparent cursor-pointer' : 'bg-slate-900/40'"
      (click)="transparent && onRestoreClick.emit()">
+
+    @if (showBack) {
+    <!-- md+: centered under the header hamburger (header h-16, button w-10 at left-4 => center x = 36px).
+         Below md the modal spans the screen, so it sits in the bottom gray strip instead. -->
+    <div [class]="'fixed z-10 bottom-2 left-2 md:bottom-auto md:top-[4.75rem] ' + (backSize === 'small' ? 'md:left-5' : 'md:left-4')">
+        <app-ui-tooltip-fixed [message]="canGoBack || onBackClick.observed ? backLabel : 'No hay página anterior'" tooltip="right">
+            <button type="button" [attr.aria-label]="backLabel"
+                [disabled]="!canGoBack && !onBackClick.observed"
+                (click)="goBack($event)"
+                [class]="backSize === 'small' ? 'size-8' : 'size-10'"
+                class="flex items-center justify-center rounded-full bg-white/90 text-brand shadow-md ring-1 ring-slate-900/10 backdrop-blur-sm cursor-pointer transition-all duration-150 hover:bg-white hover:shadow-lg hover:-translate-x-0.5 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:shadow-md">
+                <app-ui-icon iconName="arrowLeft" class="w-4 h-4"></app-ui-icon>
+            </button>
+        </app-ui-tooltip-fixed>
+    </div>
+    }
     <div [class]="`bg-white rounded-xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden mx-2 sm:mx-4 transition-opacity duration-300 ${classNames ? classNames : 'max-w-xl'}`"
          [class.opacity-20]="transparent">
 
