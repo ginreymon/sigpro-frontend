@@ -1,3 +1,9 @@
 :host {
   display: block;
 }
+
+/* Without a box around it, a section is separated from the previous one by spacing alone.
+   Block margins collapse with the parent's space-y-*, so every modal ends up with the same 1.25rem. */
+:host(:not(:first-child)) {
+  margin-top: 1.25rem;
+}
