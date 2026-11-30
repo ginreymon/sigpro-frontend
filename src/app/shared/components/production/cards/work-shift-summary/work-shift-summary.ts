@@ -173,8 +173,15 @@ export class WorkShiftSummary implements OnInit {
         this.lastSummary = summary;
         this.summaryFreshFromRefresh = fromRefresh;
         this.contextService.setEfficiency(summary);
+        this.contextService.moduleInfo.set({
+          module_id: moduleId,
+          location: row?.module_location ?? row?.location ?? null,
+          description: row?.location_description ?? null,
+          started_at: row?.started_at ?? null,
+        });
         this.applySummaryToCards(s, summary);
       },
+      error: () => this.contextService.moduleInfo.set({ module_id: moduleId, location: null, description: null, started_at: null, failed: true }),
     });
   }
 

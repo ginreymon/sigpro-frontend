@@ -4,7 +4,7 @@ import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 import { AppConfigService } from '../../../../../services/core/app-config-service';
 import { ModuleProductivityService } from '../../../../../common/interfaces/module-productivity-service';
 import { currentMonthLabel, currentMonthRange } from '../../../../../common/functions/date-utils';
-import { aggregateMonthlyEfficiency } from '../../../../../common/functions/module-efficiency-aggregate';
+import { aggregateMonthlyEfficiency, countWorkedDays } from '../../../../../common/functions/module-efficiency-aggregate';
 import { efficiencyTextColor, efficiencyTier, EfficiencyTier } from '../../../../../common/functions/efficiency-color';
 
 const BAR_COLORS: Record<EfficiencyTier, string> = {
@@ -86,7 +86,7 @@ export class HomeMonthCard implements OnInit, OnChanges, OnDestroy {
         // Quantities are whole units: rounding drops floating-point noise from the sums (e.g. 129441.40000000002).
         this.completed.set(Math.round(completed));
         this.target.set(Math.round(list.reduce((sum, r) => sum + (r.unit_target ?? 0), 0)));
-        this.daysWithData.set(list.filter(r => (r.efficiency ?? 0) > 0).length);
+        this.daysWithData.set(countWorkedDays(list));
         this.loading.set(false);
       },
       error: () => {

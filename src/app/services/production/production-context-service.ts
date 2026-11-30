@@ -3,6 +3,7 @@ import { BehaviorSubject, catchError, forkJoin, map, Observable, of, Subject, sw
 import { ProductionContext } from '../../models/production/production-context';
 import { ProductionOrder } from '../../models/production/production-order';
 import { EfficiencyPeriod } from '../../models/production/efficiency-period';
+import { ModuleInfo } from '../../models/production/module-info';
 import { WorkSessionService } from './work-session-service';
 import { ProductionOrderService } from './production-order-service';
 import { WorkBreakService } from './work-break-service';
@@ -30,6 +31,9 @@ export class ProductionContextService {
   setEfficiency(data: EfficiencyPeriod): void {
     this.efficiencyPeriod.set(data);
   }
+
+  /** Module row of the summary already requested by the shift card; lets the home info strip reuse it. */
+  readonly moduleInfo = signal<ModuleInfo | null>(null);
 
   // Session already fetched by the shift-cycles entry; consumed once by the next load() so the
   // same work-sessions/active request is not sent twice.

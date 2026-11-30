@@ -4,6 +4,9 @@ export interface ModuleEfficiencyStatus {
   number: number;
   name: string;
   location: string;
+  /** Not sent by the current SP; read when the backend provides it. */
+  module_location?: string;
+  location_description?: string | null;
   module_enabled: boolean;
 
   work_shift_id: number;

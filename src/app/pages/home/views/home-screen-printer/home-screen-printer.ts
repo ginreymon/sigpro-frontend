@@ -5,6 +5,7 @@ import { HomeActionCard } from '../../../../shared/components/production/cards/h
 import { HomeMonthCard } from '../../../../shared/components/production/cards/home-month-card/home-month-card';
 import { HomeDailyCard } from '../../../../shared/components/production/cards/home-daily-card/home-daily-card';
 import { HomeStateCard } from '../../../../shared/components/production/cards/home-state-card/home-state-card';
+import { HomeModuleInfoCard } from '../../../../shared/components/production/cards/home-module-info-card/home-module-info-card';
 import { StampingProductivityService } from '../../../../services/stamping/stamping-productivity-service';
 import { AreaPanelService } from '../../../../services/core/area-panel-service';
 import { WorkSessionService } from '../../../../services/production/work-session-service';
@@ -12,7 +13,7 @@ import { WorkSession } from '../../../../models/production/work-session';
 
 @Component({
   selector: 'app-home-screen-printer',
-  imports: [NgComponentOutlet, HomeActionCard, HomeMonthCard, HomeDailyCard, HomeStateCard],
+  imports: [NgComponentOutlet, HomeActionCard, HomeMonthCard, HomeDailyCard, HomeStateCard, HomeModuleInfoCard],
   templateUrl: './home-screen-printer.html',
   styleUrl: './home-screen-printer.css',
 })

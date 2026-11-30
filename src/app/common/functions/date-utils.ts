@@ -46,6 +46,18 @@ export function localTodayStr(): string {
   return `${y}-${m}-${d}`;
 }
 
+/**
+ * Readable local date and time of an API UTC timestamp (e.g. "30 nov 2026, 06:25 a. m.").
+ * Returns '' when the value is empty or unparsable. Fraction digits beyond milliseconds
+ * (SQL Server sends 7) are trimmed so every browser parses the value.
+ */
+export function formatLocalDateTime(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso.replace(/(\.\d{3})\d+/, '$1'));
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString('es-CO', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
 const MONTH_NAMES_ES = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',

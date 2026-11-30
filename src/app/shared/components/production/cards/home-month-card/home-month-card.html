@@ -63,7 +63,7 @@
                 </p>
             </div>
             <div class="bg-slate-50 p-3 rounded-md">
-                <h4 class="text-slate-500 text-xs leading-4">Registros</h4>
+                <h4 class="text-slate-500 text-xs leading-4">Días trabajados</h4>
                 <p class="text-xl leading-7 font-semibold text-gray-700 h-7 mt-0.5 tabular-nums">{{ daysWithData() }}</p>
             </div>
         }
@@ -76,7 +76,7 @@
         } @else if (error()) {
         <p class="text-sm leading-5 text-slate-500">No se pudo cargar el resumen mensual.</p>
         } @else if (!hasData()) {
-        <p class="text-sm leading-5 text-slate-500">Aún no hay registros de eficiencia este mes.</p>
+        <p class="text-sm leading-5 text-slate-500">Aún no hay días trabajados con eficiencia este mes.</p>
         } @else {
         <p class="text-sm leading-5 text-slate-500">
             {{ scopeText }}

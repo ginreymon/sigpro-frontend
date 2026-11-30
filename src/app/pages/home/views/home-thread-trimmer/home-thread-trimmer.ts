@@ -4,6 +4,7 @@ import { HomeActionCard } from '../../../../shared/components/production/cards/h
 import { HomeMonthCard } from '../../../../shared/components/production/cards/home-month-card/home-month-card';
 import { HomeDailyCard } from '../../../../shared/components/production/cards/home-daily-card/home-daily-card';
 import { HomeStateCard } from '../../../../shared/components/production/cards/home-state-card/home-state-card';
+import { HomeModuleInfoCard } from '../../../../shared/components/production/cards/home-module-info-card/home-module-info-card';
 import { ProductivityService } from '../../../../services/production/productivity-service';
 import { AreaPanelService } from '../../../../services/core/area-panel-service';
 import { WorkSessionService } from '../../../../services/production/work-session-service';
@@ -12,7 +13,7 @@ import { ShiftNavigationService } from '../../../../services/core/shift-navigati
 
 @Component({
   selector: 'app-home-thread-trimmer',
-  imports: [NgComponentOutlet, HomeActionCard, HomeMonthCard, HomeDailyCard, HomeStateCard],
+  imports: [NgComponentOutlet, HomeActionCard, HomeMonthCard, HomeDailyCard, HomeStateCard, HomeModuleInfoCard],
   templateUrl: './home-thread-trimmer.html',
   styleUrl: './home-thread-trimmer.css',
 })

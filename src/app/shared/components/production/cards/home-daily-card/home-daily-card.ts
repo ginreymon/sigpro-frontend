@@ -42,20 +42,10 @@ export class HomeDailyCard {
   readonly efficiency = computed(() => this.numeric('Eficiencia', false));
 
   readonly hasTarget = computed(() => (this.target() ?? 0) > 0);
-  readonly progress = computed(() => {
-    const t = this.target();
-    const a = this.accumulated();
-    return t && t > 0 && a !== null ? Math.min(100, Math.round((a / t) * 100)) : 0;
-  });
   readonly remaining = computed(() => {
     const t = this.target();
     const a = this.accumulated();
     return t !== null && a !== null && t > a ? t - a : 0;
-  });
-  readonly surplus = computed(() => {
-    const t = this.target();
-    const a = this.accumulated();
-    return t !== null && t > 0 && a !== null && a > t ? a - t : 0;
   });
   readonly reached = computed(() => this.hasTarget() && this.remaining() === 0);
 

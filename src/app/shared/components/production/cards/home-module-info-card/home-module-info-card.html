@@ -1,0 +1,26 @@
+<section aria-label="Información del módulo" [attr.aria-busy]="loading()"
+    class="bg-white border border-slate-200 rounded-lg px-5 py-3 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2 min-w-0">
+    @if (loading()) {
+        @for (i of [1, 2, 3]; track i) {
+        <div class="min-w-0">
+            <div class="h-4 skeleton rounded w-1/3"></div>
+            <div class="h-5 mt-0.5 skeleton rounded w-2/3"></div>
+        </div>
+        }
+    } @else if (failed()) {
+        <p class="sm:col-span-3 text-sm leading-5 text-slate-500">No se pudo cargar la información del módulo.</p>
+    } @else {
+        <div class="min-w-0">
+            <h4 class="text-slate-500 text-xs leading-4">Inicio</h4>
+            <p class="text-sm leading-5 font-semibold text-gray-700 tabular-nums truncate">{{ startedAt() }}</p>
+        </div>
+        <div class="min-w-0">
+            <h4 class="text-slate-500 text-xs leading-4">Área</h4>
+            <p class="text-sm leading-5 font-semibold text-gray-700 truncate" [title]="location()">{{ location() }}</p>
+        </div>
+        <div class="min-w-0">
+            <h4 class="text-slate-500 text-xs leading-4">Descripción</h4>
+            <p class="text-sm leading-5 text-gray-700 sm:truncate" [title]="description()">{{ description() }}</p>
+        </div>
+    }
+</section>

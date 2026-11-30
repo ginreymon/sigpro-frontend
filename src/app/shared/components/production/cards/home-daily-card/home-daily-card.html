@@ -18,8 +18,6 @@
                 <div class="h-8 skeleton rounded w-2/3"></div>
             </div>
         </div>
-        <div class="h-2 skeleton w-full"></div>
-        <div class="h-4 skeleton rounded w-1/2"></div>
     </div>
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
         @for (i of [1, 2, 3]; track i) {
@@ -62,19 +60,6 @@
                 </p>
             </div>
         </div>
-        <div class="h-2 bg-white overflow-hidden" role="img"
-            [attr.aria-label]="hasTarget() ? progress() + '% de la meta del día' : 'Sin meta del día'">
-            <div class="h-full transition-[width] duration-300" [class]="reached() ? 'bg-green-600' : 'bg-brand-500'"
-                [style.width.%]="summaryLoading() ? 0 : progress()"></div>
-        </div>
-        <p class="text-xs leading-4 text-slate-600 min-h-4">
-            @if (!summaryLoading() && hasTarget()) {
-                <span class="font-semibold tabular-nums">{{ progress() }}%</span> de la meta
-                @if (remaining() > 0) { · Faltan <span class="font-semibold tabular-nums">{{ remaining() }}</span> }
-                @else if (surplus() > 0) { · Meta superada por <span class="font-semibold tabular-nums">{{ surplus() }}</span> }
-                @else { · Meta alcanzada }
-            }
-        </p>
     </div>
 
     <!-- Secondary daily metrics -->
