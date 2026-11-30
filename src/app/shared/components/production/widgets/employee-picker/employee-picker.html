@@ -111,15 +111,13 @@
         <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500" aria-hidden="true">
           <app-ui-icon [iconName]="'user'" [class]="'w-5 h-5'"></app-ui-icon>
         </span>
-        <span class="flex-1 min-w-0 text-sm font-medium text-gray-700 truncate" [title]="fullName(emp)">{{ fullName(emp) }}</span>
-        <div class="flex shrink-0 items-center justify-center gap-3">
+        <span class="flex flex-col flex-1 min-w-0 text-left">
+          <span class="block text-sm leading-5 font-medium text-gray-700 truncate" [title]="fullName(emp)">{{ fullName(emp) }}</span>
           @if (showModule() && emp.last_module?.name?.trim()) {
-            <span
-              [title]="emp.last_module!.name"
-              class="max-w-[8rem] truncate text-xs px-1.5 py-0.5 rounded border font-medium bg-gray-100 border-gray-300 text-gray-600">
-              {{ emp.last_module!.name }}
-            </span>
+            <span class="block text-xs leading-4 text-slate-500 truncate" [title]="emp.last_module!.name">{{ emp.last_module!.name }}</span>
           }
+        </span>
+        <div class="flex shrink-0 items-center justify-center gap-3">
           @if (apprenticeEditable()) {
             <app-ui-tooltip [message]="isSelected(emp.id) ? `Peso: ${isApprentice(emp.id)?'0.5':'1'}` : ''" [tooltip]="'left'">
               <button
