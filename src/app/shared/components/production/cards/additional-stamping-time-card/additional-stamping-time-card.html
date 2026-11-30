@@ -1,19 +1,28 @@
 <app-ui-option-card [obj]="item" [selected]="selected" (onToggle)="onToggle.emit()">
-  <div class="flex items-start justify-between gap-2 text-gray-500">
-    <div class="min-w-0">
-      <div class="flex flex-row justify-start gap-2 items-center mb-1">
-        <app-ui-icon [iconName]="'hammer'" class="h-4 w-4"></app-ui-icon>
-        <p class="font-semibold text-sm"> {{ item?.process ?? '' | titlecase }} </p>
-      </div>
-      <p class="text-xs"><strong>Código:</strong> {{ item?.engineering_code }}</p>
-      @if (item?.machine_name ?? item?.machine_type_name; as machineLabel) {
-        <p class="text-xs"><strong>Máquina:</strong> {{ machineLabel }}</p>
-      }
+  <div class="flex items-center gap-3">
+    <!-- Icon tile: same pattern as the other option cards -->
+    <div class="w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-200"
+      [class]="selected ? 'bg-brand-500 border-brand-500 text-white' : 'bg-brand-50 border-brand-100 text-brand-500'">
+      <app-ui-icon [iconName]="'hammer'" class="h-5 w-5"></app-ui-icon>
     </div>
+
+    <div class="flex-1 min-w-0">
+      <p class="text-sm leading-5 font-semibold truncate" [class]="selected ? 'text-brand-600' : 'text-gray-700'"
+        [title]="item?.process ?? ''">{{ item?.process ?? '' | titlecase }}</p>
+      <p class="flex flex-wrap gap-x-3 text-xs leading-4 text-slate-500">
+        <span>Código <span class="font-semibold text-gray-700">{{ item?.engineering_code }}</span></span>
+        @if (item?.machine_name ?? item?.machine_type_name; as machineLabel) {
+          <span>Máquina <span class="font-semibold text-gray-700">{{ machineLabel }}</span></span>
+        }
+      </p>
+    </div>
+
     @if(hasInvalidQuantity){
     <span class="text-xs font-semibold text-red-600 whitespace-nowrap shrink-0"> Cantidad inválida </span>
     } @else if(displayedTime){
-    <span class="text-xs font-semibold text-green-600 whitespace-nowrap shrink-0"> {{ displayedTime }} min </span>
+    <span class="text-sm leading-5 font-semibold tabular-nums whitespace-nowrap shrink-0" [class]="selected ? 'text-brand-600' : 'text-gray-700'">
+      {{ displayedTime }} <span class="text-xs font-normal text-slate-500">min</span>
+    </span>
     }
   </div>
 
