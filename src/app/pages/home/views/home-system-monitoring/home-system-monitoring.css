@@ -1,0 +1,15 @@
+/* Fade-in of the loaded monitoring content; disabled with prefers-reduced-motion. */
+@keyframes hm-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hm-enter {
+  animation: hm-enter 300ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-enter {
+    animation: none;
+  }
+}

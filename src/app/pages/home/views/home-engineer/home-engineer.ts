@@ -30,6 +30,8 @@ const DEFAULT_ICON = 'gear';
 })
 export class HomeEngineer implements OnInit, OnDestroy {
   readonly areas = signal<AreaTile[]>([]);
+  /** The menu has not been resolved yet (it starts as null): show the skeleton instead of an empty list. */
+  readonly areasLoading = signal(true);
 
   private menuService = inject(MenuService);
   private menuSub?: Subscription;
@@ -37,6 +39,7 @@ export class HomeEngineer implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.menuSub = this.menuService.menu$.subscribe((menu) => {
       this.areas.set(this.buildAreas(menu ?? []));
+      this.areasLoading.set(menu === null);
     });
   }
 

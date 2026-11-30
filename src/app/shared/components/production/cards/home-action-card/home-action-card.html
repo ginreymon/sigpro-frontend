@@ -1,0 +1,58 @@
+<section [attr.aria-busy]="loading" aria-label="Acciones" class="h-full bg-brand-50 border border-brand-100 rounded-lg p-5 flex flex-col gap-4 min-w-0">
+
+    <!-- Header (h-12, same as the other sections) -->
+    <div class="flex items-center gap-3 h-12">
+        @if (loading) {
+        <div class="w-12 h-12 skeleton rounded-lg shrink-0"></div>
+        <div class="flex-1 space-y-1.5">
+            <div class="h-4 skeleton rounded w-1/3"></div>
+            <div class="h-5 skeleton rounded w-1/2"></div>
+        </div>
+        } @else {
+        <div class="w-12 h-12 bg-white border border-brand-100 rounded-lg flex items-center justify-center shrink-0">
+            <app-ui-icon [iconName]="hasPending ? 'play' : 'circlePlus'" [class]="'w-6 h-6 text-brand-500'"></app-ui-icon>
+        </div>
+        <div class="flex-1 min-w-0">
+            <h3 class="text-brand-700 text-xs leading-4 font-semibold uppercase tracking-wide">Acciones</h3>
+            <p class="text-sm leading-5 font-semibold text-gray-700 truncate">
+                {{ hasPending ? 'Continuar jornada' : 'Iniciar jornada' }}
+            </p>
+        </div>
+        }
+    </div>
+
+    <!-- Description: two lines reserved -->
+    <div class="min-h-10">
+        @if (loading) {
+        <div class="space-y-1.5">
+            <div class="h-4 skeleton rounded w-full"></div>
+            <div class="h-4 skeleton rounded w-2/3"></div>
+        </div>
+        } @else {
+        <p class="text-sm leading-5 text-slate-600">
+            {{ hasPending ? 'Tiene una jornada en progreso. Continúe desde donde se quedó.' : idleText }}
+        </p>
+        }
+    </div>
+
+    <!-- Buttons (h-8, same as ui-button) -->
+    @if (loading) {
+    <div class="mt-auto flex flex-wrap gap-2">
+        <div class="h-8 w-32 skeleton rounded-lg"></div>
+        <div class="h-8 w-40 skeleton rounded-lg"></div>
+    </div>
+    } @else {
+    <div class="mt-auto flex flex-wrap gap-2">
+        <app-ui-button [intent]="'accept'" (onClick)="action.emit()">
+            {{ hasPending ? 'Continuar' : 'Comenzar' }}
+            <app-ui-icon [iconName]="'circleRight'" [class]="'w-4 h-4'"></app-ui-icon>
+        </app-ui-button>
+        @if (panelLabel) {
+        <app-ui-button [intent]="'cancel'" [classNames]="'bg-white'" (onClick)="panel.emit()">
+            {{ panelLabel }}
+            <app-ui-icon [iconName]="'circleRight'" [class]="'w-4 h-4'"></app-ui-icon>
+        </app-ui-button>
+        }
+    </div>
+    }
+</section>

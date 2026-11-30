@@ -1,17 +1,14 @@
 import { Component, computed, effect, input, output, signal, untracked, ViewChild } from '@angular/core';
-import { TitleCasePipe } from '@angular/common';
 import { Employee } from '../../../../../models/production/employee';
 import { Searcher } from '../../../form-controls/searcher/searcher';
 import { UiOptionCard } from '../../../../elements/ui-option-card/ui-option-card';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
-import { UiCloseButton } from '../../../../elements/ui-close-button/ui-close-button';
 import { UiTooltip } from '../../../../elements/ui-tooltip/ui-tooltip';
-import { UiLabelButton } from '../../../../elements/ui-label-button/ui-label-button';
 
 @Component({
   selector: 'app-employee-picker',
   standalone: true,
-  imports: [TitleCasePipe, Searcher, UiOptionCard, UiIcon, UiCloseButton, UiTooltip, UiLabelButton],
+  imports: [Searcher, UiOptionCard, UiIcon, UiTooltip],
   templateUrl: './employee-picker.html',
   host: { class: 'flex flex-col flex-1 min-h-0' },
 })
@@ -29,6 +26,8 @@ export class EmployeePicker {
   showApprenticeStatus = input(false);
   apprenticeEditable  = input(false);
   showModule          = input(false);
+  /** 'cards' keeps the bordered cards; 'list' renders borderless rows with native checkboxes (keyboard and screen reader friendly). */
+  variant             = input<'cards' | 'list'>('cards');
 
   onSelect            = output<number>();
   onToggle            = output<number>();
@@ -66,6 +65,13 @@ export class EmployeePicker {
         untracked(() => this.showOnlySelected.set(false));
       }
     });
+  }
+
+  fullName(emp: Employee): string {
+    return [emp.first_name, emp.last_name1, emp.last_name2]
+      .filter(Boolean)
+      .map((n) => n!.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase()))
+      .join(' ');
   }
 
   search(text: string): void {

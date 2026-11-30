@@ -4,6 +4,15 @@ import { Directive, Input } from '@angular/core';
 export abstract class TooltipBase {
   @Input() tooltip: 'top' | 'bottom' | 'left' | 'right' = 'top';
   @Input() message: string = '';
+  /** Keeps the tooltip open while hovered: the 8px gap becomes transparent padding. */
+  @Input() interactive = false;
+
+  protected get gap(): number { return this.interactive ? 0 : 8; }
+
+  protected get gapPadding(): string {
+    if (!this.interactive) return '';
+    return { bottom: 'pt-2', left: 'pr-2', right: 'pl-2', top: 'pb-2' }[this.tooltip];
+  }
 
   protected get tooltipPosition(): string {
     switch (this.tooltip) {
@@ -18,13 +27,13 @@ export abstract class TooltipBase {
     const base: Record<string, string> = { position: 'fixed', zIndex: '9999' };
     switch (this.tooltip) {
       case 'bottom':
-        return { ...base, top: `${rect.bottom + 8}px`, left: `${rect.left + rect.width / 2}px`, transform: 'translateX(-50%)' };
+        return { ...base, top: `${rect.bottom + this.gap}px`, left: `${rect.left + rect.width / 2}px`, transform: 'translateX(-50%)' };
       case 'left':
-        return { ...base, top: `${rect.top + rect.height / 2}px`, left: `${rect.left - 8}px`, transform: 'translateX(-100%) translateY(-50%)' };
+        return { ...base, top: `${rect.top + rect.height / 2}px`, left: `${rect.left - this.gap}px`, transform: 'translateX(-100%) translateY(-50%)' };
       case 'right':
-        return { ...base, top: `${rect.top + rect.height / 2}px`, left: `${rect.right + 8}px`, transform: 'translateY(-50%)' };
+        return { ...base, top: `${rect.top + rect.height / 2}px`, left: `${rect.right + this.gap}px`, transform: 'translateY(-50%)' };
       default:
-        return { ...base, top: `${rect.top - 8}px`, left: `${rect.left + rect.width / 2}px`, transform: 'translateX(-50%) translateY(-100%)' };
+        return { ...base, top: `${rect.top - this.gap}px`, left: `${rect.left + rect.width / 2}px`, transform: 'translateX(-50%) translateY(-100%)' };
     }
   }
 }

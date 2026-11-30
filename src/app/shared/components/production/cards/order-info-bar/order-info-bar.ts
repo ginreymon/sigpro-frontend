@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { UpperCasePipe } from '@angular/common';
 import { ProductionContextService } from '../../../../../services/production/production-context-service';
@@ -19,6 +19,9 @@ interface InfoCard {
   templateUrl: './order-info-bar.html',
 })
 export class OrderInfoBar {
+  /** Drops the top border and top padding when the bar sits right under a header that already draws a divider. */
+  flush = input(false);
+
   private contextService = inject(ProductionContextService);
   private appConfig = inject(AppConfigService);
 

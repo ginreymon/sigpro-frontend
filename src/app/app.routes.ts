@@ -39,6 +39,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/home/home').then((m) => m.Home),
         pathMatch: 'full',
       },
+      // TEMPORARY dev showcase of the stepper elements; remove once adopted by a real form.
+      {
+        path: 'dev/stepper',
+        loadComponent: () =>
+          import('./shared/elements/ui-stepper/ui-stepper-demo').then((m) => m.UiStepperDemo),
+      },
       ...getDynamicRoutes(),
     ],
   },

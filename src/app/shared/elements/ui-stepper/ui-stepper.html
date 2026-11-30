@@ -1,0 +1,18 @@
+<div role="list"
+  [class]="orientation() === 'vertical' ? 'flex flex-col' : 'flex items-center w-full'"
+  [attr.aria-label]="ariaLabel()"
+  (keydown)="onKeydown($event)">
+  @for (item of view(); track item.step.key; let i = $index) {
+    <app-ui-step-item
+      [step]="item.step"
+      [index]="i"
+      [total]="steps().length"
+      [state]="item.state"
+      [size]="size()"
+      [orientation]="orientation()"
+      [compact]="compact()"
+      [clickable]="item.clickable"
+      [connectorDone]="item.connectorDone"
+      (select)="onSelect($event)" />
+  }
+</div>

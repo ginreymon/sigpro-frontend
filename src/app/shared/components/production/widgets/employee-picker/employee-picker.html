@@ -1,13 +1,107 @@
 <app-searcher [intent]="'action'" (onSearch)="search($event)" class="mb-2"></app-searcher>
 
+@if (variant() === 'list') {
+
+  @if (showSelectionBar()) {
+    <div class="flex flex-wrap items-center justify-between gap-2 mt-3 mb-1">
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 min-h-9 px-3 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
+        [class]="showOnlySelected() ? 'bg-brand-100 text-brand-700 hover:bg-brand-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+        [attr.aria-pressed]="showOnlySelected()"
+        (click)="showOnlySelected.set(!showOnlySelected())">
+        @if (showOnlySelected()) {
+          <app-ui-icon [iconName]="'check'" [class]="'w-3 h-3'"></app-ui-icon>
+        }
+        Solo seleccionados ({{ selectedIds().length }})
+      </button>
+      <p class="text-xs text-slate-500" aria-live="polite">Empleados disponibles ({{ filtered().length }})</p>
+    </div>
+  }
+
+  <ul class="flex flex-1 min-h-0 flex-col gap-0.5 overflow-auto py-1" role="list">
+    @for (emp of displayed(); track emp.id) {
+      <li class="flex items-center gap-1">
+        <label
+          class="flex flex-1 min-w-0 items-center gap-3 min-h-12 px-3 py-2 rounded-lg transition-colors duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-200"
+          [class]="(selectable() ? 'cursor-pointer ' : 'cursor-default ') + (isSelected(emp.id) ? 'bg-brand-50' : selectable() ? 'hover:bg-slate-50' : '')">
+          @if (selectable()) {
+            <input type="checkbox" class="peer sr-only" [checked]="isSelected(emp.id)" (change)="toggle(emp.id)">
+            <span
+              class="flex w-5 h-5 shrink-0 items-center justify-center rounded border-2 transition-colors duration-200 border-slate-400 text-white peer-checked:bg-brand-500 peer-checked:border-brand-500"
+              aria-hidden="true">
+              <app-ui-icon [iconName]="'check'" [class]="isSelected(emp.id) ? 'w-3 h-3' : 'w-3 h-3 invisible'"></app-ui-icon>
+            </span>
+          } @else if (isSelected(emp.id)) {
+            <span class="flex w-5 h-5 shrink-0 items-center justify-center rounded bg-brand-500 text-white" aria-hidden="true">
+              <app-ui-icon [iconName]="'check'" [class]="'w-3 h-3'"></app-ui-icon>
+            </span>
+            <span class="sr-only">Seleccionado:</span>
+          }
+          <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500" aria-hidden="true">
+            <app-ui-icon [iconName]="'user'" [class]="'w-5 h-5'"></app-ui-icon>
+          </span>
+          <span class="flex-1 min-w-0">
+            <span class="block text-sm leading-5 font-medium text-gray-700 truncate">{{ fullName(emp) }}</span>
+            @if (showModule() && emp.last_module?.name?.trim()) {
+              <span class="block text-xs leading-4 text-slate-500 truncate">{{ emp.last_module!.name }}</span>
+            }
+          </span>
+          @if (!apprenticeEditable() && showApprenticeStatus() && isApprentice(emp.id)) {
+            <span class="shrink-0 text-xs font-medium px-2.5 py-1 rounded-full bg-red-100 text-red-700">Aprendiz</span>
+          }
+        </label>
+        @if (apprenticeEditable()) {
+          <button
+            type="button"
+            class="inline-flex shrink-0 items-center gap-1 min-h-9 px-3 rounded-full text-xs font-medium transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-60 disabled:cursor-not-allowed"
+            [class]="isApprentice(emp.id) ? 'bg-red-100 text-red-700 hover:bg-red-200 cursor-pointer' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer'"
+            [disabled]="!isSelected(emp.id)"
+            [attr.aria-pressed]="isApprentice(emp.id)"
+            [attr.aria-label]="'Aprendiz: ' + fullName(emp)"
+            [attr.title]="isSelected(emp.id) ? 'Peso: ' + (isApprentice(emp.id) ? '0.5' : '1') : null"
+            (click)="toggleApprentice($event, emp.id)">
+            @if (isApprentice(emp.id)) {
+              <app-ui-icon [iconName]="'check'" [class]="'w-3 h-3'"></app-ui-icon>
+            }
+            Aprendiz
+          </button>
+        }
+        @if (deletable()) {
+          <button
+            type="button"
+            class="inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-lg text-slate-500 transition-colors duration-200 cursor-pointer outline-none hover:bg-red-50 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-brand-200"
+            [attr.aria-label]="'Quitar a ' + fullName(emp)"
+            title="Sacar de la lista"
+            (click)="remove(emp.id)">
+            <app-ui-icon [iconName]="'xmark'" [class]="'w-4 h-4'"></app-ui-icon>
+          </button>
+        }
+      </li>
+    }
+    @empty {
+      <li class="flex flex-col items-center justify-center flex-1 gap-2 text-slate-400 py-8" role="status">
+        <app-ui-icon [iconName]="'user'" [class]="'h-10 w-10'"></app-ui-icon>
+        <p class="text-sm text-slate-500">{{ emptyMessage() }}</p>
+      </li>
+    }
+  </ul>
+
+} @else {
+
 @if (showSelectionBar()) {
-  <div class="flex justify-between mt-4 mb-2">
-    <app-ui-label-button
-      [intent]="showOnlySelected() ? 'label' : 'action'"
-      (onClick)="showOnlySelected.set(!showOnlySelected())">
+  <div class="flex flex-wrap items-center justify-between gap-2 mt-3 mb-1">
+    <button
+      type="button"
+      class="inline-flex items-center gap-2 min-h-9 px-3 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
+      [class]="showOnlySelected() ? 'bg-brand-100 text-brand-700 hover:bg-brand-200' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'"
+      [attr.aria-pressed]="showOnlySelected()"
+      title="Mostrar solo los empleados seleccionados"
+      (click)="showOnlySelected.set(!showOnlySelected())">
+      <app-ui-icon [iconName]="'check'" [class]="showOnlySelected() ? 'w-3 h-3' : 'w-3 h-3 opacity-40'"></app-ui-icon>
       Solo seleccionados ({{ selectedIds().length }})
-    </app-ui-label-button>
-    <p class="text-xs">Empleados disponibles ({{ filtered().length }})</p>
+    </button>
+    <p class="text-xs text-slate-500" aria-live="polite">Empleados disponibles ({{ filtered().length }})</p>
   </div>
 }
 
@@ -18,46 +112,59 @@
       [disabled]="!selectable()"
       [selected]="isSelected(emp.id)"
       (onToggle)="toggle(emp.id)">
-      <div class="font-medium text-sm flex flex-row justify-between items-center w-full">
-        <div class="font-medium text-sm flex flex-row justify-start items-center gap-2">
-          <app-ui-icon [iconName]="'user'" class="h-5 w-5"></app-ui-icon>
-          <p>
-            {{ emp.first_name | titlecase }}
-            {{ emp.last_name1 | titlecase }}
-            @if (emp.last_name2) { {{ emp.last_name2 | titlecase }} }
-          </p>
-        </div>
-        <div class="flex items-center justify-center gap-3">
-          @if (showModule() && emp.last_module?.name?.trim()) {
-            <span
-              [title]="emp.last_module!.name"
-              class="max-w-[8rem] truncate text-xs px-1.5 py-0.5 rounded border font-medium bg-gray-100 border-gray-300 text-gray-600">
-              {{ emp.last_module!.name }}
-            </span>
+      <div class="flex items-center gap-3 w-full min-h-12">
+        @if (multiSelect()) {
+          <span
+            class="flex w-5 h-5 shrink-0 items-center justify-center rounded border-2 text-white transition-colors duration-200"
+            [class]="isSelected(emp.id) ? 'bg-brand-500 border-brand-500' : 'border-slate-400'"
+            aria-hidden="true">
+            <app-ui-icon [iconName]="'check'" [class]="isSelected(emp.id) ? 'w-3 h-3' : 'w-3 h-3 invisible'"></app-ui-icon>
+          </span>
+          @if (isSelected(emp.id)) {
+            <span class="sr-only">Seleccionado:</span>
           }
+        }
+        <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500" aria-hidden="true">
+          <app-ui-icon [iconName]="'user'" [class]="'w-5 h-5'"></app-ui-icon>
+        </span>
+        <span class="flex flex-col flex-1 min-w-0 text-left">
+          <span class="block text-sm leading-5 font-medium text-gray-700 truncate" [title]="fullName(emp)">{{ fullName(emp) }}</span>
+          @if (showModule() && emp.last_module?.name?.trim()) {
+            <span class="block text-xs leading-4 text-slate-500 truncate" [title]="emp.last_module!.name">{{ emp.last_module!.name }}</span>
+          }
+        </span>
+        <div class="flex shrink-0 items-center justify-center gap-3">
           @if (apprenticeEditable()) {
             <app-ui-tooltip [message]="isSelected(emp.id) ? `Peso: ${isApprentice(emp.id)?'0.5':'1'}` : ''" [tooltip]="'left'">
               <button
                 type="button"
                 (click)="toggleApprentice($event, emp.id)"
                 [disabled]="!isSelected(emp.id)"
-                class="text-xs px-1.5 py-0.5 rounded border transition-all duration-200 font-medium"
+                [attr.aria-pressed]="isApprentice(emp.id)"
+                [attr.aria-label]="'Aprendiz: ' + fullName(emp)"
+                class="inline-flex shrink-0 items-center gap-1 min-h-7 px-2.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-60 disabled:cursor-not-allowed"
                 [class]="isApprentice(emp.id)
-                  ? 'bg-red-100 border-red-400 text-red-700'
-                  : 'bg-gray-100 border-gray-300 text-gray-400'"
-                [class.cursor-pointer]="apprenticeEditable()"
-                >
+                  ? 'bg-red-100 text-red-700 hover:bg-red-200 cursor-pointer'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer'">
+                @if (isApprentice(emp.id)) {
+                  <app-ui-icon [iconName]="'check'" [class]="'w-3 h-3'"></app-ui-icon>
+                }
                 Aprendiz
               </button>
             </app-ui-tooltip>
           }
           @if(!apprenticeEditable() && showApprenticeStatus() && isApprentice(emp.id)){
-            <span class="text-xs px-1.5 py-0.5 rounded border font-medium bg-red-100 border-red-400 text-red-700">Aprendiz</span>
+            <span class="shrink-0 text-xs font-medium px-2.5 py-1 rounded-full bg-red-100 text-red-700">Aprendiz</span>
           }
           @if (deletable()) {
-            <app-ui-tooltip [message]="'Sacar de la lista'" [tooltip]="'left'">
-              <app-ui-close-button (onClose)="remove(emp.id)"></app-ui-close-button>
-            </app-ui-tooltip>
+            <button
+              type="button"
+              class="inline-flex shrink-0 items-center justify-center w-11 h-11 rounded-lg text-slate-500 transition-colors duration-200 cursor-pointer outline-none hover:bg-red-50 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-brand-200"
+              [attr.aria-label]="'Quitar a ' + fullName(emp)"
+              title="Sacar de la lista"
+              (click)="$event.stopPropagation(); remove(emp.id)">
+              <app-ui-icon [iconName]="'xmark'" [class]="'w-4 h-4'"></app-ui-icon>
+            </button>
           }
         </div>
       </div>
@@ -70,3 +177,5 @@
     </div>
   }
 </div>
+
+}

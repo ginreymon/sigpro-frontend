@@ -24,6 +24,8 @@ import { DialogService } from '../../../../../services/common/dialog-service';
 export class WorkShiftSummary implements OnInit {
 
   @Input() ordenProduction: ProductionOrder | null = null;
+  /** 'daily' renders the home daily section (target-first) and leaves the monthly efficiency to its own card. */
+  @Input() variant: 'default' | 'daily' = 'default';
 
   protected productivityService = inject(ProductivityService);
   protected appConfig = inject(AppConfigService);

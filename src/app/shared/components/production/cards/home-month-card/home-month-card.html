@@ -1,0 +1,87 @@
+<section [attr.aria-busy]="loading() || !ready" aria-label="Eficiencia mensual" class="h-full bg-white border border-slate-200 rounded-lg p-5 flex flex-col gap-4 min-w-0">
+
+    <!-- Header (h-12) -->
+    <div class="flex items-center gap-3 h-12">
+        @if (loading() || !ready) {
+        <div class="w-12 h-12 skeleton rounded-lg shrink-0"></div>
+        <div class="flex-1 space-y-1.5">
+            <div class="h-4 skeleton rounded w-1/3"></div>
+            <div class="h-5 skeleton rounded w-1/2"></div>
+        </div>
+        } @else {
+        <div class="w-12 h-12 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-center shrink-0">
+            <app-ui-icon [iconName]="'calendar'" [class]="'w-6 h-6 text-slate-500'"></app-ui-icon>
+        </div>
+        <div class="flex-1 min-w-0">
+            <h3 class="text-slate-500 text-xs leading-4 font-semibold uppercase tracking-wide">Eficiencia mensual</h3>
+            <p class="text-sm leading-5 font-semibold text-gray-700 truncate">{{ monthLabel }}</p>
+        </div>
+        }
+    </div>
+
+    <!-- Actual vs expected efficiency -->
+    <div class="pt-4 border-t border-slate-200 flex flex-col gap-2">
+        @if (loading() || !ready) {
+        <div class="h-4 skeleton rounded w-24"></div>
+        <div class="h-8 skeleton rounded w-28"></div>
+        <div class="h-2 skeleton w-full"></div>
+        <div class="h-4 skeleton rounded w-1/2"></div>
+        } @else {
+        <h4 class="text-slate-500 text-xs leading-4">Real</h4>
+        <p [class]="efficiencyClass()" class="text-3xl leading-8 font-semibold h-8 tabular-nums">
+            {{ hasData() ? efficiency() + '%' : '—' }}
+        </p>
+        <div class="relative h-2 bg-slate-100" role="img"
+            [attr.aria-label]="'Eficiencia real del mes ' + (hasData() ? efficiency() + '%' : 'sin datos') + (expected() !== null ? ', esperada ' + expected() + '%' : '')">
+            <div class="absolute inset-y-0 left-0" [class]="barClass()" [style.width.%]="hasData() ? barWidth() : 0"></div>
+            @if (expected() !== null) {
+            <div class="absolute -top-1 -bottom-1 w-0.5 bg-slate-500" [style.left.%]="markerLeft()" aria-hidden="true"></div>
+            }
+        </div>
+        <p class="text-xs leading-4 text-slate-500 min-h-4">
+            @if (expected() !== null) {
+            Esperada: <span class="font-semibold text-slate-600 tabular-nums">{{ expected() }}%</span>
+            }
+        </p>
+        }
+    </div>
+
+    <!-- Secondary metrics -->
+    <div class="grid grid-cols-2 gap-2">
+        @if (loading() || !ready) {
+            @for (i of [1, 2]; track i) {
+            <div class="bg-slate-50 p-3 rounded-md">
+                <div class="h-4 skeleton rounded w-2/3"></div>
+                <div class="h-7 mt-0.5 skeleton rounded w-1/2"></div>
+            </div>
+            }
+        } @else {
+            <div class="bg-slate-50 p-3 rounded-md">
+                <h4 class="text-slate-500 text-xs leading-4">{{ achievement() !== null ? 'Cumplimiento de meta' : 'Completadas' }}</h4>
+                <p class="text-xl leading-7 font-semibold text-gray-700 h-7 mt-0.5 tabular-nums">
+                    {{ achievement() !== null ? achievement() + '%' : completed() }}
+                </p>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-md">
+                <h4 class="text-slate-500 text-xs leading-4">Registros</h4>
+                <p class="text-xl leading-7 font-semibold text-gray-700 h-7 mt-0.5 tabular-nums">{{ daysWithData() }}</p>
+            </div>
+        }
+    </div>
+
+    <!-- Scope / empty / error note (2 lines reserved) -->
+    <div class="mt-auto min-h-10">
+        @if (loading() || !ready) {
+        <div class="h-4 skeleton rounded w-full"></div>
+        } @else if (error()) {
+        <p class="text-sm leading-5 text-slate-500">No se pudo cargar el resumen mensual.</p>
+        } @else if (!hasData()) {
+        <p class="text-sm leading-5 text-slate-500">Aún no hay registros de eficiencia este mes.</p>
+        } @else {
+        <p class="text-sm leading-5 text-slate-500">
+            {{ scopeText }}
+            @if (achievement() !== null) { Completadas {{ completed() }} de {{ target() }}. }
+        </p>
+        }
+    </div>
+</section>

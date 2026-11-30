@@ -1,0 +1,54 @@
+@if (vertical()) {
+  <div class="flex flex-col items-center">
+    <span [class]="circleClass()" aria-hidden="true">
+      <ng-container *ngTemplateOutlet="mark" />
+    </span>
+    @if (!isLast()) {
+      <span [class]="connectorClass()" aria-hidden="true"></span>
+    }
+  </div>
+  <div [class]="isLast() ? '' : 'pb-4'">
+    <ng-container *ngTemplateOutlet="trigger" />
+    @if (step().description) {
+      <p class="mt-0.5 text-xs text-slate-500">{{ step().description }}</p>
+    }
+  </div>
+} @else {
+  <ng-container *ngTemplateOutlet="trigger" />
+  @if (!isLast()) {
+    <span [class]="connectorClass()" aria-hidden="true"></span>
+  }
+}
+
+<ng-template #mark>
+  @switch (state()) {
+    @case ('completed') {
+      <app-ui-icon [iconName]="'check'" [class]="small() ? 'size-3' : 'size-3.5'" />
+    }
+    @case ('error') {
+      <span>!</span>
+    }
+    @default {
+      <span>{{ index() + 1 }}</span>
+    }
+  }
+</ng-template>
+
+<ng-template #trigger>
+  <button
+    type="button"
+    data-step
+    [class]="buttonClass()"
+    [disabled]="state() === 'disabled'"
+    [attr.aria-current]="state() === 'active' ? 'step' : null"
+    [attr.aria-label]="ariaLabel()"
+    [attr.tabindex]="state() === 'active' ? 0 : -1"
+    (click)="onClick()">
+    @if (!vertical()) {
+      <span [class]="circleClass()" aria-hidden="true">
+        <ng-container *ngTemplateOutlet="mark" />
+      </span>
+    }
+    <span [class]="labelClass()">{{ step().label }}</span>
+  </button>
+</ng-template>

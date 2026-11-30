@@ -1,3 +1,56 @@
-<div class="text-gray-500 text-sm">
-  No hay vista configurada para tu rol.
-</div>
+<section role="status" aria-label="Panel de inicio sin configurar"
+  class="hd-enter bg-brand-50 border border-brand-100 rounded-xl p-6 sm:p-10 flex flex-col items-center gap-6 text-center">
+
+  <!-- Decorative: module tiles linked to a central configuration node -->
+  <svg class="w-full max-w-xs sm:max-w-sm h-auto" viewBox="0 0 320 200" fill="none" aria-hidden="true" focusable="false">
+    <!-- Connections -->
+    <g class="stroke-brand-200" stroke-width="2" stroke-linecap="round">
+      <path class="hd-link" d="M94 55 L138 88" />
+      <path class="hd-link" d="M226 55 L182 88" />
+      <path class="hd-link" d="M94 145 L138 112" />
+      <path class="hd-link" d="M226 145 L182 112" />
+    </g>
+
+    <!-- Module tiles -->
+    <g class="hd-tile hd-d1">
+      <rect x="30" y="26" width="64" height="44" rx="8" class="fill-white stroke-brand-200" stroke-width="2" />
+      <rect x="40" y="36" width="26" height="5" rx="2.5" class="fill-brand-200" />
+      <rect x="40" y="47" width="44" height="4" rx="2" class="fill-brand-100" />
+      <rect x="40" y="56" width="32" height="4" rx="2" class="fill-brand-100" />
+    </g>
+    <g class="hd-tile hd-d2">
+      <rect x="226" y="26" width="64" height="44" rx="8" class="fill-white stroke-brand-200" stroke-width="2" />
+      <rect x="236" y="36" width="26" height="5" rx="2.5" class="fill-brand-200" />
+      <rect x="236" y="47" width="44" height="4" rx="2" class="fill-brand-100" />
+      <rect x="236" y="56" width="32" height="4" rx="2" class="fill-brand-100" />
+    </g>
+    <g class="hd-tile hd-d3">
+      <rect x="30" y="130" width="64" height="44" rx="8" class="fill-white stroke-brand-200" stroke-width="2" />
+      <rect x="40" y="140" width="26" height="5" rx="2.5" class="fill-brand-200" />
+      <rect x="40" y="151" width="44" height="4" rx="2" class="fill-brand-100" />
+      <rect x="40" y="160" width="32" height="4" rx="2" class="fill-brand-100" />
+    </g>
+    <g class="hd-tile hd-d4">
+      <rect x="226" y="130" width="64" height="44" rx="8" class="fill-white stroke-brand-200" stroke-width="2" />
+      <rect x="236" y="140" width="26" height="5" rx="2.5" class="fill-brand-200" />
+      <rect x="236" y="151" width="44" height="4" rx="2" class="fill-brand-100" />
+      <rect x="236" y="160" width="32" height="4" rx="2" class="fill-brand-100" />
+    </g>
+
+    <!-- Central node -->
+    <circle class="hd-halo fill-brand-100" cx="160" cy="100" r="34" />
+    <circle cx="160" cy="100" r="28" class="fill-white stroke-brand-200" stroke-width="2" />
+    <g class="hd-gear stroke-brand-500">
+      <circle cx="160" cy="100" r="9" stroke-width="4" />
+      <circle cx="160" cy="100" r="14" stroke-width="5" stroke-dasharray="7.5 3.5" />
+    </g>
+  </svg>
+
+  <div class="max-w-md flex flex-col gap-2">
+    <h2 class="text-xl leading-7 font-semibold text-gray-800">Tu rol aún no tiene un panel de inicio</h2>
+    <p class="text-sm leading-5 text-slate-600">
+      No hay vista configurada para tu rol. Puedes seguir trabajando desde el menú lateral, o pedirle al administrador
+      de SIGPRO que configure tu vista de inicio.
+    </p>
+  </div>
+</section>

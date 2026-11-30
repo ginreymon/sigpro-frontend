@@ -1,0 +1,122 @@
+<div class="mx-auto max-w-4xl space-y-8 p-4 sm:p-6">
+  <header>
+    <h1 class="text-lg font-semibold text-gray-900">Stepper</h1>
+    <p class="text-sm text-slate-500">Estados, orientaciones, tamaños y un formulario de ejemplo.</p>
+  </header>
+
+  <!-- Controls -->
+  <div class="flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 bg-white p-3 text-sm">
+    <label class="flex items-center gap-2">Orientación
+      <select class="h-8 rounded-md border border-gray-300 px-2" (change)="orientation.set($any($event.target).value)">
+        <option value="horizontal">Horizontal</option>
+        <option value="vertical">Vertical</option>
+      </select>
+    </label>
+    <label class="flex items-center gap-2">Tamaño
+      <select class="h-8 rounded-md border border-gray-300 px-2" (change)="size.set($any($event.target).value)">
+        <option value="normal">Normal</option>
+        <option value="small">Small</option>
+      </select>
+    </label>
+    <label class="flex items-center gap-2"><input type="checkbox" (change)="compact.set($any($event.target).checked)" /> Compacto</label>
+    <label class="flex items-center gap-2"><input type="checkbox" checked (change)="linear.set($any($event.target).checked)" /> Lineal (bloquea pasos futuros)</label>
+  </div>
+
+  <!-- State gallery -->
+  <section class="space-y-4 rounded-lg border border-slate-200 bg-white p-4">
+    <h2 class="text-sm font-semibold text-gray-900">Estados</h2>
+    <div>
+      <p class="mb-2 text-xs text-slate-500">normal · horizontal</p>
+      <app-ui-stepper [steps]="gallery" activeKey="b" />
+    </div>
+    <div>
+      <p class="mb-2 text-xs text-slate-500">small · horizontal</p>
+      <app-ui-stepper [steps]="gallery" activeKey="b" size="small" />
+    </div>
+    <div class="grid gap-6 sm:grid-cols-2">
+      <div>
+        <p class="mb-2 text-xs text-slate-500">normal · vertical</p>
+        <app-ui-stepper [steps]="gallery" activeKey="b" orientation="vertical" />
+      </div>
+      <div>
+        <p class="mb-2 text-xs text-slate-500">small · vertical</p>
+        <app-ui-stepper [steps]="gallery" activeKey="b" orientation="vertical" size="small" />
+      </div>
+    </div>
+    <div>
+      <p class="mb-2 text-xs text-slate-500">compacto</p>
+      <app-ui-stepper [steps]="gallery" activeKey="b" [compact]="true" />
+    </div>
+  </section>
+
+  <!-- Realistic form -->
+  <section class="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
+    <h2 class="mb-4 text-sm font-semibold text-gray-900">Nueva configuración de máquina</h2>
+    <div [class]="orientation() === 'vertical' ? 'grid gap-6 sm:grid-cols-[14rem_1fr]' : 'space-y-6'">
+      <app-ui-stepper
+        [steps]="steps()"
+        [activeKey]="activeKey()"
+        [orientation]="orientation()"
+        [size]="size()"
+        [compact]="compact()"
+        [linear]="linear()"
+        [finished]="done()"
+        (stepChange)="go($event)" />
+
+      <div class="min-w-0 space-y-6" [formGroup]="form">
+        <app-ui-step-content [active]="activeKey() === 'general'" label="Información general">
+          <div class="grid gap-4 sm:grid-cols-2" formGroupName="general">
+            <label class="text-sm">Código
+              <input formControlName="code" class="mt-1 h-8 w-full rounded-md border px-3" [class.border-red-500]="invalid('general.code')" [class.border-gray-300]="!invalid('general.code')" />
+              @if (invalid('general.code')) { <span class="text-xs text-red-600">Mínimo 3 caracteres.</span> }
+            </label>
+            <label class="text-sm">Nombre
+              <input formControlName="name" class="mt-1 h-8 w-full rounded-md border px-3" [class.border-red-500]="invalid('general.name')" [class.border-gray-300]="!invalid('general.name')" />
+              @if (invalid('general.name')) { <span class="text-xs text-red-600">Campo requerido.</span> }
+            </label>
+          </div>
+        </app-ui-step-content>
+
+        <app-ui-step-content [active]="activeKey() === 'config'" label="Configuración">
+          <div class="grid gap-4 sm:grid-cols-2" formGroupName="config">
+            <label class="text-sm">Máquina
+              <input formControlName="machine" class="mt-1 h-8 w-full rounded-md border px-3" [class.border-red-500]="invalid('config.machine')" [class.border-gray-300]="!invalid('config.machine')" />
+              @if (invalid('config.machine')) { <span class="text-xs text-red-600">Campo requerido.</span> }
+            </label>
+            <label class="text-sm">Cantidad
+              <input type="number" formControlName="quantity" class="mt-1 h-8 w-full rounded-md border px-3" [class.border-red-500]="invalid('config.quantity')" [class.border-gray-300]="!invalid('config.quantity')" />
+              @if (invalid('config.quantity')) { <span class="text-xs text-red-600">Debe ser mayor a 0.</span> }
+            </label>
+          </div>
+        </app-ui-step-content>
+
+        <app-ui-step-content [active]="activeKey() === 'details'" label="Detalles">
+          <label class="block text-sm" formGroupName="details">Notas (opcional)
+            <textarea formControlName="notes" rows="3" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2"></textarea>
+          </label>
+        </app-ui-step-content>
+
+        <app-ui-step-content [active]="activeKey() === 'review'" label="Revisión">
+          @if (done()) {
+            <p class="rounded-md bg-green-100 p-3 text-sm text-green-700">Formulario completado.</p>
+          } @else {
+            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              <dt class="text-slate-500">Código</dt><dd>{{ form.value.general?.code || '—' }}</dd>
+              <dt class="text-slate-500">Nombre</dt><dd>{{ form.value.general?.name || '—' }}</dd>
+              <dt class="text-slate-500">Máquina</dt><dd>{{ form.value.config?.machine || '—' }}</dd>
+              <dt class="text-slate-500">Cantidad</dt><dd>{{ form.value.config?.quantity ?? '—' }}</dd>
+            </dl>
+          }
+        </app-ui-step-content>
+
+        <app-ui-step-navigation
+          [isFirst]="index() === 0"
+          [isLast]="index() === stepDefs.length - 1"
+          [busy]="done()"
+          (previous)="previous()"
+          (next)="next()"
+          (finish)="finish()" />
+      </div>
+    </div>
+  </section>
+</div>
