@@ -17,6 +17,11 @@ export const routes: Routes = [
       import('./pages/auth/confirm-password/confirm-password').then((m) => m.ConfirmPassword),
   },
   {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./pages/auth/reset-password/reset-password').then((m) => m.ResetPassword),
+  },
+  {
     path: 'not-authorized',
     loadComponent: () =>
       import('./pages/not-authorized/not-authorized').then((m) => m.NotAuthorized),

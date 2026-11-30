@@ -20,6 +20,7 @@ import {
 } from '../../models/auth/login-request';
 import { ResetPwRequest } from '../../models/auth/reset-pw-request';
 import { ConfirmPwRequest } from '../../models/auth/confirm-pw-request';
+import { PasswordResetEmailRequest, PasswordResetEmailConfirm } from '../../models/auth/password-reset-email';
 import { ChangePwRequest } from '../../models/auth/change-pw-request';
 import { Router } from '@angular/router';
 import { jwtDecode } from 'jwt-decode';
@@ -141,6 +142,16 @@ export class AuthService {
 
   confirmPassword(data: ConfirmPwRequest): Observable<any> {
     return this.http.post(`${this.path}/password-reset-confirm/`, data);
+  }
+
+  /** Emails a recovery link; the answer is always the same, whether or not the email exists. */
+  passwordResetEmailRequest(data: PasswordResetEmailRequest): Observable<any> {
+    return this.http.post(`${this.path}/password-reset/email/request/`, data);
+  }
+
+  /** Sets a new password with the emailed token. It never logs the user in. */
+  passwordResetEmailConfirm(data: PasswordResetEmailConfirm): Observable<any> {
+    return this.http.post(`${this.path}/password-reset/email/confirm/`, data);
   }
 
   /** Changes the password of the authenticated user (bearer token attached by the interceptor). */

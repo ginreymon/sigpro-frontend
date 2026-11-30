@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { AuthLayout } from '../../../layouts/auth-layout/auth-layout';
 import { Router, RouterLink } from '@angular/router';
 import { UiFormActionBtn } from '../../../shared/elements/ui-form-action-btn/ui-form-action-btn';
@@ -22,6 +22,10 @@ import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 })
 export class ForgotPassword extends BaseAuthComponent {
   requestForm: FormGroup;
+  // Users with an email recover through an emailed link; the rest keep username + document.
+  mode = signal<'email' | 'username'>('email');
+  emailSent = signal(false);
+  emailForm: FormGroup;
 
   constructor(
     private fb: FormBuilder,
@@ -31,6 +35,9 @@ export class ForgotPassword extends BaseAuthComponent {
     private loaderService: LoaderService,
   ) {
     super();
+    this.emailForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+    });
     this.requestForm = this.fb.group({
       username: ['', [Validators.required, Validators.minLength(5)]],
       idNumber: ['', [Validators.required, Validators.pattern(/^[0-9]{6,10}$/)]],
@@ -43,6 +50,36 @@ export class ForgotPassword extends BaseAuthComponent {
 
   get idNumber() {
     return this.requestForm.get('idNumber');
+  }
+
+  get email() {
+    return this.emailForm.get('email');
+  }
+
+  setMode(mode: 'email' | 'username') {
+    this.mode.set(mode);
+    this.errorMessage.set(null);
+  }
+
+  sendEmail() {
+    if (this.emailForm.invalid) {
+      this.emailForm.markAllAsTouched();
+      return;
+    }
+    if (this.isLoading()) return;
+
+    this.errorMessage.set(null);
+    this.isLoading.set(true);
+    this.loaderService.showLoader();
+
+    this.auth
+      .passwordResetEmailRequest({ email: this.email!.value.trim() })
+      .pipe(finalize(() => { this.isLoading.set(false); this.loaderService.hideLoader(); }))
+      .subscribe({
+        // The same confirmation is shown whether or not the email is registered.
+        next: () => this.emailSent.set(true),
+        error: () => this.errorMessage.set('No fue posible procesar la solicitud. Intente de nuevo.'),
+      });
   }
 
   send() {
