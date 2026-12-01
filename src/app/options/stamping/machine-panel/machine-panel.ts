@@ -5,13 +5,14 @@ import { ModuleEfficiencyStatus } from '../../../models/production/module-effici
 import { computePlantaStats } from '../../../common/functions/planta-summary';
 import { EfficiencySummaryBar } from '../../../shared/components/production/widgets/efficiency-summary-bar/efficiency-summary-bar';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
+import { DateRangeForm } from '../../../shared/components/form-controls/date-range-form/date-range-form';
 import { StampingEfficiencyCard } from '../../../shared/components/production/cards/stamping-efficiency-card/stamping-efficiency-card';
-import { RangeResultsPanel } from '../../../shared/components/production/widgets/range-results-panel/range-results-panel';
+import { RangeEfficiencyCard } from '../../../shared/components/production/cards/range-efficiency-card/range-efficiency-card';
 import { ModuleRangePanelBase } from '../../../common/classes/module-range-panel-base';
 
 @Component({
   selector: 'app-machine-panel',
-  imports: [ModuleDetailModal, EfficiencySummaryBar, PanelLayout, StampingEfficiencyCard, RangeResultsPanel],
+  imports: [ModuleDetailModal, EfficiencySummaryBar, PanelLayout, DateRangeForm, StampingEfficiencyCard, RangeEfficiencyCard],
   templateUrl: './machine-panel.html',
 })
 export class MachinePanel extends ModuleRangePanelBase {
@@ -25,12 +26,12 @@ export class MachinePanel extends ModuleRangePanelBase {
     const { active, paused, relevant, status, efficiency } = computePlantaStats(mods);
     const ref = active[0] ?? paused[0] ?? mods[0];
 
-    // Planta inactiva: Completadas, Encomendados y sus barras muestran los
-    // valores del día de todos los módulos en vez de 0, igual que la eficiencia.
+    // Inactive plant: Completed, Ordered and their bars show the
+    // day values of all modules instead of 0, same as the efficiency.
     const completedSource = relevant.length ? relevant : mods;
 
-    // Última jornada: promedio de last_worked_efficiency de los módulos que
-    // sí lo retornan (no todos lo tienen, p.ej. si nunca tuvieron jornada previa).
+    // Last session: average of last_worked_efficiency of the modules that
+    // return it (not all do, e.g. if they never had a previous session).
     const withLastWorked = mods.filter(m => m.last_worked_efficiency != null);
     const lastWorkedEfficiency = withLastWorked.length
       ? withLastWorked.reduce((s, m) => s + (m.last_worked_efficiency ?? 0), 0) / withLastWorked.length

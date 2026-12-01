@@ -1,6 +1,6 @@
 import { DestroyRef, Signal, inject, signal, computed } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription, interval, of } from 'rxjs';
+import { interval, of, Subscription } from 'rxjs';
 import { catchError, finalize, startWith, switchMap, take } from 'rxjs/operators';
 import { AppConfigService } from '../../services/core/app-config-service';
 import { LoaderService } from '../../services/common/loader-service';
@@ -10,14 +10,13 @@ import { ModuleEfficiencyRow } from '../../models/production/module-efficiency-r
 import { ModuleProductivityService } from '../interfaces/module-productivity-service';
 import { ModuleEfficiencySummary } from '../interfaces/module-efficiency-summary';
 import { DateRangeValue } from '../../shared/components/form-controls/date-range-form/date-range-form';
-import { localTodayStr } from '../functions/date-utils';
 
 const STATUS_ORDER: Record<ModuleEfficiencyStatus['status'], number> = { ACTIVE: 0, PAUSED: 1, INACTIVE: 2, DISABLED: 3 };
 
 // Shared base for ModulePanel and MachinePanel: same "today" polling and the same
-// cards for the range queried in the date-range-form. plantaModule() stays abstract
-// because each panel builds the PLANTA card differently (stamping adds
-// last_worked_date/last_worked_efficiency, production does not).
+// cards for the range queried in the date-range-form. plantaModule()
+// stays abstract because each panel builds the PLANTA card differently (stamping
+// adds last_worked_date/last_worked_efficiency, production does not).
 export abstract class ModuleRangePanelBase {
   protected abstract readonly productivityService: ModuleProductivityService;
   abstract readonly plantaModule: Signal<ModuleEfficiencyStatus>;
@@ -31,18 +30,11 @@ export abstract class ModuleRangePanelBase {
   selectedModule = signal<ModuleEfficiencyStatus | null>(null);
   sheetVisible = signal(false);
   showDateFilter = signal(false);
-  // Range the date filter opens with: today to today, refreshed every time the filter opens.
-  readonly defaultRange = signal<DateRangeValue>(ModuleRangePanelBase.todayRange());
   readonly modules = signal<ModuleEfficiencyStatus[]>([]);
 
   rangeLoading = signal(false);
   rangeSearched = signal(false);
   rangeRows = signal<ModuleEfficiencyRow[]>([]);
-  rangeError = signal(false);
-  // Last queried range, kept so the error state can offer a retry.
-  private lastRange: DateRangeValue | null = null;
-  // In-flight range request; a new query cancels it so only one request is ever pending.
-  private rangeSub?: Subscription;
 
   readonly activeModuleCount = computed(() =>
     this.modules().filter((m) => m.status === 'ACTIVE').length,
@@ -56,19 +48,14 @@ export abstract class ModuleRangePanelBase {
     return this.plantaModule().status === 'INACTIVE' ? mods.length : this.activeModuleCount();
   });
 
-  // Units offered by the period filter: the live module/machine list.
-  readonly unitOptions = computed(() =>
-    this.modules().map(m => ({ id: m.module_id, name: m.name })),
-  );
-
   // Live view: summary card first, then modules ordered ACTIVE > PAUSED > INACTIVE > DISABLED (stable within a status).
   readonly allModules = computed<ModuleEfficiencyStatus[]>(() =>
     this.modules().length ? [this.plantaModule(), ...[...this.modules()].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status])] : [],
   );
 
-  // Informative cards for the range queried in the date form: same grouping/average
-  // (efficiency > 0 only, zeros are skipped) that ModuleDetailModal.tableSummary uses for
-  // "RESUMEN · PLANTA GENERAL" / "RESUMEN · MÓDULO".
+  // Info cards for the range queried in the date form: same
+  // grouping/average (efficiency>0 does not count as 0) used by
+  // ModuleDetailModal.tableFooter for "RESUMEN · PLANTA GENERAL"/"RESUMEN · MÓDULO".
   private buildRangeSummary(
     rows: ModuleEfficiencyRow[],
     moduleId: number,
@@ -128,7 +115,6 @@ export abstract class ModuleRangePanelBase {
   });
 
   protected initPanel(): void {
-    this.destroyRef.onDestroy(() => this.rangeSub?.unsubscribe());
     const coreModuleId = this.routeContextService.currentModule?.id;
 
     this.appConfig.load().pipe(
@@ -154,49 +140,27 @@ export abstract class ModuleRangePanelBase {
     this.sheetVisible.set(false);
   }
 
-  private static todayRange(): DateRangeValue {
-    const today = localTodayStr();
-    return { startDate: today, endDate: today };
-  }
-
   toggleDateFilter(): void {
     const next = !this.showDateFilter();
     this.showDateFilter.set(next);
 
-    if (next) {
-      // Open with today preselected and already queried, so the panel is never an empty prompt.
-      const range = ModuleRangePanelBase.todayRange();
-      this.defaultRange.set(range);
-      this.onRangeSearch(range);
-    } else {
-      this.rangeSub?.unsubscribe();
+    if (!next) {
       this.rangeSearched.set(false);
       this.rangeLoading.set(false);
-      this.rangeError.set(false);
       this.rangeRows.set([]);
     }
   }
 
+  private rangeSub?: Subscription;
+
   onRangeSearch(value: DateRangeValue): void {
-    this.lastRange = value;
     // Cancel a previous search still in flight (double click / re-submit).
     this.rangeSub?.unsubscribe();
     this.rangeLoading.set(true);
     this.rangeSearched.set(true);
-    this.rangeError.set(false);
 
     this.rangeSub = this.productivityService.getModuleEfficiency(value.startDate, value.endDate).pipe(
       finalize(() => this.rangeLoading.set(false)),
-    ).subscribe({
-      next: (rows) => this.rangeRows.set(rows),
-      error: () => {
-        this.rangeRows.set([]);
-        this.rangeError.set(true);
-      },
-    });
-  }
-
-  retryRangeSearch(): void {
-    if (this.lastRange) this.onRangeSearch(this.lastRange);
+    ).subscribe({ next: (rows) => this.rangeRows.set(rows) });
   }
 }

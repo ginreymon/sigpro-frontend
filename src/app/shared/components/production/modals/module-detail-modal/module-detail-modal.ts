@@ -82,10 +82,9 @@ export class ModuleDetailModal implements OnChanges {
     ];
   });
 
-  // Totals row shown above the records through the table's summaryRow.
-  readonly tableSummary = computed<ModuleEfficiencyRow | null>(() => {
+  readonly tableFooter = computed<ModuleEfficiencyRow[]>(() => {
     const data = this.rows();
-    if (!data.length) return null;
+    if (!data.length) return [];
 
     const fmt = (iso: string) => formatDate(iso, 'dd/MM/yyyy HH:mm', 'en-US');
     const numSum = (field: keyof ModuleEfficiencyRow) =>
@@ -103,7 +102,7 @@ export class ModuleDetailModal implements OnChanges {
       ? withEff.reduce((acc, r) => acc + r.efficiency, 0) / withEff.length
       : 0;
 
-    return {
+    return [{
       module_id: 0,
       module_name: '',
       module_number: 0,
@@ -127,7 +126,7 @@ export class ModuleDetailModal implements OnChanges {
       total_rejected: numSum('total_rejected'),
       total_scrap: numSum('total_scrap'),
       efficiency: Math.round(avgEff * 100) / 100,
-    };
+    }];
   });
 
   ngOnChanges(changes: SimpleChanges): void {

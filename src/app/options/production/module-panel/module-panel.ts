@@ -5,13 +5,14 @@ import { ModuleEfficiencyStatus } from '../../../models/production/module-effici
 import { computePlantaStats } from '../../../common/functions/planta-summary';
 import { EfficiencySummaryBar } from '../../../shared/components/production/widgets/efficiency-summary-bar/efficiency-summary-bar';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
+import { DateRangeForm } from '../../../shared/components/form-controls/date-range-form/date-range-form';
 import { ModuleEfficiencyCard } from '../../../shared/components/production/cards/module-efficiency-card/module-efficiency-card';
-import { RangeResultsPanel } from '../../../shared/components/production/widgets/range-results-panel/range-results-panel';
+import { RangeEfficiencyCard } from '../../../shared/components/production/cards/range-efficiency-card/range-efficiency-card';
 import { ModuleRangePanelBase } from '../../../common/classes/module-range-panel-base';
 
 @Component({
   selector: 'app-module-panel',
-  imports: [ModuleDetailModal, EfficiencySummaryBar, PanelLayout, ModuleEfficiencyCard, RangeResultsPanel],
+  imports: [ModuleDetailModal, EfficiencySummaryBar, PanelLayout, DateRangeForm, ModuleEfficiencyCard, RangeEfficiencyCard],
   templateUrl: './module-panel.html',
 })
 export class ModulePanel extends ModuleRangePanelBase {
@@ -23,14 +24,14 @@ export class ModulePanel extends ModuleRangePanelBase {
     const { active, paused, relevant, status, efficiency } = computePlantaStats(mods);
     const ref = active[0] ?? paused[0] ?? mods[0];
 
-    // Planta inactiva (sin módulos activos/pausados): las barras muestran las
-    // cantidades del día de todos los módulos en vez de 0, igual que la eficiencia.
+    // Inactive plant (no active/paused modules): the bars show the
+    // day quantities of all modules instead of 0, same as the efficiency.
     const source = relevant.length ? relevant : mods;
 
     return {
       module_id: 0,
       number: 0,
-      name: this.plantaLabel,
+      name: 'CONFECCIÓN',
       location: ref?.location ?? '',
       module_enabled: true,
       work_shift_id: 0,

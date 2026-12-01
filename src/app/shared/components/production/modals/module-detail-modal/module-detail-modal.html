@@ -29,8 +29,7 @@
           <app-data-table
             [paginatedResponse]="pagedRows()"
             [columns]="columns()"
-            [summaryRow]="tableSummary()"
-            summaryLabel="TOTALES"
+            [footer]="tableFooter()"
             [actions]="tableActions()"
             (onAction)="handleAction($event)"
             [showPager]="false"

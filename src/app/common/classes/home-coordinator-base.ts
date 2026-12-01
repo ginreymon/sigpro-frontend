@@ -29,8 +29,7 @@ export abstract class HomeCoordinatorBase {
     this.modules().filter((m) => m.status === 'ACTIVE').length,
   );
 
-  // Month and year, shown as the label of the monthly productivity card.
-  readonly monthLabel = computed(() => `${currentMonthLabel()} ${new Date().getFullYear()}`);
+  readonly monthLabel = computed(() => currentMonthLabel());
 
   readonly plantaModule = computed(() => {
     const mods = this.modules();
