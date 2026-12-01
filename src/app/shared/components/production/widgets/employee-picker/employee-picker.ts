@@ -4,11 +4,12 @@ import { Searcher } from '../../../form-controls/searcher/searcher';
 import { UiOptionCard } from '../../../../elements/ui-option-card/ui-option-card';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 import { UiTooltip } from '../../../../elements/ui-tooltip/ui-tooltip';
+import { UiSelectedFilterButton } from '../../../../elements/ui-selected-filter-button/ui-selected-filter-button';
 
 @Component({
   selector: 'app-employee-picker',
   standalone: true,
-  imports: [Searcher, UiOptionCard, UiIcon, UiTooltip],
+  imports: [Searcher, UiOptionCard, UiIcon, UiTooltip, UiSelectedFilterButton],
   templateUrl: './employee-picker.html',
   host: { class: 'flex flex-col flex-1 min-h-0' },
 })

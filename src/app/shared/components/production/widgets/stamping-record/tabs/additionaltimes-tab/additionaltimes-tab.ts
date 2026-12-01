@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { UiIcon } from '../../../../../../elements/ui-icon/ui-icon';
 import { Searcher } from '../../../../../form-controls/searcher/searcher';
+import { UiSelectedFilterButton } from '../../../../../../elements/ui-selected-filter-button/ui-selected-filter-button';
 import { UiFormField } from '../../../../../../elements/ui-form-field/ui-form-field';
 import { UiErrorMessage } from '../../../../../../elements/ui-error-message/ui-error-message';
 import { AdditionalStampingTimeCard } from '../../../../cards/additional-stamping-time-card/additional-stamping-time-card';
@@ -9,7 +10,7 @@ import { AdditionalStampingTime } from '../../../../../../../models/stamping/add
 @Component({
   selector: 'app-additionaltimes-tab',
   standalone: true,
-  imports: [UiIcon, Searcher, UiFormField, UiErrorMessage, AdditionalStampingTimeCard],
+  imports: [UiIcon, Searcher, UiSelectedFilterButton, UiFormField, UiErrorMessage, AdditionalStampingTimeCard],
   templateUrl: './additionaltimes-tab.html',
 })
 export class AdditionalTimesTab {
