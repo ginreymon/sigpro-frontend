@@ -1,4 +1,5 @@
 @if(cards.length){
+@if(showTotals){
 <dl class="w-full grid grid-cols-3 gap-2 py-4 text-center">
     @for (card of cards; track $index) {
     <div [class]="'rounded-md py-2 ' + card.tone.bg">
@@ -7,6 +8,7 @@
     </div>
     }
 </dl>
+}
 
 <section class="w-full pb-3" aria-label="Registros de producción">
     <div class="flex items-center justify-between mb-2">

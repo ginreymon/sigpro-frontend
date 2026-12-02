@@ -11,6 +11,8 @@ import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 })
 export class QuantityDetail implements OnChanges {
   @Input() selectedSKU: SkuTaskDetail | null = null;
+  /** Hides the totals cards when the parent already shows them (e.g. next to the entry form). */
+  @Input() showTotals = true;
 
   private poService = inject(ProductionOrderService);
   /** Records fetched here only when the parent's SKU came without them. */

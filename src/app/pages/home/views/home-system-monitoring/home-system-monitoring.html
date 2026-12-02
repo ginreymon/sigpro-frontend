@@ -313,7 +313,7 @@
                 · @if (d.database.user_sessions !== null) { {{ d.database.user_sessions }} sesiones } @else { sesiones sin permiso (VIEW SERVER STATE) }
               </p>
               <div class="flex flex-wrap items-center gap-2">
-                <app-ui-button intent="action" (onClick)="checkSiesa()" [disabled]="siesaChecking()">Probar conexión SIESA</app-ui-button>
+                <app-ui-button intent="action" (onClick)="checkSiesa()" [disabled]="siesaChecking()">Probar conexión</app-ui-button>
                 @if (siesaCheck(); as r) {
                   <app-ui-badge [intent]="view(r.status).intent" [label]="view(r.status).label + (r.latency_ms ? ' · ' + (r.latency_ms | number: '1.0-0') + ' ms' : '')"></app-ui-badge>
                 }
