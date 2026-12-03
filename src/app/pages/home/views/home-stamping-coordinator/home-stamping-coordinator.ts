@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { HomeProductivityCard } from '../../../../shared/components/production/cards/home-productivity-card/home-productivity-card';
 import { StampingProductivityService } from '../../../../services/stamping/stamping-productivity-service';
 import { HomeCoordinatorBase } from '../../../../common/classes/home-coordinator-base';
-import { environment } from '../../../../../environments/environment';
+import { AREA_PANELS } from '../../../../common/config/area-panel-config';
 
 @Component({
   selector: 'app-home-stamping-coordinator',
@@ -18,6 +18,6 @@ export class HomeStampingCoordinator extends HomeCoordinatorBase {
   }
 
   goToPanel(): void {
-    this.router.navigateByUrl(environment.MACHINE_PANEL_URL);
+    this.router.navigateByUrl(AREA_PANELS.stamping.route);
   }
 }

@@ -15,7 +15,6 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { Router } from '@angular/router';
-import { environment } from '../../../../../../environments/environment';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 import { ShiftModalsService } from '../../../../../services/common/shift-modals-service';
 import { ProductionContextService } from '../../../../../services/production/production-context-service';
@@ -196,7 +195,7 @@ export class ShiftCyclesFab implements AfterViewInit, OnDestroy {
   private showMaterials(): void {
     const order = this.context()?.order;
     if (!order) return;
-    this.router.navigate(['/', ...environment.ORDER_DETAIL.split('/')], {
+    this.router.navigate(['/', 'production', 'order-detail'], {
       queryParams: { docType: order.documentType, docNumber: order.documentNumber },
     });
   }
