@@ -38,7 +38,14 @@ export const persistApiBaseUrl = (): void => {
  * error surfaces.
  */
 export const resolveApiBaseUrl = async (): Promise<void> => {
-  const candidates = environment.API_URLS;
+  // Behind the nginx proxy the API shares the page origin (no port, HTTPS), so it is a candidate
+  // only for hosts listed in `SAME_ORIGIN_HOSTS`; the existing IP/port candidates are untouched.
+  const candidates = [
+    ...environment.API_URLS,
+    ...(environment.SAME_ORIGIN_HOSTS.includes(location.hostname)
+      ? [`${location.origin}/api/v1`]
+      : []),
+  ];
   if (candidates.length < 2) return;
 
   let stored: string | null = null;
