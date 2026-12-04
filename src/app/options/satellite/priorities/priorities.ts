@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
@@ -26,18 +27,19 @@ const MOCK_SATELLITES: SatelliteSummary[] = [
   { id: 4, name: 'Textiles La Esperanza', orders: { toSend: 8, inProduction: 4, toPickUp: 0, received: 18 } },
   { id: 5, name: 'Costuras Bello', orders: { toSend: 3, inProduction: 7, toPickUp: 2, received: 35 } },
   { id: 6, name: 'Satélite El Poblado', orders: { toSend: 1, inProduction: 12, toPickUp: 4, received: 22 } },
+  { id: 7, name: 'Maquilas del Norte', orders: { toSend: 99999, inProduction: 12480, toPickUp: 305, received: 99999 } },
 ];
 
 const STATUSES: StatusDef[] = [
-  { key: 'toSend', label: 'Por enviar', icon: 'upload', tone: 'bg-slate-100 text-slate-700', bar: 'bg-slate-400' },
+  { key: 'toSend', label: 'Por enviar', icon: 'upload', tone: 'bg-brand-50 text-brand-700', bar: 'bg-slate-400' },
   { key: 'inProduction', label: 'En confección', icon: 'gears', tone: 'bg-brand-50 text-brand-700', bar: 'bg-brand-400' },
-  { key: 'toPickUp', label: 'Por recoger', icon: 'truck', tone: 'bg-amber-100 text-amber-700', bar: 'bg-amber-500' },
-  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-green-100 text-green-700', bar: 'bg-green-500' },
+  { key: 'toPickUp', label: 'Por recoger', icon: 'truck', tone: 'bg-brand-50 text-brand-700', bar: 'bg-amber-500' },
+  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-brand-50 text-brand-700', bar: 'bg-green-500' },
 ];
 
 @Component({
   selector: 'app-priorities',
-  imports: [PanelLayout, UiIcon],
+  imports: [PanelLayout, UiIcon, DecimalPipe],
   templateUrl: './priorities.html',
 })
 export class Priorities {
