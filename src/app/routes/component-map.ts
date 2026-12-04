@@ -34,4 +34,6 @@ export const componentMap: Record<string, ComponentLoader> = {
   'stamping/auditory': () => import('../options/stamping/auditory/auditory').then((m) => m.StampingAuditory),
   'integration/siesa-outbound': () => import('../options/integration/siesa-outbound/siesa-outbound').then((m) => m.SiesaOutbound),
   'integration/manual-integration': () => import('../shared/pages/integration/manual-integration/manual-integration').then((m) => m.ManualIntegration),
+  'satellites/order-edition': () => import('../options/satellite/priorities/priorities').then((m) => m.Priorities),
+  'satellites/work-sessions': () => import('../options/satellite/reference-status/reference-status').then((m) => m.ReferenceStatus),
 };
