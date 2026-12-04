@@ -1,3 +1,35 @@
-<app-work-space-layout>
-  <div main-content></div>
-</app-work-space-layout>
+<app-panel-layout [padded]="true">
+
+  <div panel-header>
+    <h1 class="text-xl sm:text-3xl font-semibold text-gray-800 mb-3 mt-3">Prioridades</h1>
+  </div>
+
+  <div panel-content>
+    @if (satellites().length === 0) {
+      <p class="py-10 text-center text-sm text-slate-500">No hay satélites con órdenes asignadas.</p>
+    } @else {
+      <ul class="grid gap-4 list-none p-0" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); grid-auto-rows: 1fr">
+        @for (satellite of satellites(); track satellite.id) {
+          <li class="h-full min-h-56 bg-white border border-gray-200 rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div class="min-w-0">
+              <span class="text-xs font-semibold tracking-widest text-gray-400 uppercase block mb-1">SATÉLITE</span>
+              <h3 class="text-base font-semibold text-gray-800 truncate uppercase" [title]="satellite.name">{{ satellite.name }}</h3>
+            </div>
+            <dl class="flex flex-col gap-3">
+              @for (status of statuses; track status.key) {
+                <div class="flex items-center gap-3 min-w-0">
+                  <span [class]="'flex h-9 w-9 shrink-0 items-center justify-center rounded-full ' + status.tone">
+                    <app-ui-icon [iconName]="status.icon" [class]="'h-4 w-4'"></app-ui-icon>
+                  </span>
+                  <dt class="flex-1 min-w-0 text-sm text-slate-600 truncate">{{ status.label }}</dt>
+                  <dd class="text-2xl font-semibold leading-none tabular-nums text-slate-900">{{ satellite.orders[status.key] }}</dd>
+                </div>
+              }
+            </dl>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+</app-panel-layout>
