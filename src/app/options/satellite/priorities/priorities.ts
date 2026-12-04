@@ -1,7 +1,12 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
+import { UiButton } from '../../../shared/elements/ui-button/ui-button';
+import { SatelliteOrderList } from './satellite-order-list';
 
 type OrderStatusKey = 'toSend' | 'inProduction' | 'toPickUp' | 'received';
 
@@ -39,12 +44,31 @@ const STATUSES: StatusDef[] = [
 
 @Component({
   selector: 'app-priorities',
-  imports: [PanelLayout, UiIcon, DecimalPipe],
+  imports: [PanelLayout, UiIcon, UiButton, DecimalPipe, RouterLink, SatelliteOrderList],
   templateUrl: './priorities.html',
 })
 export class Priorities {
   readonly statuses = STATUSES;
   readonly satellites = signal<SatelliteSummary[]>(MOCK_SATELLITES);
+
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+
+  // Selected satellite lives in the URL (?satelliteId=) so the detail is linkable and survives reloads.
+  readonly selectedId = toSignal(
+    this.route.queryParamMap.pipe(map((params) => this.parseId(params.get('satelliteId')))),
+    { initialValue: this.parseId(this.route.snapshot.queryParamMap.get('satelliteId')) },
+  );
+  readonly selected = computed(() => this.satellites().find((s) => s.id === this.selectedId()) ?? null);
+
+  back(): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams: { satelliteId: null }, queryParamsHandling: 'merge' });
+  }
+
+  private parseId(raw: string | null): number | null {
+    const id = Number(raw);
+    return raw !== null && Number.isInteger(id) && id > 0 ? id : null;
+  }
 
   total(satellite: SatelliteSummary): number {
     return Object.values(satellite.orders).reduce((sum, n) => sum + n, 0);
