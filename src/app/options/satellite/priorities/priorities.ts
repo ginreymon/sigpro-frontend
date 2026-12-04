@@ -15,6 +15,7 @@ interface StatusDef {
   label: string;
   icon: string;
   tone: string; // tinted icon background + text (full literal classes so Tailwind detects them)
+  bar: string; // share-bar fill color
 }
 
 // Mock API response — replace with the backend service call when the endpoint exists.
@@ -28,10 +29,10 @@ const MOCK_SATELLITES: SatelliteSummary[] = [
 ];
 
 const STATUSES: StatusDef[] = [
-  { key: 'toSend', label: 'Por enviar', icon: 'upload', tone: 'bg-slate-100 text-slate-700' },
-  { key: 'inProduction', label: 'En confección', icon: 'gears', tone: 'bg-brand-50 text-brand-700' },
-  { key: 'toPickUp', label: 'Por recoger', icon: 'truck', tone: 'bg-amber-100 text-amber-700' },
-  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-green-100 text-green-700' },
+  { key: 'toSend', label: 'Por enviar', icon: 'upload', tone: 'bg-slate-100 text-slate-700', bar: 'bg-slate-400' },
+  { key: 'inProduction', label: 'En confección', icon: 'gears', tone: 'bg-brand-50 text-brand-700', bar: 'bg-brand-400' },
+  { key: 'toPickUp', label: 'Por recoger', icon: 'truck', tone: 'bg-amber-100 text-amber-700', bar: 'bg-amber-500' },
+  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-green-100 text-green-700', bar: 'bg-green-500' },
 ];
 
 @Component({
@@ -42,4 +43,13 @@ const STATUSES: StatusDef[] = [
 export class Priorities {
   readonly statuses = STATUSES;
   readonly satellites = signal<SatelliteSummary[]>(MOCK_SATELLITES);
+
+  total(satellite: SatelliteSummary): number {
+    return Object.values(satellite.orders).reduce((sum, n) => sum + n, 0);
+  }
+
+  share(satellite: SatelliteSummary, key: OrderStatusKey): number {
+    const total = this.total(satellite);
+    return total ? Math.round((satellite.orders[key] / total) * 100) : 0;
+  }
 }
