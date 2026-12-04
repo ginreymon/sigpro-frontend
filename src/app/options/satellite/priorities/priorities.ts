@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { WorkSpaceLayout } from '../../../layouts/work-space-layout/work-space-layout';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 import { UiButton } from '../../../shared/elements/ui-button/ui-button';
@@ -44,7 +45,7 @@ const STATUSES: StatusDef[] = [
 
 @Component({
   selector: 'app-priorities',
-  imports: [PanelLayout, UiIcon, UiButton, DecimalPipe, RouterLink, PriorityOrderList],
+  imports: [PanelLayout, WorkSpaceLayout, UiIcon, UiButton, DecimalPipe, RouterLink, PriorityOrderList],
   templateUrl: './priorities.html',
 })
 export class Priorities {

@@ -1,32 +1,35 @@
-<app-panel-layout class="block h-full bg-white" [padded]="true">
-
-  <div panel-header>
-    @if (selectedId() !== null) {
-      <div class="flex items-center gap-3 mt-3 mb-3 min-w-0">
+@if (selectedId() !== null) {
+  <app-work-space-layout>
+    <div main-content class="px-2 sm:px-0">
+      <div class="mb-4 flex min-w-0 items-center gap-3">
         <app-ui-button intent="cancel" (onClick)="back()">
           <app-ui-icon iconName="arrowLeft" class="h-4 w-4"></app-ui-icon>
           Volver
         </app-ui-button>
         @if (selected(); as satellite) {
           <div class="min-w-0">
-            <h1 class="text-xl sm:text-3xl font-semibold text-gray-800 truncate" [title]="satellite.name">{{ satellite.name }}</h1>
-            <p class="text-sm text-slate-600 tabular-nums">ID {{ satellite.id }} · {{ total(satellite) | number: '1.0-0' }} OP asignadas</p>
+            <h1 class="truncate text-xl font-semibold text-gray-800 sm:text-3xl" [title]="satellite.name">{{ satellite.name }}</h1>
+            <p class="text-sm tabular-nums text-slate-600">ID {{ satellite.id }} · {{ total(satellite) | number: '1.0-0' }} OP asignadas</p>
           </div>
         }
       </div>
-    } @else {
-      <h1 class="text-xl sm:text-3xl font-semibold text-gray-800 mb-3 mt-3">Satélites activos</h1>
-    }
-  </div>
 
-  <div panel-content class="px-2 sm:px-3">
-    @if (selectedId() !== null) {
       @if (selected(); as satellite) {
         <app-priority-order-list [satelliteId]="satellite.id"></app-priority-order-list>
       } @else {
         <p class="py-10 text-center text-sm text-slate-500">No se encontró el satélite {{ selectedId() }}.</p>
       }
-    } @else if (satellites().length === 0) {
+    </div>
+  </app-work-space-layout>
+} @else {
+<app-panel-layout class="block h-full bg-white" [padded]="true">
+
+  <div panel-header>
+    <h1 class="text-xl sm:text-3xl font-semibold text-gray-800 mb-3 mt-3">Satélites activos</h1>
+  </div>
+
+  <div panel-content class="px-2 sm:px-3">
+    @if (satellites().length === 0) {
       <p class="py-10 text-center text-sm text-slate-500">No hay satélites con órdenes asignadas.</p>
     } @else {
       <ul class="grid gap-4 list-none p-0" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); grid-auto-rows: 1fr">
@@ -66,3 +69,4 @@
   </div>
 
 </app-panel-layout>
+}

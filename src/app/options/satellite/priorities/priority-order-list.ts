@@ -188,7 +188,7 @@ export class PriorityOrderList {
   }
 
   private scroller(): HTMLElement | null {
-    return this.list()?.nativeElement.closest<HTMLElement>('.overflow-y-auto') ?? null;
+    return this.list()?.nativeElement.closest<HTMLElement>('.overflow-y-auto, .overflow-auto') ?? null;
   }
 
   // ---- reorder + persist ----
