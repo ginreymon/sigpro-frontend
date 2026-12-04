@@ -6,7 +6,7 @@ import { map } from 'rxjs';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 import { UiButton } from '../../../shared/elements/ui-button/ui-button';
-import { SatelliteOrderList } from './satellite-order-list';
+import { PriorityOrderList } from './priority-order-list';
 
 type OrderStatusKey = 'toSend' | 'inProduction' | 'toPickUp' | 'received';
 
@@ -44,7 +44,7 @@ const STATUSES: StatusDef[] = [
 
 @Component({
   selector: 'app-priorities',
-  imports: [PanelLayout, UiIcon, UiButton, DecimalPipe, RouterLink, SatelliteOrderList],
+  imports: [PanelLayout, UiIcon, UiButton, DecimalPipe, RouterLink, PriorityOrderList],
   templateUrl: './priorities.html',
 })
 export class Priorities {

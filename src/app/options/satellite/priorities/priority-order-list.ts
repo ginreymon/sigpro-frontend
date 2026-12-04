@@ -1,0 +1,206 @@
+import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
+import { DialogService } from '../../../services/common/dialog-service';
+import { SatelliteOrder, SatelliteOrderService, matchesSatelliteOrder } from '../../../services/satellite/satellite-order-service';
+import { PriorityOrderCard } from './priority-order-card';
+
+interface DragState {
+  id: string;
+  from: number;
+  startY: number;
+  startScroll: number;
+  dy: number;
+}
+
+const EDGE = 56; // px from the scroller edge where auto-scroll starts
+const SCROLL_STEP = 14;
+
+@Component({
+  selector: 'app-priority-order-list',
+  imports: [Searcher, PriorityOrderCard],
+  templateUrl: './priority-order-list.html',
+})
+export class PriorityOrderList {
+  private service = inject(SatelliteOrderService);
+  private dialog = inject(DialogService);
+
+  satelliteId = input.required<number>();
+
+  readonly orders = signal<SatelliteOrder[]>([]); // full priority sequence, index 0 = priority 1
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  readonly saving = signal(false);
+  readonly search = signal('');
+  readonly drag = signal<DragState | null>(null);
+  readonly overIndex = signal<number | null>(null); // insertion slot in the full list (0..length)
+  readonly announcement = signal('');
+
+  readonly rankOf = computed(() => new Map(this.orders().map((o, i) => [o.order.documentId, i + 1])));
+  readonly visible = computed(() => {
+    const q = this.search();
+    return q ? this.orders().filter((o) => matchesSatelliteOrder(o, q)) : this.orders();
+  });
+  // Reordering a filtered view would hide the real sequence, so it is only allowed on the full list.
+  readonly canDrag = computed(() => !this.search() && !this.saving() && !this.loading());
+
+  private list = viewChild<ElementRef<HTMLElement>>('list');
+  private loadSub?: Subscription;
+  private saveSub?: Subscription;
+  private lastY = 0;
+  private rafId = 0;
+
+  constructor() {
+    effect(() => {
+      const id = this.satelliteId();
+      untracked(() => this.load(id));
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.loadSub?.unsubscribe();
+      this.saveSub?.unsubscribe();
+      cancelAnimationFrame(this.rafId);
+    });
+  }
+
+  load(id = this.satelliteId()): void {
+    this.loadSub?.unsubscribe();
+    this.loading.set(true);
+    this.failed.set(false);
+    this.orders.set([]);
+    this.search.set('');
+    this.loadSub = this.service.getPriorityOrders(id).subscribe({
+      next: (list) => {
+        this.orders.set(list);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  onSearch(value: string): void {
+    this.search.set(value.trim());
+  }
+
+  indicator(index: number): 'top' | 'bottom' | null {
+    const d = this.drag();
+    const over = this.overIndex();
+    if (!d || over === null || over === d.from || over === d.from + 1) return null; // dropping here changes nothing
+    if (over === index) return 'top';
+    if (over === this.orders().length && index === this.orders().length - 1) return 'bottom';
+    return null;
+  }
+
+  offsetOf(id: string): number {
+    const d = this.drag();
+    return d?.id === id ? d.dy : 0;
+  }
+
+  // ---- pointer drag (works with mouse, pen and touch; no extra dependency) ----
+  onDown(e: PointerEvent, id: string): void {
+    if (!this.canDrag() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const from = this.orders().findIndex((o) => o.order.documentId === id);
+    this.lastY = e.clientY;
+    this.drag.set({ id, from, startY: e.clientY, startScroll: this.scroller()?.scrollTop ?? 0, dy: 0 });
+    this.overIndex.set(from);
+    this.rafId = requestAnimationFrame(() => this.tick());
+  }
+
+  onMove(e: PointerEvent): void {
+    if (!this.drag()) return;
+    this.lastY = e.clientY;
+    this.update();
+  }
+
+  onUp(e: PointerEvent): void {
+    const d = this.drag();
+    if (!d) return;
+    (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
+    cancelAnimationFrame(this.rafId);
+    const over = e.type === 'pointercancel' ? null : this.overIndex();
+    this.drag.set(null);
+    this.overIndex.set(null);
+    if (over !== null) this.move(d.from, over > d.from ? over - 1 : over);
+  }
+
+  onKey(e: KeyboardEvent, id: string): void {
+    const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    if (!step || !this.canDrag()) return;
+    e.preventDefault();
+    const from = this.orders().findIndex((o) => o.order.documentId === id);
+    this.move(from, from + step);
+  }
+
+  // Keep scrolling while the pointer rests near an edge, and keep the dragged card under the pointer.
+  private tick(): void {
+    const scroller = this.scroller();
+    if (this.drag() && scroller) {
+      const rect = scroller.getBoundingClientRect();
+      if (this.lastY < rect.top + EDGE) scroller.scrollTop -= SCROLL_STEP;
+      else if (this.lastY > rect.bottom - EDGE) scroller.scrollTop += SCROLL_STEP;
+      this.update();
+      this.rafId = requestAnimationFrame(() => this.tick());
+    }
+  }
+
+  private update(): void {
+    const d = this.drag();
+    if (!d) return;
+    const scrolled = (this.scroller()?.scrollTop ?? 0) - d.startScroll;
+    this.drag.set({ ...d, dy: this.lastY - d.startY + scrolled });
+
+    const items = Array.from(this.list()?.nativeElement.children ?? []) as HTMLElement[];
+    let slot = items.length;
+    for (let i = 0; i < items.length; i++) {
+      const r = items[i].getBoundingClientRect();
+      // The dragged card is translated, so measure the others only.
+      if (i !== d.from && this.lastY < r.top + r.height / 2) {
+        slot = i;
+        break;
+      }
+    }
+    this.overIndex.set(slot);
+  }
+
+  private scroller(): HTMLElement | null {
+    return this.list()?.nativeElement.closest<HTMLElement>('.overflow-y-auto') ?? null;
+  }
+
+  // ---- reorder + persist ----
+  private move(from: number, to: number): void {
+    const previous = this.orders();
+    if (from === to || to < 0 || to >= previous.length) return;
+    const next = previous.slice();
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+
+    this.orders.set(next); // numbers are derived from the index, so they always stay 1..N without gaps
+    this.announcement.set(`${moved.order.documentType} ${moved.order.documentNumber} movida a la prioridad ${to + 1} de ${next.length}`);
+    this.persist(previous, next);
+  }
+
+  private persist(previous: SatelliteOrder[], next: SatelliteOrder[]): void {
+    this.saveSub?.unsubscribe();
+    this.saving.set(true);
+    this.saveSub = this.service
+      .savePriorities(
+        this.satelliteId(),
+        next.map((o) => o.order.documentId),
+      )
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.dialog.openToast('Prioridades guardadas', 'El nuevo orden quedó registrado.', undefined, 2500);
+        },
+        error: () => {
+          this.orders.set(previous);
+          this.saving.set(false);
+          this.dialog.openToast('No se pudo guardar', 'Se restauró el orden anterior. Intenta de nuevo.');
+        },
+      });
+  }
+}

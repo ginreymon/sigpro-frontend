@@ -22,7 +22,7 @@
   <div panel-content>
     @if (selectedId() !== null) {
       @if (selected(); as satellite) {
-        <app-satellite-order-list [satelliteId]="satellite.id"></app-satellite-order-list>
+        <app-priority-order-list [satelliteId]="satellite.id"></app-priority-order-list>
       } @else {
         <p class="py-10 text-center text-sm text-slate-500">No se encontró el satélite {{ selectedId() }}.</p>
       }
