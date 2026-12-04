@@ -36,7 +36,22 @@ export class PriorityOrderList {
   readonly overIndex = signal<number | null>(null); // insertion slot in the full list (0..length)
   readonly announcement = signal('');
 
-  readonly rankOf = computed(() => new Map(this.orders().map((o, i) => [o.order.documentId, i + 1])));
+  private dragId = computed(() => this.drag()?.id ?? null); // stable while the pointer moves
+  private dragFrom = computed(() => this.drag()?.from ?? -1);
+
+  // Priority each card will have if dropped at the current slot; equals the saved ranks when idle.
+  readonly rankOf = computed(() => {
+    const ids = this.orders().map((o) => o.order.documentId);
+    const id = this.dragId();
+    const over = this.overIndex();
+    if (id !== null && over !== null) {
+      const from = this.dragFrom();
+      const to = over > from ? over - 1 : over;
+      ids.splice(from, 1);
+      ids.splice(to, 0, id);
+    }
+    return new Map(ids.map((docId, i) => [docId, i + 1]));
+  });
   readonly visible = computed(() => {
     const q = this.search();
     return q ? this.orders().filter((o) => matchesSatelliteOrder(o, q)) : this.orders();
@@ -128,6 +143,12 @@ export class PriorityOrderList {
   }
 
   onKey(e: KeyboardEvent, id: string): void {
+    if (e.key === 'Escape' && this.drag()) {
+      cancelAnimationFrame(this.rafId);
+      this.drag.set(null); // ranks fall back to the saved sequence
+      this.overIndex.set(null);
+      return;
+    }
     const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
     if (!step || !this.canDrag()) return;
     e.preventDefault();

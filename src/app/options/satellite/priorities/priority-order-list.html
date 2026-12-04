@@ -28,11 +28,11 @@
       @for (item of visible(); track item.order.documentId; let i = $index) {
         <div
           role="listitem"
-          class="relative"
+          class="relative will-change-transform"
           [class.z-20]="drag()?.id === item.order.documentId"
           [style.transform]="drag()?.id === item.order.documentId ? 'translateY(' + offsetOf(item.order.documentId) + 'px)' : null">
           @if (!search() && indicator(i) === 'top') {
-            <div class="pointer-events-none absolute inset-x-2 -top-1.5 h-1 rounded-full bg-brand" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute inset-x-2 -top-1.5 h-1 rounded-full bg-emerald-500" aria-hidden="true"></div>
           }
           <app-priority-order-card
             [item]="item"
@@ -44,7 +44,7 @@
             (handleUp)="onUp($event)"
             (handleKey)="onKey($event, item.order.documentId)"></app-priority-order-card>
           @if (!search() && indicator(i) === 'bottom') {
-            <div class="pointer-events-none absolute inset-x-2 -bottom-1.5 h-1 rounded-full bg-brand" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute inset-x-2 -bottom-1.5 h-1 rounded-full bg-emerald-500" aria-hidden="true"></div>
           }
         </div>
       }

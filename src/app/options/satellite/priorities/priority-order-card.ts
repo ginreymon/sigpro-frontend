@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { SatelliteOrder } from '../../../services/satellite/satellite-order-service';
 
@@ -18,4 +18,23 @@ export class PriorityOrderCard {
   handleMove = output<PointerEvent>();
   handleUp = output<PointerEvent>();
   handleKey = output<KeyboardEvent>();
+
+  private badge = viewChild.required<ElementRef<HTMLElement>>('badge');
+  private lastRank: number | null = null;
+
+  constructor() {
+    // Small pop whenever the priority number changes (skipped on first render and for reduced motion).
+    effect(() => {
+      const rank = this.rank();
+      const el = this.badge().nativeElement;
+      const changed = this.lastRank !== null && this.lastRank !== rank;
+      this.lastRank = rank;
+      if (changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.animate(
+          [{ transform: 'scale(0.78)', opacity: 0.55 }, { transform: 'scale(1)', opacity: 1 }],
+          { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        );
+      }
+    });
+  }
 }
