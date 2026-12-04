@@ -19,7 +19,7 @@
     }
   </div>
 
-  <div panel-content>
+  <div panel-content class="px-2 sm:px-3">
     @if (selectedId() !== null) {
       @if (selected(); as satellite) {
         <app-priority-order-list [satelliteId]="satellite.id"></app-priority-order-list>
