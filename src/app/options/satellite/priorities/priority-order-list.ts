@@ -20,6 +20,7 @@ const SCROLL_STEP = 14;
   selector: 'app-priority-order-list',
   imports: [Searcher, PriorityOrderCard],
   templateUrl: './priority-order-list.html',
+  host: { class: 'flex h-full min-h-0 flex-col' },
 })
 export class PriorityOrderList {
   private service = inject(SatelliteOrderService);
@@ -60,6 +61,7 @@ export class PriorityOrderList {
   readonly canDrag = computed(() => !this.search() && !this.saving() && !this.loading());
 
   private list = viewChild<ElementRef<HTMLElement>>('list');
+  private scrollBox = viewChild<ElementRef<HTMLElement>>('scroller'); // the only scrollable area of the view
   private loadSub?: Subscription;
   private saveSub?: Subscription;
   private lastY = 0;
@@ -188,7 +190,7 @@ export class PriorityOrderList {
   }
 
   private scroller(): HTMLElement | null {
-    return this.list()?.nativeElement.closest<HTMLElement>('.overflow-y-auto, .overflow-auto') ?? null;
+    return this.scrollBox()?.nativeElement ?? null;
   }
 
   // ---- reorder + persist ----
