@@ -1,55 +1,60 @@
-<div class="flex flex-col">
-  <div class="sticky top-0 z-10 -mt-1 bg-gray-100 pb-2 pt-1">
-    <app-searcher [live]="true" placeholder="Buscar por referencia, OP, color, SKU o talla" (onSearch)="onSearch($event)"></app-searcher>
+<div class="flex flex-col rounded-xl bg-white">
+  <div class="sticky top-0 z-10 rounded-t-xl bg-white px-3 pb-3 pt-3 sm:px-4 sm:pt-4">
+    <div class="w-full min-w-0">
+      <app-searcher [live]="true" placeholder="Buscar por referencia, OP, color, SKU o talla" (onSearch)="onSearch($event)"></app-searcher>
+    </div>
     @if (search() && !loading() && !failed()) {
-      <p class="mt-1 text-xs tabular-nums text-slate-600" aria-live="polite">
+      <p class="mt-2 text-xs tabular-nums text-slate-600" aria-live="polite">
         {{ visible().length }} {{ visible().length === 1 ? 'resultado' : 'resultados' }} · para reordenar, limpia la búsqueda
       </p>
     }
   </div>
 
-  @if (loading()) {
-    <div class="flex flex-col gap-2">
-      @for (n of [1, 2, 3, 4, 5]; track n) {
-        <div class="h-[76px] skeleton rounded-xl"></div>
-      }
-    </div>
-  } @else if (failed()) {
-    <div class="flex flex-col items-center gap-2 py-10 text-sm text-slate-600">
-      <p>No se pudieron cargar las órdenes.</p>
-      <button type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200" (click)="load()">Reintentar</button>
-    </div>
-  } @else if (orders().length === 0) {
-    <p class="py-10 text-center text-sm text-slate-500">Este satélite no tiene órdenes asignadas.</p>
-  } @else if (visible().length === 0) {
-    <p class="py-10 text-center text-sm text-slate-600">Sin resultados para «{{ search() }}»</p>
-  } @else {
-    <div #list class="flex flex-col gap-2" role="list">
-      @for (item of visible(); track item.order.documentId; let i = $index) {
-        <div
-          role="listitem"
-          class="relative will-change-transform"
-          [class.z-20]="drag()?.id === item.order.documentId"
-          [style.transform]="drag()?.id === item.order.documentId ? 'translateY(' + offsetOf(item.order.documentId) + 'px)' : null">
-          @if (!search() && indicator(i) === 'top') {
-            <div class="pointer-events-none absolute inset-x-2 -top-1.5 h-1 rounded-full bg-emerald-500" aria-hidden="true"></div>
-          }
-          <app-priority-order-card
-            [item]="item"
-            [rank]="rankOf().get(item.order.documentId) ?? 0"
-            [draggable]="canDrag()"
-            [dragging]="drag()?.id === item.order.documentId"
-            (handleDown)="onDown($event, item.order.documentId)"
-            (handleMove)="onMove($event)"
-            (handleUp)="onUp($event)"
-            (handleKey)="onKey($event, item.order.documentId)"></app-priority-order-card>
-          @if (!search() && indicator(i) === 'bottom') {
-            <div class="pointer-events-none absolute inset-x-2 -bottom-1.5 h-1 rounded-full bg-emerald-500" aria-hidden="true"></div>
-          }
-        </div>
-      }
-    </div>
-  }
+  <div class="px-3 pb-3 sm:px-4 sm:pb-4">
+    @if (loading()) {
+      <div class="flex flex-col gap-2">
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <div class="h-[76px] skeleton rounded-xl"></div>
+        }
+      </div>
+    } @else if (failed()) {
+      <div class="flex flex-col items-center gap-2 py-10 text-sm text-slate-600">
+        <p>No se pudieron cargar las órdenes.</p>
+        <button type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200" (click)="load()">Reintentar</button>
+      </div>
+    } @else if (orders().length === 0) {
+      <p class="py-10 text-center text-sm text-slate-500">Este satélite no tiene órdenes asignadas.</p>
+    } @else if (visible().length === 0) {
+      <p class="py-10 text-center text-sm text-slate-600">Sin resultados para «{{ search() }}»</p>
+    } @else {
+      <div #list class="flex flex-col gap-2" role="list">
+        @for (item of visible(); track item.order.documentId; let i = $index) {
+          <div
+            role="listitem"
+            class="relative will-change-transform"
+            [class.z-20]="drag()?.id === item.order.documentId"
+            [style.transform]="drag()?.id === item.order.documentId ? 'translateY(' + offsetOf(item.order.documentId) + 'px)' : null">
+            @if (!search() && indicator(i) === 'top') {
+              <div class="pointer-events-none absolute inset-x-2 -top-1.5 h-1 rounded-full bg-emerald-500" aria-hidden="true"></div>
+            }
+            <app-priority-order-card
+              [item]="item"
+              [rank]="rankOf().get(item.order.documentId) ?? 0"
+              [draggable]="canDrag()"
+              [dragging]="drag()?.id === item.order.documentId"
+              (handleDown)="onDown($event, item.order.documentId)"
+              (handleMove)="onMove($event)"
+              (handleUp)="onUp($event)"
+              (handleKey)="onKey($event, item.order.documentId)"></app-priority-order-card>
+            @if (!search() && indicator(i) === 'bottom') {
+              <div class="pointer-events-none absolute inset-x-2 -bottom-1.5 h-1 rounded-full bg-emerald-500" aria-hidden="true"></div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+  </div>
 
   <p class="sr-only" role="status" aria-live="polite">{{ announcement() }}</p>
 </div>
