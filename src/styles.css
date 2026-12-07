@@ -2,6 +2,9 @@
 
 @import "tailwindcss";
 
+/* Smartphone in landscape: wide and short. Used by the auth layout for its split composition. */
+@custom-variant phone-land (@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px));
+
 @font-face {
   font-family: 'Klik';
   src: url('/fonts/Fenotype - Klik Light 2.otf') format('opentype');

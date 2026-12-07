@@ -13,6 +13,13 @@
   :host ::ng-deep app-ui-form-action-btn button { padding-block: 0.625rem; }
 }
 
+/* Smartphone landscape: split layout, the form drops its card chrome and uses the panel as its surface. */
+@media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
+  :host ::ng-deep form { padding: 0; border: 0; box-shadow: none; background: transparent; border-radius: 0; }
+  :host ::ng-deep form .mb-4 { margin-bottom: 0.25rem; }
+  :host ::ng-deep form app-ui-form-field > div { margin-bottom: 0.25rem; }
+}
+
 @media (max-width: 1023px) and (prefers-color-scheme: dark) {
   :host ::ng-deep input {
     background-color: var(--color-slate-900, #0f172a);
