@@ -15,8 +15,10 @@ export class PriorityOrderCard {
   draggable = input(true);
   dragging = input(false);
   sendingSupplies = input(false);
+  expanded = input(false);
 
   sendSupplies = output<void>();
+  toggle = output<void>();
 
   handleDown = output<PointerEvent>();
   handleMove = output<PointerEvent>();

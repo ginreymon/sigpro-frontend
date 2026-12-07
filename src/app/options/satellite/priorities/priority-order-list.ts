@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
@@ -6,6 +6,9 @@ import { UiButton } from '../../../shared/elements/ui-button/ui-button';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 import { DialogService } from '../../../services/common/dialog-service';
 import { SatelliteOrder, SatelliteOrderService, matchesSatelliteOrder } from '../../../services/satellite/satellite-order-service';
+import { ProductionOrder } from '../../../models/production/production-order';
+import { ProductionOrdersTable } from '../../../shared/components/production/tables/production-orders-table/production-orders-table';
+import { ProductionOrderService } from '../../../services/production/production-order-service';
 import { PriorityOrderCard } from './priority-order-card';
 
 interface DragState {
@@ -21,14 +24,20 @@ const SCROLL_STEP = 14;
 
 @Component({
   selector: 'app-priority-order-list',
-  imports: [Searcher, PriorityOrderCard, UiButton, UiIcon],
+  imports: [Searcher, PriorityOrderCard, ProductionOrdersTable, UiButton, UiIcon],
   templateUrl: './priority-order-list.html',
   host: { class: 'flex h-full min-h-0 flex-col' },
+  styles: `
+    @keyframes panel-in { from { opacity: 0; transform: translateY(-6px); } }
+    section[id^='order-panel-'] { animation: panel-in 180ms ease-out; }
+    @media (prefers-reduced-motion: reduce) { section[id^='order-panel-'] { animation: none; } }
+  `,
 })
 export class PriorityOrderList {
   private service = inject(SatelliteOrderService);
   private dialog = inject(DialogService);
   private destroyRef = inject(DestroyRef);
+  private orderService = inject(ProductionOrderService);
 
   satelliteId = input.required<number>();
 
@@ -80,6 +89,7 @@ export class PriorityOrderList {
       this.loadSub?.unsubscribe();
       this.saveSub?.unsubscribe();
       this.sendSub?.unsubscribe();
+      this.detailSubs.forEach((s) => s.unsubscribe());
       cancelAnimationFrame(this.rafId);
     });
   }
@@ -90,6 +100,7 @@ export class PriorityOrderList {
     this.failed.set(false);
     this.orders.set([]);
     this.search.set('');
+    this.resetAccordion();
     this.loadSub = this.service.getPriorityOrders(id).subscribe({
       next: (list) => {
         this.orders.set(list);
@@ -124,6 +135,7 @@ export class PriorityOrderList {
   onDown(e: PointerEvent, id: string): void {
     if (!this.canDrag() || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
+    this.expandedId.set(null); // an open panel would distort the drag slots
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     const from = this.orders().findIndex((o) => o.order.documentId === id);
     this.lastY = e.clientY;
@@ -255,6 +267,61 @@ export class PriorityOrderList {
           this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
         },
       });
+  }
+
+  // ---- accordion: one open card, order detail cached per order ----
+  readonly expandedId = signal<string | null>(null);
+  readonly details = signal<ReadonlyMap<string, ProductionOrder>>(new Map()); // successful loads only
+  readonly detailLoading = signal<ReadonlySet<string>>(new Set());
+  readonly detailFailed = signal<ReadonlySet<string>>(new Set());
+  private detailSubs = new Map<string, Subscription>(); // in-flight request per order: blocks duplicates
+
+  toggle({ order }: SatelliteOrder): void {
+    const id = order.documentId;
+    if (this.expandedId() === id) {
+      this.expandedId.set(null); // cached data stays for the next open
+      return;
+    }
+    this.expandedId.set(id);
+    if (!this.details().has(id)) this.loadDetail(order);
+  }
+
+  loadDetail(order: ProductionOrder): void {
+    const id = order.documentId;
+    if (this.detailSubs.has(id)) return;
+    this.setFlag(this.detailLoading, id, true);
+    this.setFlag(this.detailFailed, id, false);
+    const sub = this.orderService
+      .getOrder({ documentType: order.documentType, documentNumber: order.documentNumber }, true)
+      .subscribe({
+        next: (detail) => {
+          this.detailSubs.delete(id);
+          this.details.update((m) => new Map(m).set(id, detail as ProductionOrder));
+          this.setFlag(this.detailLoading, id, false);
+        },
+        error: () => {
+          this.detailSubs.delete(id);
+          this.setFlag(this.detailLoading, id, false);
+          this.setFlag(this.detailFailed, id, true);
+        },
+      });
+    this.detailSubs.set(id, sub);
+  }
+
+  private resetAccordion(): void {
+    this.detailSubs.forEach((s) => s.unsubscribe());
+    this.detailSubs.clear();
+    this.expandedId.set(null);
+    this.details.set(new Map());
+    this.detailLoading.set(new Set());
+    this.detailFailed.set(new Set());
+  }
+
+  private setFlag(target: WritableSignal<ReadonlySet<string>>, id: string, on: boolean): void {
+    const next = new Set(target());
+    if (on) next.add(id);
+    else next.delete(id);
+    target.set(next);
   }
 
   private setSuppliesSending(orderId: string, on: boolean): void {

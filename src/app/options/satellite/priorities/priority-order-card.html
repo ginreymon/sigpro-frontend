@@ -1,4 +1,4 @@
-<article [class]="'flex items-center gap-2 rounded-xl border bg-white p-3 transition-colors duration-200 ' + (dragging() ? 'border-emerald-300 bg-emerald-50 shadow-lg ring-2 ring-inset ring-emerald-300' : 'border-gray-200')">
+<article [class]="'flex items-center gap-2 rounded-xl border bg-white p-3 transition-colors duration-200 ' + (dragging() ? 'border-emerald-300 bg-emerald-50 shadow-lg ring-2 ring-inset ring-emerald-300' : expanded() ? 'border-brand-200 border-l-4 border-l-brand bg-brand-50/50 dark:border-brand-700' : 'border-gray-200')">
   <button
     type="button"
     class="flex h-11 w-11 shrink-0 touch-none select-none items-center justify-center rounded-lg text-slate-500 outline-none transition-colors duration-200 hover:bg-brand-50 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
@@ -21,7 +21,16 @@
 
   <span #badge [class]="'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold tabular-nums text-white transition-colors duration-200 ' + (dragging() ? 'bg-emerald-600' : 'bg-brand')" [attr.aria-label]="'Prioridad ' + rank()">{{ rank() }}</span>
 
-  <div class="min-w-0 flex-1">
+  <div
+    class="min-w-0 flex-1 cursor-pointer rounded-lg py-1 outline-none transition-colors duration-150 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand-200 dark:hover:bg-slate-800 dark:focus-visible:ring-brand-400"
+    role="button"
+    tabindex="0"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="'order-panel-' + item().order.documentId"
+    [attr.aria-label]="(expanded() ? 'Cerrar orden ' : 'Abrir orden ') + item().order.documentType + ' ' + item().order.documentNumber"
+    (click)="toggle.emit()"
+    (keydown.enter)="toggle.emit()"
+    (keydown.space)="$event.preventDefault(); toggle.emit()">
     <div class="flex items-baseline gap-2 min-w-0">
       <h3 class="shrink-0 text-base font-semibold tabular-nums text-slate-900">{{ item().order.documentType }} {{ item().order.documentNumber }}</h3>
       <span class="truncate text-sm text-slate-600">{{ item().order.reference }}</span>
@@ -29,6 +38,8 @@
     <p class="truncate text-xs text-slate-600">{{ item().colors.join(', ') }} · {{ item().status }}</p>
     <p class="text-xs text-slate-500">Asignada el {{ item().assignedAt | date: 'dd/MM/yyyy' }}</p>
   </div>
+
+  <app-ui-icon iconName="chevronRight" [class]="'h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200 motion-reduce:transition-none dark:text-slate-400 ' + (expanded() ? 'rotate-90 text-brand-700' : '')" aria-hidden="true"></app-ui-icon>
 
   <button
     type="button"
