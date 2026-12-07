@@ -5,12 +5,12 @@
         <app-searcher [live]="true" placeholder="Buscar por referencia, OP, color, SKU o talla" (onSearch)="onSearch($event)"></app-searcher>
       </div>
       <app-ui-button
-        class="w-full shrink-0 sm:w-auto"
+        class="shrink-0 max-sm:block"
         intent="accept"
-        classNames="!h-11 w-full gap-2 rounded-xl px-4 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:ring-offset-2 sm:!h-10 sm:w-auto sm:px-5"
+        classNames="w-full sm:w-auto"
         [disabled]="!canSend()"
         (onClick)="send()">
-        <app-ui-icon iconName="upload" [class]="'h-4 w-4' + (sending() ? ' animate-pulse' : '')"></app-ui-icon>
+        <app-ui-icon iconName="upload" [class]="'h-5 w-5' + (sending() ? ' animate-pulse' : '')"></app-ui-icon>
         {{ sending() ? 'Enviando...' : 'Enviar prioridades' }}
       </app-ui-button>
     </div>
