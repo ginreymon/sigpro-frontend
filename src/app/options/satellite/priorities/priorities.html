@@ -1,13 +1,16 @@
 @if (selectedId() !== null) {
   <app-work-space-layout>
     <div main-content class="flex h-full min-h-0 flex-col px-2 sm:px-0">
-      <div class="mb-3 flex shrink-0 min-w-0 items-center gap-3">
-        <app-ui-button intent="cancel" (onClick)="back()">
-          <app-ui-icon iconName="arrowLeft" class="h-4 w-4"></app-ui-icon>
+      <div class="mb-3 flex shrink-0 min-w-0 flex-col items-start gap-1">
+        <button
+          type="button"
+          (click)="back()"
+          class="group inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-slate-600 outline-none transition-colors duration-150 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:ring-offset-2 active:text-brand-800 sm:min-h-8 dark:text-slate-300 dark:hover:text-brand-300">
+          <app-ui-icon iconName="arrowLeft" class="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5"></app-ui-icon>
           Volver
-        </app-ui-button>
+        </button>
         @if (selected(); as satellite) {
-          <div class="min-w-0">
+          <div class="min-w-0 max-w-full">
             <h1 class="truncate text-xl font-semibold text-gray-800 sm:text-3xl" [title]="satellite.name">{{ satellite.name }}</h1>
             <p class="text-sm tabular-nums text-slate-600">ID {{ satellite.id }} · {{ total(satellite) | number: '1.0-0' }} OP asignadas</p>
           </div>
