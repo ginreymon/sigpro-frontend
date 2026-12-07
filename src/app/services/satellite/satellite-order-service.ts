@@ -64,6 +64,15 @@ export class SatelliteOrderService {
     );
   }
 
+  // Mock of the "send priorities" endpoint: replace with the backend call when it exists.
+  sendPriorities(satelliteId: number, orderedIds: string[]): Observable<void> {
+    return of(null).pipe(
+      delay(900),
+      tap(() => localStorage.setItem(storageKey(satelliteId), JSON.stringify(orderedIds))),
+      map(() => undefined),
+    );
+  }
+
   private readSaved(satelliteId: number): string[] | null {
     try {
       const raw = localStorage.getItem(storageKey(satelliteId));

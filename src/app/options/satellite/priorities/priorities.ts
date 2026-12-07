@@ -1,5 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -49,6 +49,7 @@ const STATUSES: StatusDef[] = [
   templateUrl: './priorities.html',
 })
 export class Priorities {
+  readonly orderList = viewChild(PriorityOrderList);
   readonly statuses = STATUSES;
   readonly satellites = signal<SatelliteSummary[]>(MOCK_SATELLITES);
 

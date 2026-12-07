@@ -11,6 +11,15 @@
             <h1 class="truncate text-xl font-semibold text-gray-800 sm:text-3xl" [title]="satellite.name">{{ satellite.name }}</h1>
             <p class="text-sm tabular-nums text-slate-600">ID {{ satellite.id }} · {{ total(satellite) | number: '1.0-0' }} OP asignadas</p>
           </div>
+          <app-ui-button
+            class="ml-auto shrink-0"
+            intent="accept"
+            classNames="!h-10 gap-2 rounded-xl px-4 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:ring-offset-2 sm:px-5"
+            [disabled]="!orderList()?.canSend()"
+            (onClick)="orderList()?.send()">
+            <app-ui-icon iconName="upload" [class]="'h-4 w-4' + (orderList()?.sending() ? ' animate-pulse' : '')"></app-ui-icon>
+            {{ orderList()?.sending() ? 'Enviando...' : 'Enviar prioridades' }}
+          </app-ui-button>
         }
       </div>
 

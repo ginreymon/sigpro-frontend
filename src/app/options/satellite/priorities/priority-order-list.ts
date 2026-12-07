@@ -75,6 +75,7 @@ export class PriorityOrderList {
     inject(DestroyRef).onDestroy(() => {
       this.loadSub?.unsubscribe();
       this.saveSub?.unsubscribe();
+      this.sendSub?.unsubscribe();
       cancelAnimationFrame(this.rafId);
     });
   }
@@ -204,6 +205,31 @@ export class PriorityOrderList {
     this.orders.set(next); // numbers are derived from the index, so they always stay 1..N without gaps
     this.announcement.set(`${moved.order.documentType} ${moved.order.documentNumber} movida a la prioridad ${to + 1} de ${next.length}`);
     this.persist(previous, next);
+  }
+
+  // Submit the current sequence; success is announced only after the service confirms it.
+  readonly sending = signal(false);
+  readonly canSend = computed(() => !this.sending() && !this.saving() && !this.loading() && !this.failed() && this.orders().length > 0);
+  private sendSub?: Subscription;
+
+  send(): void {
+    if (!this.canSend()) return;
+    this.sending.set(true);
+    this.sendSub = this.service
+      .sendPriorities(
+        this.satelliteId(),
+        this.orders().map((o) => o.order.documentId),
+      )
+      .subscribe({
+        next: () => {
+          this.sending.set(false);
+          this.dialog.openToast('Prioridades enviadas', 'El orden de prioridades fue enviado al satélite.', undefined, 3000);
+        },
+        error: () => {
+          this.sending.set(false);
+          this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
+        },
+      });
   }
 
   private persist(previous: SatelliteOrder[], next: SatelliteOrder[]): void {
