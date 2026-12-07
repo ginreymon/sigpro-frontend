@@ -73,6 +73,14 @@ export class SatelliteOrderService {
     );
   }
 
+  // Mock of the "send supplies to satellite" endpoint: replace with the backend call when it exists.
+  sendSupplies(satelliteId: number, orderId: string): Observable<void> {
+    return of(null).pipe(
+      delay(900),
+      map(() => undefined),
+    );
+  }
+
   private readSaved(satelliteId: number): string[] | null {
     try {
       const raw = localStorage.getItem(storageKey(satelliteId));

@@ -45,6 +45,8 @@
               (handleDown)="onDown($event, item.order.documentId)"
               (handleMove)="onMove($event)"
               (handleUp)="onUp($event)"
+              [sendingSupplies]="suppliesSending().has(item.order.documentId)"
+              (sendSupplies)="sendSupplies(item.order.documentId)"
               (handleKey)="onKey($event, item.order.documentId)"></app-priority-order-card>
             @if (!search() && indicator(i) === 'bottom') {
               <div class="pointer-events-none absolute inset-x-2 -bottom-1.5 h-1 rounded-full bg-emerald-500" aria-hidden="true"></div>

@@ -1,4 +1,5 @@
 import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
 import { DialogService } from '../../../services/common/dialog-service';
@@ -25,6 +26,7 @@ const SCROLL_STEP = 14;
 export class PriorityOrderList {
   private service = inject(SatelliteOrderService);
   private dialog = inject(DialogService);
+  private destroyRef = inject(DestroyRef);
 
   satelliteId = input.required<number>();
 
@@ -230,6 +232,34 @@ export class PriorityOrderList {
           this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
         },
       });
+  }
+
+  // Per-order send of supplies to the satellite; the id stays in the set while the request runs, blocking repeats.
+  readonly suppliesSending = signal<ReadonlySet<string>>(new Set());
+
+  sendSupplies(orderId: string): void {
+    if (this.suppliesSending().has(orderId)) return;
+    this.setSuppliesSending(orderId, true);
+    this.service
+      .sendSupplies(this.satelliteId(), orderId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.setSuppliesSending(orderId, false);
+          this.dialog.openToast('Insumos enviados', 'Los insumos fueron enviados al satélite.', undefined, 3000);
+        },
+        error: () => {
+          this.setSuppliesSending(orderId, false);
+          this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
+        },
+      });
+  }
+
+  private setSuppliesSending(orderId: string, on: boolean): void {
+    const next = new Set(this.suppliesSending());
+    if (on) next.add(orderId);
+    else next.delete(orderId);
+    this.suppliesSending.set(next);
   }
 
   private persist(previous: SatelliteOrder[], next: SatelliteOrder[]): void {

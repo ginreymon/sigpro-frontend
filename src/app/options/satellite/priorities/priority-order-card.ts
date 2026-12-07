@@ -1,10 +1,11 @@
 import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { SatelliteOrder } from '../../../services/satellite/satellite-order-service';
+import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 
 @Component({
   selector: 'app-priority-order-card',
-  imports: [DatePipe],
+  imports: [DatePipe, UiIcon],
   templateUrl: './priority-order-card.html',
   host: { class: 'block' },
 })
@@ -13,6 +14,9 @@ export class PriorityOrderCard {
   rank = input.required<number>();
   draggable = input(true);
   dragging = input(false);
+  sendingSupplies = input(false);
+
+  sendSupplies = output<void>();
 
   handleDown = output<PointerEvent>();
   handleMove = output<PointerEvent>();
