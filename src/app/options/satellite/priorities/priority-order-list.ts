@@ -2,6 +2,8 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, input, sig
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
+import { UiButton } from '../../../shared/elements/ui-button/ui-button';
+import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 import { DialogService } from '../../../services/common/dialog-service';
 import { SatelliteOrder, SatelliteOrderService, matchesSatelliteOrder } from '../../../services/satellite/satellite-order-service';
 import { PriorityOrderCard } from './priority-order-card';
@@ -19,7 +21,7 @@ const SCROLL_STEP = 14;
 
 @Component({
   selector: 'app-priority-order-list',
-  imports: [Searcher, PriorityOrderCard],
+  imports: [Searcher, PriorityOrderCard, UiButton, UiIcon],
   templateUrl: './priority-order-list.html',
   host: { class: 'flex h-full min-h-0 flex-col' },
 })

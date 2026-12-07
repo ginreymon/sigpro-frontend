@@ -1,7 +1,18 @@
 <div class="flex min-h-0 flex-1 flex-col rounded-xl bg-white">
-  <div class="shrink-0 rounded-t-xl bg-white px-3 pb-3 pt-3 sm:px-4 sm:pt-4">
-    <div class="w-full min-w-0">
-      <app-searcher [live]="true" placeholder="Buscar por referencia, OP, color, SKU o talla" (onSearch)="onSearch($event)"></app-searcher>
+  <div class="shrink-0 rounded-t-xl border-b border-slate-100 bg-white px-3 pb-3 pt-3 sm:px-4 sm:pt-4">
+    <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+      <div class="min-w-0 flex-1 sm:max-w-xl">
+        <app-searcher [live]="true" placeholder="Buscar por referencia, OP, color, SKU o talla" (onSearch)="onSearch($event)"></app-searcher>
+      </div>
+      <app-ui-button
+        class="w-full shrink-0 sm:w-auto"
+        intent="accept"
+        classNames="!h-11 w-full gap-2 rounded-xl px-4 text-sm font-semibold shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:ring-offset-2 sm:!h-10 sm:w-auto sm:px-5"
+        [disabled]="!canSend()"
+        (onClick)="send()">
+        <app-ui-icon iconName="upload" [class]="'h-4 w-4' + (sending() ? ' animate-pulse' : '')"></app-ui-icon>
+        {{ sending() ? 'Enviando...' : 'Enviar prioridades' }}
+      </app-ui-button>
     </div>
     @if (search() && !loading() && !failed()) {
       <p class="mt-2 text-xs tabular-nums text-slate-600" aria-live="polite">
