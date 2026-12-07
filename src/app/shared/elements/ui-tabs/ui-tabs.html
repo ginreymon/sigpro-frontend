@@ -1,6 +1,6 @@
 <div class="border-b border-slate-200">
   <!-- The nav overlaps the divider by 1px so the active indicator (or raised tab) sits on the line. It scrolls horizontally on its own when there are many tabs, never the page. -->
-  <nav class="flex gap-1 overflow-x-auto -mb-px [scrollbar-width:thin]" role="tablist">
+  <nav class="flex gap-1 overflow-x-auto -mb-px" role="tablist">
     @for (tab of tabs; track tab.key) {
       <button
         type="button"

@@ -3,7 +3,7 @@
 }
 
 <aside [class]="'h-[calc(100vh-4rem)] w-64 bg-gray-900 text-gray-100 flex flex-col fixed top-16 left-0 transform z-50 -translate-x-full '+ (menuReady?'transition-transform duration-500 ease-out ':'')+ (showMenu ? 'translate-x-0' : '')">
-    <nav class="menu-scroll flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2">
+    <nav class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2">
         @for(mod of modules; track mod){
         <div class="group">
             <a [class]="'flex items-center justify-between px-4 py-2 rounded-lg hover:bg-gray-800 transition cursor-pointer '+ (mod.state?'bg-gray-800':'')" (click)="toggleModule(mod)">
