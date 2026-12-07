@@ -2,7 +2,7 @@
 
     @if (challenge()) {
     <form [formGroup]="codeForm" (ngSubmit)="verifyCode()"
-        class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl p-8 flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 mt-6 lg:mt-0">
+        class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl max-lg:rounded-2xl p-8 max-lg:p-5 max-lg:sm:p-8 flex flex-col shadow-2xl max-lg:shadow-xl border border-slate-200 dark:border-slate-700">
 
         <fieldset [disabled]="isLoading()">
 
@@ -19,11 +19,11 @@
 
             <div class="mb-4 flex justify-between text-sm">
                 <button type="button" (click)="cancelChallenge()"
-                    class="text-brand-400 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer">
+                    class="max-lg:py-3 text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer">
                     Volver
                 </button>
                 <button type="button" (click)="resendCode()" [disabled]="resendIn() > 0"
-                    class="text-brand-400 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">
+                    class="max-lg:py-3 text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">
                     {{ resendIn() > 0 ? 'Reenviar código (' + resendIn() + 's)' : 'Reenviar código' }}
                 </button>
             </div>
@@ -38,11 +38,11 @@
     </form>
     } @else {
     <form [formGroup]="loginForm" (ngSubmit)="login()"
-        class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl p-8 flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 mt-6 lg:mt-0">
+        class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl max-lg:rounded-2xl p-8 max-lg:p-5 max-lg:sm:p-8 flex flex-col shadow-2xl max-lg:shadow-xl border border-slate-200 dark:border-slate-700">
 
         <fieldset [disabled]="isLoading()">
 
-            <h2 class="text-gray-900 dark:text-slate-100 text-lg mb-4 font-medium title-font">Iniciar sesión</h2>
+            <h2 class="text-gray-900 dark:text-slate-100 text-lg mb-4 max-lg:landscape:mb-0 font-medium title-font max-lg:landscape:sr-only">Iniciar sesión</h2>
 
             <app-ui-form-field [controlName]="'username'" [label]="'Usuario o correo'">
                 <app-ui-input formControlName="username" [id]="'username'" [placeholder]="'Usuario o correo'" [control]="username" [large]="true"></app-ui-input>
@@ -61,7 +61,7 @@
 
             <div class="mb-4 text-right">
                 <a routerLink="/forgot-password"
-                    class="text-sm text-brand-400 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer">
+                    class="inline-block max-lg:py-3 max-lg:-my-1 text-sm text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer">
                     ¿Olvidaste tu contraseña?
                 </a>
             </div>

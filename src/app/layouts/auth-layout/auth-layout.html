@@ -1,17 +1,20 @@
-﻿<div class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-display">
+﻿<div class="relative min-h-screen max-lg:min-h-dvh flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-display">
 
-    <header class="w-full px-8 py-6 flex justify-between items-center">
+    <!-- Phone/tablet portrait: brand masthead behind header + hero; the form card overlaps its lower edge. -->
+    <div class="lg:hidden landscape:hidden absolute inset-x-0 top-0 h-52 sm:h-56 bg-brand dark:bg-brand-800 rounded-b-4xl" aria-hidden="true"></div>
+
+    <header class="relative z-10 w-full px-8 py-6 max-lg:px-5 max-lg:py-4 max-lg:landscape:py-2 flex justify-between items-center">
         <div class="flex items-center gap-2">
-            <div class="w-8 h-8 bg-brand rounded flex items-center justify-center">
-                <span class="text-white font-bold text-xl">S</span>
+            <div class="w-8 h-8 bg-brand max-lg:portrait:bg-white rounded flex items-center justify-center">
+                <span class="text-white max-lg:portrait:text-brand font-bold text-xl">S</span>
             </div>
-            <span class="text-lg sm:text-xl font-bold tracking-tight text-brand dark:text-white truncate sm:whitespace-normal">
+            <span class="text-lg sm:text-xl font-bold tracking-tight text-brand max-lg:portrait:text-white dark:text-white truncate sm:whitespace-normal">
                 SIGPRO<span class="font-light opacity-70 ml-2 hidden sm:inline">SISTEMA INTEGRAL DE GESTIÓN DE PRODUCCIÓN</span>
             </span>
         </div>
     </header>
 
-    <main class="grow flex items-center justify-center px-4 sm:px-6 py-8 lg:py-0 relative">
+    <main class="relative z-10 grow flex items-center justify-center px-4 sm:px-6 py-8 max-lg:py-4 max-lg:landscape:py-2 max-lg:portrait:items-start max-lg:portrait:pt-2 lg:py-0 relative">
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute top-1/4 -left-20 w-60 h-60 sm:w-96 sm:h-96 bg-brand-50 dark:bg-brand-900/20 rounded-full blur-3xl">
             </div>
@@ -19,12 +22,12 @@
             </div>
         </div>
 
-        <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center relative z-10">
+        <div class="max-w-6xl w-full grid grid-cols-1 max-lg:landscape:grid-cols-2 lg:grid-cols-2 gap-6 max-lg:gap-4 lg:gap-12 items-center relative z-10">
 
-            <div class="flex flex-col items-center text-center pt-2 lg:items-start lg:text-left lg:self-start lg:pt-8">
-                <h1 class="text-3xl lg:text-5xl font-extrabold text-brand dark:text-slate-300 mb-2 lg:mb-4 leading-tight">
-                    Bienvenido a<br>SIGPRO<br>
-                    <app-ui-animated-text class="text-5xl lg:text-7xl font-klik text-black dark:text-white uppercase" text="REYMON" />
+            <div class="flex flex-col items-center text-center pt-2 max-lg:pt-0 max-lg:landscape:items-start max-lg:landscape:text-left lg:items-start lg:text-left lg:self-start lg:pt-8">
+                <h1 class="text-3xl max-lg:text-lg max-lg:sm:text-xl max-lg:font-bold lg:text-5xl font-extrabold text-brand max-lg:portrait:text-white dark:text-slate-300 max-lg:portrait:dark:text-white mb-2 max-lg:mb-0 lg:mb-4 leading-tight">
+                    Bienvenido a<br class="max-lg:hidden"> SIGPRO<br>
+                    <app-ui-animated-text class="text-5xl max-lg:text-4xl max-lg:landscape:text-5xl lg:text-7xl font-klik text-black max-lg:portrait:text-white dark:text-white uppercase" text="REYMON" />
                 </h1>
 
             </div>
@@ -36,7 +39,7 @@
         </div>
     </main>
 
-    <footer class="w-full py-4 sm:py-6 px-4 sm:px-8 border-t border-slate-200 dark:border-slate-800">
+    <footer class="w-full py-4 sm:py-6 max-lg:py-3 max-lg:landscape:py-2 px-4 sm:px-8 border-t border-slate-200 dark:border-slate-800">
         <div class="max-w-6xl mx-auto flex justify-center sm:justify-end">
             <p class="text-xs text-slate-400">© {{ currentYear }} SIGPRO</p>
         </div>
