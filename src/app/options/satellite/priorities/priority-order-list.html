@@ -75,7 +75,7 @@
                   </div>
                 } @else if (details().get(item.order.documentId); as detail) {
                   <div class="max-h-[60vh] overflow-auto p-2">
-                    <app-production-orders-table [readOnly]="true" [productionOrder]="detail"></app-production-orders-table>
+                    <app-production-orders-table [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"></app-production-orders-table>
                   </div>
                 }
               </section>

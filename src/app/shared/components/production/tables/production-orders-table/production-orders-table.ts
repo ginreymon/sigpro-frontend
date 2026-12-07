@@ -1,4 +1,4 @@
-import { Component, ContentChildren, EventEmitter, inject, Input, Output, QueryList, TemplateRef, ViewChild } from '@angular/core';
+import { Component, ContentChildren, EventEmitter, inject, Input, Output, QueryList, signal, TemplateRef, ViewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ProductionOrder } from '../../../../../models/production/production-order';
 import { ColorRowDetail } from '../../../../../models/production/color-row-detail';
@@ -43,6 +43,91 @@ export class ProductionOrdersTable {
 
   ngAfterContentInit(): void {
     this.templates.forEach((t) => this.templateMap.set(t.name, t.template));
+  }
+
+  // Opt-in: shows the standard/transposed switch and enables cell/row/column selection.
+  @Input() allowTranspose = false;
+  protected readonly transposed = signal(false);
+  // Selected cells as `${color}|${columnKey}`; independent of orientation, so it survives the switch.
+  protected readonly selection = signal<ReadonlySet<string>>(new Set());
+
+  protected sizeKey = (size: string) => `s:${size}`;
+  protected customKey = (col: ProductionTableCustomColumn) => `c:${col.templateName}`;
+  private cellKey = (color: string, columnKey: string) => `${color}|${columnKey}`;
+
+  private get columnKeys(): string[] {
+    return [
+      ...(this.hideSizeColumns ? [] : this.sizes.map(this.sizeKey)),
+      ...this.customColumns.map(this.customKey),
+    ];
+  }
+
+  protected get selectedCount(): number {
+    const sel = this.selection();
+    let n = 0;
+    for (const c of this.filteredSkuColors) for (const k of this.columnKeys) if (sel.has(this.cellKey(c.color, k))) n++;
+    return n;
+  }
+
+  private toggleKeys(keys: string[]): void {
+    const next = new Set(this.selection());
+    const allOn = keys.every((k) => next.has(k));
+    keys.forEach((k) => (allOn ? next.delete(k) : next.add(k)));
+    this.selection.set(next);
+  }
+
+  protected toggleCell(event: Event, color: string, columnKey: string): void {
+    if (!this.allowTranspose) return;
+    // Let action buttons (selectSKU) handle their own click.
+    if ((event.target as HTMLElement).closest('button')) return;
+    event.preventDefault();
+    this.toggleKeys([this.cellKey(color, columnKey)]);
+  }
+
+  protected toggleRow(color: string): void {
+    if (this.allowTranspose) this.toggleKeys(this.columnKeys.map((k) => this.cellKey(color, k)));
+  }
+
+  protected toggleColumn(columnKey: string): void {
+    if (this.allowTranspose) this.toggleKeys(this.filteredSkuColors.map((c) => this.cellKey(c.color, columnKey)));
+  }
+
+  protected clearSelection(): void {
+    this.selection.set(new Set());
+  }
+
+  protected isCellSelected(color: string, columnKey: string): boolean {
+    return this.selection().has(this.cellKey(color, columnKey));
+  }
+
+  protected isRowSelected(color: string): boolean {
+    return this.columnKeys.length > 0 && this.columnKeys.every((k) => this.isCellSelected(color, k));
+  }
+
+  protected isColumnSelected(columnKey: string): boolean {
+    const colors = this.filteredSkuColors;
+    return colors.length > 0 && colors.every((c) => this.isCellSelected(c.color, columnKey));
+  }
+
+  protected cellCls(color: string, columnKey: string): string {
+    if (!this.allowTranspose) return '';
+    return 'cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-300 '
+      + (this.isCellSelected(color, columnKey)
+        ? 'bg-brand-50 dark:bg-brand-900/40 shadow-[inset_0_0_0_1px_var(--color-brand-300)]'
+        : 'hover:bg-brand-50/60 dark:hover:bg-brand-900/20');
+  }
+
+  protected headerCls(selected: boolean): string {
+    if (!this.allowTranspose) return '';
+    return 'cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-300 '
+      + (selected ? '!bg-brand-100 !text-brand-700 dark:!bg-brand-800 dark:!text-brand-100' : 'hover:!bg-brand-50 dark:hover:!bg-brand-900/30');
+  }
+
+  protected segCls(active: boolean): string {
+    return 'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium outline-none transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-brand-300 '
+      + (active
+        ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-brand-100'
+        : 'text-gray-600 hover:text-gray-900 dark:text-slate-300 dark:hover:text-white');
   }
 
   private selectedColors = new Set<string>();
@@ -144,6 +229,7 @@ export class ProductionOrdersTable {
   @Input()
   set productionOrder(po: ProductionOrder | null) {
     this._productionOrder = po;
+    this.selection.set(new Set());
     this.recomputeMatrix();
   }
 
