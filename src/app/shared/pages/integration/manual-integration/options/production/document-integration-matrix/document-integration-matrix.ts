@@ -9,6 +9,7 @@ import { SkuDetail } from '../../../../../../../models/production/sku-detail';
 import { buildColorSizeMatrix } from '../../../../../../components/production/tables/production-orders-table/color-size-matrix';
 import { isRealSku, pendingRecords, pickRecordsCovering, quantityToIntegrate, recordUnits, skuCellState } from '../integration-state';
 import { CELL_STATE_CLASSES, CELL_STATE_LABELS, SkuCellState } from '../../../../../../elements/ui-sku-cell/sku-cell-style';
+import { TABLE_FRAME, TABLE_HEAD_CELL, TABLE_HEAD_ROW } from '../../../../../../components/table/table-head-style';
 import { UiSkuCell } from '../../../../../../elements/ui-sku-cell/ui-sku-cell';
 import { IntegrationErpStatus } from '../../../components/integration-erp-status/integration-erp-status';
 import { IntegrationQuantityInput } from '../../../components/integration-quantity-input/integration-quantity-input';
@@ -46,6 +47,10 @@ export class DocumentIntegrationMatrix implements OnInit {
   readonly submitted = input(false);
   // Display only (e.g. the detail of a sent submission): no cell can be picked and nothing is integrated.
   readonly readOnly = input(false);
+
+  protected readonly headCell = TABLE_HEAD_CELL;
+  protected readonly headRow = TABLE_HEAD_ROW;
+  protected readonly frame = TABLE_FRAME;
 
   // `open` and `complete` are not listed in the legend; their cells keep their own look.
   protected readonly legend = (Object.keys(CELL_STATE_LABELS) as SkuCellState[])

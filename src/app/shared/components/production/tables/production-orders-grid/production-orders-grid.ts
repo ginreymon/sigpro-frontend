@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { TABLE_FRAME, TABLE_HEAD, TABLE_HEAD_CELL, TABLE_HEAD_ROW } from '../../../table/table-head-style';
 import { UiSkuCell } from '../../../../elements/ui-sku-cell/ui-sku-cell';
 import { CELL_STATE_LABELS } from '../../../../elements/ui-sku-cell/sku-cell-style';
 import { skuProductionState } from '../../../../../common/functions/sku-state';
@@ -18,6 +19,10 @@ import { HeaderLabel } from './header-label';
   templateUrl: './production-orders-grid.html',
 })
 export class ProductionOrdersGrid extends ProductionOrdersTable {
+  protected readonly headCell = TABLE_HEAD_CELL;
+  protected readonly headRow = TABLE_HEAD_ROW;
+  protected readonly headBg = TABLE_HEAD.bg;
+  protected readonly frame = TABLE_FRAME;
   protected readonly skuState = skuProductionState;
 
   protected skuLabel(sku: SkuDetail): string {

@@ -20,17 +20,17 @@ import { UiTooltipFixed } from '../../../../elements/ui-tooltip-fixed/ui-tooltip
 export class HeaderLabel {
   text = input.required<string>();
   tooltip = input<string | null>(null);
-  // plain: bold text for row/color headers; otherwise a pill for size/field headers.
+  // plain: body-size text for row/color headers; otherwise the compact header-cell type of the matrix.
   plain = input(false);
   align = input<'left' | 'center'>('center');
   // Enter / Space on the focused label (mouse clicks are handled by the parent header cell).
   activate = output<void>();
 
   protected cls = computed(() =>
-    'block min-w-14 max-w-28 lg:max-w-40 line-clamp-2 [overflow-wrap:anywhere] leading-tight text-gray-700 outline-none transition-colors '
-    + 'hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-300 dark:text-slate-200 dark:hover:text-brand-100 '
+    'block min-w-14 max-w-28 lg:max-w-40 line-clamp-2 [overflow-wrap:anywhere] leading-tight outline-none transition-colors '
+    + 'hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-300 dark:hover:text-brand-100 '
     + (this.align() === 'left' ? 'text-left ' : 'text-center ')
     + (this.plain()
-      ? 'rounded text-sm font-medium'
-      : 'rounded-2xl bg-gray-100 px-3 py-1 text-xs font-semibold dark:bg-slate-700'));
+      ? 'rounded text-sm font-medium text-gray-700 dark:text-slate-200'
+      : 'rounded text-xs font-semibold text-slate-600 dark:text-slate-300'));
 }

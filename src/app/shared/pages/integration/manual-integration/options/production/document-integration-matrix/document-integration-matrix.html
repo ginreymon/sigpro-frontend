@@ -52,15 +52,15 @@
       }
     </div>
 
-    <div class="overflow-x-auto rounded-md border border-slate-200">
+    <div class="overflow-x-auto" [class]="frame">
       <table class="w-full text-xs text-left border-collapse">
-        <thead class="bg-slate-100 text-slate-600">
+        <thead [class]="headRow">
           <tr>
-            <th class="px-2 py-1.5 font-semibold">Color</th>
+            <th [class]="headCell">Color</th>
             @for (size of m.sizes; track size) {
-              <th class="px-2 py-1.5 font-semibold text-center">{{ size }}</th>
+              <th class="text-center" [class]="headCell">{{ size }}</th>
             }
-            <th class="px-2 py-1.5 font-semibold text-right">Comp / Ord</th>
+            <th class="text-right" [class]="headCell">Comp / Ord</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-200">
