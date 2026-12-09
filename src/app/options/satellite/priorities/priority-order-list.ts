@@ -40,7 +40,7 @@ export class PriorityOrderList {
   private injector = inject(Injector);
   private orderService = inject(ProductionOrderService);
 
-  satelliteId = input.required<string>(); // opaque id token, decoded by the service
+  satelliteId = input.required<string>(); // opaque public id (UUID) from the URL path
 
   readonly orders = signal<SatelliteOrder[]>([]); // full priority sequence, index 0 = priority 1
   readonly loading = signal(false);
