@@ -35,5 +35,6 @@ export const componentMap: Record<string, ComponentLoader> = {
   'integration/siesa-outbound': () => import('../options/integration/siesa-outbound/siesa-outbound').then((m) => m.SiesaOutbound),
   'integration/manual-integration': () => import('../shared/pages/integration/manual-integration/manual-integration').then((m) => m.ManualIntegration),
   'satellites/priorities': () => import('../options/satellite/priorities/priorities').then((m) => m.Priorities),
+  'satellites/order-detail': () => import('../options/satellite/order-detail/satellite-order-detail').then((m) => m.SatelliteOrderDetail),
   'satellites/reference-status': () => import('../options/satellite/reference-status/reference-status').then((m) => m.ReferenceStatus),
 };
