@@ -42,7 +42,8 @@
         @for (item of visible(); track item.order.documentId; let i = $index) {
           <div
             role="listitem"
-            class="relative will-change-transform"
+            [attr.data-order-id]="item.order.documentId"
+            class="relative scroll-mt-2 will-change-transform"
             [class.z-20]="drag()?.id === item.order.documentId"
             [style.transform]="drag()?.id === item.order.documentId ? 'translateY(' + offsetOf(item.order.documentId) + 'px)' : null">
             @if (!search() && indicator(i) === 'top') {
@@ -75,7 +76,7 @@
                   </div>
                 } @else if (details().get(item.order.documentId); as detail) {
                   <div class="max-h-[60vh] overflow-auto p-2">
-                    <app-production-orders-table [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"></app-production-orders-table>
+                    <app-production-orders-grid [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"></app-production-orders-grid>
                   </div>
                 }
               </section>

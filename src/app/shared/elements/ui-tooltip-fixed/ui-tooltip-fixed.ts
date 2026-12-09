@@ -11,7 +11,7 @@ export class UiTooltipFixed extends TooltipBase {
   protected fixedStyle: Record<string, string> = {};
   protected visible = false;
 
-  protected onEnter(event: MouseEvent): void {
+  protected onEnter(event: Event): void {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     this.fixedStyle = this.computeFixedStyle(rect);
     this.visible = true;

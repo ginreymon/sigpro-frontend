@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild, WritableSignal } from '@angular/core';
+import { Component, DestroyRef, Injector, afterNextRender, ElementRef, computed, effect, inject, input, signal, untracked, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
@@ -7,7 +7,7 @@ import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 import { DialogService } from '../../../services/common/dialog-service';
 import { SatelliteOrder, SatelliteOrderService, matchesSatelliteOrder } from '../../../services/satellite/satellite-order-service';
 import { ProductionOrder } from '../../../models/production/production-order';
-import { ProductionOrdersTable } from '../../../shared/components/production/tables/production-orders-table/production-orders-table';
+import { ProductionOrdersGrid } from '../../../shared/components/production/tables/production-orders-grid/production-orders-grid';
 import { ProductionOrderService } from '../../../services/production/production-order-service';
 import { PriorityOrderCard } from './priority-order-card';
 
@@ -24,7 +24,7 @@ const SCROLL_STEP = 14;
 
 @Component({
   selector: 'app-priority-order-list',
-  imports: [Searcher, PriorityOrderCard, ProductionOrdersTable, UiButton, UiIcon],
+  imports: [Searcher, PriorityOrderCard, ProductionOrdersGrid, UiButton, UiIcon],
   templateUrl: './priority-order-list.html',
   host: { class: 'flex h-full min-h-0 flex-col' },
   styles: `
@@ -37,6 +37,7 @@ export class PriorityOrderList {
   private service = inject(SatelliteOrderService);
   private dialog = inject(DialogService);
   private destroyRef = inject(DestroyRef);
+  private injector = inject(Injector);
   private orderService = inject(ProductionOrderService);
 
   satelliteId = input.required<number>();
@@ -284,6 +285,20 @@ export class PriorityOrderList {
     }
     this.expandedId.set(id);
     if (!this.details().has(id)) this.loadDetail(order);
+    afterNextRender(() => this.focusCard(id), { injector: this.injector }); // after the panel renders and the previous one collapses
+  }
+
+  // Bring the opened card to the top of the scroller (unless already near it) and move focus to it.
+  private focusCard(id: string): void {
+    const scroller = this.scroller();
+    const item = this.list()?.nativeElement.querySelector<HTMLElement>(`[data-order-id="${CSS.escape(id)}"]`);
+    if (!scroller || !item) return;
+    const offset = item.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (offset < 0 || offset > scroller.clientHeight / 4) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      item.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
+    item.querySelector<HTMLElement>('[aria-expanded]')?.focus({ preventScroll: true });
   }
 
   loadDetail(order: ProductionOrder): void {

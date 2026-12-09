@@ -1,4 +1,4 @@
-<div class="relative inline-block" (mouseenter)="onEnter($event)" (mouseleave)="onLeave()">
+<div class="relative inline-block" (mouseenter)="onEnter($event)" (mouseleave)="onLeave()" (focusin)="onEnter($event)" (focusout)="onLeave()">
     <ng-content></ng-content>
     @if (message && visible) {
     <div [style]="fixedStyle" [class]="gapPadding" [class.pointer-events-none]="!interactive">
