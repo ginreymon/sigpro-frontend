@@ -1,0 +1,11 @@
+<button type="button"
+  class="relative mx-auto block size-11 sm:size-12 shrink-0 rounded border font-semibold tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-300"
+  [class]="classes()" [class.pointer-events-none]="!interactive()" [tabindex]="interactive() ? 0 : -1"
+  [attr.aria-label]="label() || null" [attr.title]="label() || null"
+  [attr.aria-pressed]="selectable() ? selected() : null" (click)="interactive() && activate.emit()">
+  <svg class="pointer-events-none absolute inset-0 size-full opacity-40" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" y1="100" x2="100" y2="0" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" />
+  </svg>
+  <span class="absolute left-0.5 top-0.5 text-sm leading-none">{{ top() }}</span>
+  <span class="absolute bottom-0.5 right-0.5 text-sm leading-none">{{ ordered() }}</span>
+</button>

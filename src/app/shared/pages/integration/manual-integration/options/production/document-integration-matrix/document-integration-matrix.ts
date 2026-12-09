@@ -8,13 +8,8 @@ import { ProductionOrder } from '../../../../../../../models/production/producti
 import { SkuDetail } from '../../../../../../../models/production/sku-detail';
 import { buildColorSizeMatrix } from '../../../../../../components/production/tables/production-orders-table/color-size-matrix';
 import { isRealSku, pendingRecords, pickRecordsCovering, quantityToIntegrate, recordUnits, skuCellState } from '../integration-state';
-import {
-  CELL_SELECTED_CLASSES,
-  CELL_SELECTED_PARTIAL_CLASSES,
-  CELL_STATE_CLASSES,
-  CELL_STATE_LABELS,
-  SkuCellState,
-} from '../../../components/integration-cell-style';
+import { CELL_STATE_CLASSES, CELL_STATE_LABELS, SkuCellState } from '../../../../../../elements/ui-sku-cell/sku-cell-style';
+import { UiSkuCell } from '../../../../../../elements/ui-sku-cell/ui-sku-cell';
 import { IntegrationErpStatus } from '../../../components/integration-erp-status/integration-erp-status';
 import { IntegrationQuantityInput } from '../../../components/integration-quantity-input/integration-quantity-input';
 import { IntegrationTimeInputs, SelectionSummary } from '../../../components/integration-time-inputs/integration-time-inputs';
@@ -26,7 +21,7 @@ export type IntegrationMode = 'matrix' | 'single';
 // produced. Same pivot as ProductionOrdersTable (buildColorSizeMatrix).
 @Component({
   selector: 'app-document-integration-matrix',
-  imports: [IntegrationErpStatus, IntegrationQuantityInput, IntegrationTimeInputs, UiIcon],
+  imports: [IntegrationErpStatus, IntegrationQuantityInput, IntegrationTimeInputs, UiIcon, UiSkuCell],
   templateUrl: './document-integration-matrix.html',
 })
 export class DocumentIntegrationMatrix implements OnInit {
@@ -219,12 +214,6 @@ export class DocumentIntegrationMatrix implements OnInit {
 
   protected isBulkSelectState(state: SkuCellState): boolean {
     return state === 'ready' || state === 'partial';
-  }
-
-  protected cellClasses(sku: SkuDetail): string {
-    if (!this.isSelectable(sku)) return CELL_STATE_CLASSES[this.state(sku)];
-    if (!this.isSelected(sku)) return `${CELL_STATE_CLASSES[this.state(sku)]} cursor-pointer`;
-    return this.state(sku) === 'partial' ? CELL_SELECTED_PARTIAL_CLASSES : CELL_SELECTED_CLASSES;
   }
 
   // Quantity the cell adds to the next integration (never negative).

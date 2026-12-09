@@ -1,5 +1,5 @@
-// Labels and looks of the selector cells of the integrate modal, shared by every origin (the Confección
-// matrix cells and the Estampación OP selector), so each origin option stays independent of the others.
+// Labels and looks of the SKU cells, shared by the integration matrix and the production orders grid,
+// so a color always means the same state in both.
 
 // Matrix cell state, from the SKU quantities of the integration endpoint (recordedQuantity,
 // integratedQuantity, tepProcessedAndComplete). "To integrate" = recorded - integrated:
@@ -27,14 +27,14 @@ export const CELL_STATE_LABELS: Record<SkuCellState, string> = {
 
 // Tailwind classes of each matrix cell (background, text and border). Intent colors come from ButtonBase.
 export const CELL_STATE_CLASSES: Record<SkuCellState, string> = {
-  integrated: 'bg-green-100 text-green-700 border-green-500',
+  integrated: 'bg-green-100 text-green-700 border-green-500 dark:bg-green-900/40 dark:text-green-300 dark:border-green-600',
   ready:
-    'bg-brand-100 border-brand-300 cursor-pointer duration-200 font-semibold hover:bg-brand-200 hover:text-brand-900',
-  complete: 'text-gray-600 border-transparent hover:bg-gray-100',
-  open: 'text-gray-700 bg-gray-200 border-transparent hover:bg-gray-300',
-  partial: 'text-red-700 bg-red-100 border-red-300 hover:bg-red-200',
-  warning: 'text-amber-700 bg-amber-100 border-amber-300',
-  none: 'bg-transparent text-slate-500 border-slate-300',
+    'bg-brand-100 border-brand-300 cursor-pointer duration-200 font-semibold hover:bg-brand-200 hover:text-brand-900 dark:bg-brand-900/40 dark:border-brand-700 dark:text-brand-100',
+  complete: 'text-gray-600 border-transparent hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800',
+  open: 'text-gray-700 bg-gray-200 border-transparent hover:bg-gray-300 dark:bg-slate-700 dark:text-slate-100',
+  partial: 'text-red-700 bg-red-100 border-red-300 hover:bg-red-200 dark:bg-red-900/40 dark:text-red-300 dark:border-red-700',
+  warning: 'text-amber-700 bg-amber-100 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700',
+  none: 'bg-transparent text-slate-500 border-slate-300 dark:text-slate-400 dark:border-slate-600',
 };
 
 // Replaces the `ready` look once the user picked the cell.

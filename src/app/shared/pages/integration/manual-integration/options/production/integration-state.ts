@@ -1,10 +1,8 @@
 import { SkuDetail, SkuRecord } from '../../../../../../models/production/sku-detail';
-import { SkuCellState } from '../../components/integration-cell-style';
+import { isRealSku, producedUnits } from '../../../../../../common/functions/sku-state';
+import { SkuCellState } from '../../../../../elements/ui-sku-cell/sku-cell-style';
 
-// Placeholder cells (emptySize) have no real SKU: skuRowId 0 and no itemId.
-export function isRealSku(sku: SkuDetail): boolean {
-  return sku.skuRowId !== 0 || !!sku.itemId;
-}
+export { isRealSku };
 
 export function pendingRecords(sku: SkuDetail): SkuRecord[] {
   return (sku.records ?? []).filter((record) => !record.tep_processed);
@@ -69,11 +67,6 @@ export function pickRecordsCovering(records: SkuRecord[], quantity: number): num
     }
   }
   return sum >= quantity ? ids : [];
-}
-
-// Completed + rejected + scrap units of the SKU.
-export function producedUnits(sku: SkuDetail): number {
-  return Number(sku.completedQty) + Number(sku.rejectedQty) + Number(sku.wasteQty);
 }
 
 // After integrating, the integrated total becomes the recorded one, so it is compared with the ordered

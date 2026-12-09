@@ -237,20 +237,7 @@
                             {{ size.size }}
                         </span>
 
-                        @if(!readOnly && size.skuRowId != 0){
-                        <app-ui-table-button [intent]="getButtonIntent(size)" (onClick)="selectSKU(productionOrder.documentType, productionOrder.documentNumber, size.skuRowId)">
-                            @if(getButtonIntent(size) === 'danger'){
-                                {{ getProducedQty(size) }} / {{ size.orderedQty }}
-                            } @else {
-                                {{ size.orderedQty }}
-                            }
-                        </app-ui-table-button>
-                        }
-                        @if(readOnly && hasRealSku(size)){
-                        <span class="text-gray-700 px-6 w-16 inline-flex justify-center items-center rounded-full font-semibold py-1">
-                            {{ size.orderedQty }}
-                        </span>
-                        }
+                        <ng-container *ngTemplateOutlet="sizeCell; context: { $implicit: size }"></ng-container>
                     </div>
                     }
 
@@ -301,21 +288,10 @@
 
 
     <ng-template #sizeCell let-size>
-        @if(!readOnly && size.skuRowId != 0){
-        <app-ui-table-button [intent]="getButtonIntent(size)" (onClick)="selectSKU(productionOrder.documentType, productionOrder.documentNumber, size.skuRowId)">
-            @if(getButtonIntent(size) === 'danger'){
-                {{ getProducedQty(size) }} / {{ size.orderedQty }}
-            } @else {
-                {{ size.orderedQty }}
-            }
-        </app-ui-table-button>
-        }
-        @if(readOnly && hasRealSku(size)){
-        <app-ui-tooltip [message]="`${getProducedQty(size)} / ${size.orderedQty}`">
-            <span class="text-gray-700 px-6 w-16 inline-flex justify-center items-center rounded-full font-semibold py-1">
-                {{ size.orderedQty }}
-            </span>
-        </app-ui-tooltip>
+        @if(hasRealSku(size)){
+        <app-ui-sku-cell [state]="skuState(size)" [top]="getProducedQty(size)" [ordered]="size.orderedQty" [label]="skuLabel(size)"
+            [actionable]="!readOnly && size.skuRowId != 0"
+            (activate)="selectSKU(productionOrder.documentType, productionOrder.documentNumber, size.skuRowId)"></app-ui-sku-cell>
         }
     </ng-template>
 
