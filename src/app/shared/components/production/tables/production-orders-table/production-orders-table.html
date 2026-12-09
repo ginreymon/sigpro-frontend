@@ -4,16 +4,16 @@
     @if(allowTranspose){
     <div class="hidden md:flex shrink-0 items-center justify-between gap-3 pb-2">
         <div role="group" aria-label="Orientación de la tabla" class="inline-flex gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-slate-800">
-            <app-ui-tooltip-fixed message="Vista estándar: colores en filas, tallas en columnas">
+            <app-ui-tooltip-fixed message="Vista por colores: colores en filas, tallas en columnas.">
                 <button type="button" [class]="segCls(!transposed())" [attr.aria-pressed]="!transposed()" (click)="transposed.set(false)">
                     <app-ui-icon [iconName]="'tableRows'" [class]="'w-4 h-4'"></app-ui-icon>
-                    Estándar
+                    Colores
                 </button>
             </app-ui-tooltip-fixed>
-            <app-ui-tooltip-fixed message="Vista transpuesta: tallas en filas, colores en columnas">
+            <app-ui-tooltip-fixed message="Vista por tallas: tallas en filas, colores en columnas.">
                 <button type="button" [class]="segCls(transposed())" [attr.aria-pressed]="transposed()" (click)="transposed.set(true)">
                     <app-ui-icon [iconName]="'tableTransposed'" [class]="'w-4 h-4'"></app-ui-icon>
-                    Transpuesta
+                    Tallas
                 </button>
             </app-ui-tooltip-fixed>
         </div>
