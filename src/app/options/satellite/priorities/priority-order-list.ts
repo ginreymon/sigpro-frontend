@@ -40,7 +40,7 @@ export class PriorityOrderList {
   private injector = inject(Injector);
   private orderService = inject(ProductionOrderService);
 
-  satelliteId = input.required<number>();
+  satelliteId = input.required<string>(); // opaque id token, decoded by the service
 
   readonly orders = signal<SatelliteOrder[]>([]); // full priority sequence, index 0 = priority 1
   readonly loading = signal(false);
@@ -95,7 +95,7 @@ export class PriorityOrderList {
     });
   }
 
-  load(id = this.satelliteId()): void {
+  load(id: string = this.satelliteId()): void {
     this.loadSub?.unsubscribe();
     this.loading.set(true);
     this.failed.set(false);

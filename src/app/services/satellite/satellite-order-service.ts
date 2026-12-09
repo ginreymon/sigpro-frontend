@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
-import { delay, map, Observable, of, tap } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { delay, map, Observable, of, switchMap, tap } from 'rxjs';
+import { IdTokenService } from '../core/id-token-service';
 import { ProductionOrder } from '../../models/production/production-order';
 
 export interface SatelliteOrder {
@@ -41,7 +42,18 @@ export function matchesSatelliteOrder({ order }: SatelliteOrder, query: string):
  */
 @Injectable({ providedIn: 'root' })
 export class SatelliteOrderService {
-  getPriorityOrders(satelliteId: number): Observable<SatelliteOrder[]> {
+  private idTokens = inject(IdTokenService);
+
+  // The URL carries an opaque token; the mock logic below needs the numeric id, so it is decoded first.
+  private withId<T>(token: string, run: (id: number) => Observable<T>): Observable<T> {
+    return this.idTokens.decodeOne('satellite', token).pipe(switchMap(run));
+  }
+
+  getPriorityOrders(satelliteToken: string): Observable<SatelliteOrder[]> {
+    return this.withId(satelliteToken, (satelliteId) => this.mockPriorityOrders(satelliteId));
+  }
+
+  private mockPriorityOrders(satelliteId: number): Observable<SatelliteOrder[]> {
     return of(null).pipe(
       delay(400),
       map(() => {
@@ -56,29 +68,29 @@ export class SatelliteOrderService {
     );
   }
 
-  savePriorities(satelliteId: number, orderedIds: string[]): Observable<void> {
+  savePriorities(satelliteToken: string, orderedIds: string[]): Observable<void> {
+    return this.withId(satelliteToken, (satelliteId) => this.mockSave(satelliteId, orderedIds, 300));
+  }
+
+  private mockSave(satelliteId: number, orderedIds: string[], ms: number): Observable<void> {
     return of(null).pipe(
-      delay(300),
+      delay(ms),
       tap(() => localStorage.setItem(storageKey(satelliteId), JSON.stringify(orderedIds))),
       map(() => undefined),
     );
   }
 
   // Mock of the "send priorities" endpoint: replace with the backend call when it exists.
-  sendPriorities(satelliteId: number, orderedIds: string[]): Observable<void> {
-    return of(null).pipe(
-      delay(900),
-      tap(() => localStorage.setItem(storageKey(satelliteId), JSON.stringify(orderedIds))),
-      map(() => undefined),
-    );
+  sendPriorities(satelliteToken: string, orderedIds: string[]): Observable<void> {
+    return this.withId(satelliteToken, (satelliteId) => this.mockSave(satelliteId, orderedIds, 900));
   }
 
   // Mock of the "send supplies to satellite" endpoint: replace with the backend call when it exists.
-  sendSupplies(satelliteId: number, orderId: string): Observable<void> {
-    return of(null).pipe(
+  sendSupplies(satelliteToken: string, orderId: string): Observable<void> {
+    return this.withId(satelliteToken, () => of(null).pipe(
       delay(900),
       map(() => undefined),
-    );
+    ));
   }
 
   private readSaved(satelliteId: number): string[] | null {

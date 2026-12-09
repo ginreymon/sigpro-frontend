@@ -12,7 +12,7 @@
         @if (selected(); as satellite) {
           <div class="min-w-0 max-w-full">
             <h1 class="truncate text-xl font-semibold text-gray-800 sm:text-3xl" [title]="satellite.name">{{ satellite.name }}</h1>
-            <p class="text-sm tabular-nums text-slate-600">ID {{ satellite.id }} · {{ total(satellite) | number: '1.0-0' }} OP asignadas</p>
+            <p class="text-sm tabular-nums text-slate-600">ID {{ satellite.satelliteId }} · {{ total(satellite) | number: '1.0-0' }} OP asignadas</p>
           </div>
         }
       </div>
@@ -20,7 +20,9 @@
       @if (selected(); as satellite) {
         <app-priority-order-list [satelliteId]="satellite.id"></app-priority-order-list>
       } @else {
-        <p class="py-10 text-center text-sm text-slate-500">No se encontró el satélite {{ selectedId() }}.</p>
+        @if (!resolving() && satellites().length > 0) {
+          <p class="py-10 text-center text-sm text-slate-500">No se encontró el satélite.</p>
+        }
       }
     </div>
   </app-work-space-layout>
