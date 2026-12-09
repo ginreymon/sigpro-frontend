@@ -24,6 +24,13 @@ export class ProductionOrderService {
     return this.http.get<any>(`${this.path}/production-orders/${detail ? 'detail/' : ''}`, { params });
   }
 
+  // Same payload as getOrder(po, true), scoped to a satellite (opaque public UUID from the route).
+  getSatelliteOrderDetail(publicId: string, docType: string, docNumber: number): Observable<any> {
+    return this.http.get<any>(
+      `${environment.BASE_API_URL}/satellites/${publicId}/production-orders/${docType}/${docNumber}/`,
+    );
+  }
+
   getSkuDetail(docType: string, docNumber: number, skuRowId: number, idPlan?: number): Observable<SkuTaskDetail> {
     let params = new HttpParams()
       .set('type', docType)
