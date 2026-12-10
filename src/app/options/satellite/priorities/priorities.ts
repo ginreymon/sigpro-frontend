@@ -18,14 +18,17 @@ export interface StatusDef {
   icon: string;
   tone: string; // tinted icon background + text (full literal classes so Tailwind detects them)
   bar: string; // share-bar fill color
+  text: string; // status text color, shared by the summary bar KPIs
 }
 
 export const STATUSES: StatusDef[] = [
-  { key: 'to_send', label: 'Por enviar', icon: 'upload', tone: 'bg-slate-100 text-slate-600', bar: 'bg-slate-400' },
-  { key: 'in_confection', label: 'En confección', icon: 'gears', tone: 'bg-brand-50 text-brand-700', bar: 'bg-brand-500' },
-  { key: 'to_pick_up', label: 'Por recoger', icon: 'truck', tone: 'bg-amber-50 text-amber-700', bar: 'bg-amber-500' },
-  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-green-50 text-green-700', bar: 'bg-green-500' },
+  { key: 'to_send', label: 'Por enviar', icon: 'upload', tone: 'bg-red-50 text-red-700', bar: 'bg-red-500', text: 'text-red-700' },
+  { key: 'in_confection', label: 'En confección', icon: 'gears', tone: 'bg-green-50 text-green-700', bar: 'bg-green-500', text: 'text-green-700' },
+  { key: 'to_pick_up', label: 'Por recoger', icon: 'truck', tone: 'bg-blue-50 text-blue-700', bar: 'bg-blue-500', text: 'text-blue-700' },
+  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-orange-50 text-orange-700', bar: 'bg-orange-500', text: 'text-orange-700' },
 ];
+
+const STATUS = Object.fromEntries(STATUSES.map((s) => [s.key, s])) as Record<StatusDef['key'], StatusDef>;
 
 function matchesOrder(o: SatellitePriorityOrder, q: string): boolean {
   return `${o.document_type} ${o.document_number}`.toLowerCase().includes(q) || o.reference.toLowerCase().includes(q);
@@ -54,8 +57,8 @@ export class Priorities {
     return [
       { label: 'Satélites', value: shown.length, color: 'text-brand-600' },
       { label: 'Órdenes', value: sum('total'), color: 'text-slate-800' },
-      { label: 'En producción', value: sum('in_confection'), color: 'text-green-600' },
-      { label: 'Por recoger', value: sum('to_pick_up'), color: 'text-amber-700' },
+      { label: STATUS.in_confection.label, value: sum('in_confection'), color: STATUS.in_confection.text },
+      { label: STATUS.to_pick_up.label, value: sum('to_pick_up'), color: STATUS.to_pick_up.text },
     ];
   });
 
