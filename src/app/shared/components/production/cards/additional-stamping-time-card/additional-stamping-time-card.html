@@ -1,4 +1,4 @@
-<app-ui-option-card [obj]="item" [selected]="selected" (onToggle)="onToggle.emit()">
+<app-ui-option-card [obj]="item" [selected]="selected" [attr.title]="(selected ? 'Quitar selección del tiempo adicional ' : 'Seleccionar tiempo adicional ') + (item?.process ?? '')" (onToggle)="onToggle.emit()">
   <div class="flex items-center gap-3">
     <!-- Icon tile: same pattern as the other option cards -->
     <div class="w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 transition-colors duration-200"

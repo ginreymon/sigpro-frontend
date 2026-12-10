@@ -1,4 +1,4 @@
-<app-ui-option-card [obj]="item" [selected]="selected" (onToggle)="onToggle.emit()">
+<app-ui-option-card [obj]="item" [selected]="selected" [attr.title]="(selected ? 'Quitar selección de la referencia ' : 'Seleccionar referencia ') + item.reference_code" (onToggle)="onToggle.emit()">
   <div class="flex flex-col gap-2">
     <!-- Identity: reference + SAM -->
     <div class="flex items-start justify-between gap-2">

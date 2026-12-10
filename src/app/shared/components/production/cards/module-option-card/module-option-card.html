@@ -1,4 +1,7 @@
 <app-ui-option-card
+  [attr.title]="all
+    ? (selected ? 'Quitar selección de todos' : 'Seleccionar todos')
+    : (selected ? 'Quitar selección de ' : 'Seleccionar ') + label.toLowerCase() + ' ' + (mod?.number ?? '') + ' ' + (mod?.name ?? '')"
   (onToggle)="onToggle.emit()"
   [selected]="selected">
   <div class="relative flex flex-col gap-2" role="button" [attr.aria-pressed]="selected">

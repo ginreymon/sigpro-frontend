@@ -25,6 +25,7 @@
         @for (area of areas(); track area.routerLink) {
           <a
             [routerLink]="area.routerLink"
+            [attr.title]="'Ir a ' + (area.optionName | titlecase) + ' de ' + (area.name | titlecase)"
             class="group bg-white border border-slate-200 rounded-lg p-4 flex items-center gap-3 transition-colors duration-200 hover:border-brand-200 focus-visible:ring-2 focus-visible:ring-brand-200 outline-none cursor-pointer">
             <span class="w-12 h-12 bg-brand-50 border border-brand-100 rounded-lg flex items-center justify-center shrink-0">
               <app-ui-icon [iconName]="area.iconName" [class]="'w-6 h-6 text-brand-500'"></app-ui-icon>

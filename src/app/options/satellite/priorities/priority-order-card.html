@@ -28,6 +28,7 @@
     [attr.aria-expanded]="expanded()"
     [attr.aria-controls]="'order-panel-' + item().documentId"
     [attr.aria-label]="(expanded() ? 'Cerrar orden ' : 'Abrir orden ') + item().documentType + ' ' + item().documentNumber"
+    [attr.title]="(expanded() ? 'Cerrar el detalle de la orden ' : 'Ver el detalle de la orden ') + item().documentType + ' ' + item().documentNumber"
     (click)="toggle.emit()"
     (keydown.enter)="toggle.emit()"
     (keydown.space)="$event.preventDefault(); toggle.emit()">

@@ -7,6 +7,7 @@
   [class.outline-none]="clickable"
   [attr.aria-busy]="loading"
   [attr.aria-label]="label"
+  [attr.title]="clickable && !loading ? 'Ver detalle de ' + label : null"
   [attr.role]="clickable && !loading ? 'button' : null"
   [attr.tabindex]="clickable && !loading ? 0 : null"
   (click)="!loading && onClick()"

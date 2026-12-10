@@ -1,5 +1,6 @@
 <div
   class="h-full bg-white border border-gray-200 rounded-xl p-5 flex flex-col justify-between hover:shadow-md transition-shadow cursor-pointer"
+  [attr.title]="mod.module_id === 0 ? 'Ver resumen general' : 'Ver detalle de ' + unitLabel.toLowerCase() + ' ' + padNumber(mod.number) + ' ' + displayName"
   (click)="onClick()">
 
   <div class="flex justify-between items-start">
