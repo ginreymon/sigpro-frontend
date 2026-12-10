@@ -116,16 +116,19 @@
   --color-brand-800: #0b0145;
   --color-brand-900: #06002b;
 }
-/* Global scrollbar: slim, rounded, brand thumb on a transparent track. Applies to every scroll container. */
+/* Global scrollbar: slim, rounded, brand thumb on a subtle track. Applies to every scroll container.
+   Hover/active only step one shade lighter, so the brand hue stays recognizable in every state. */
 :root {
-  --scrollbar-thumb: var(--color-brand-300, #8a82ff);
+  --scrollbar-thumb: var(--color-brand-500, #180393);
   --scrollbar-thumb-hover: var(--color-brand-400, #4f45e6);
+  --scrollbar-track: rgb(15 23 42 / 0.05);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --scrollbar-thumb: var(--color-brand-300, #8a82ff);
-    --scrollbar-thumb-hover: var(--color-brand-200, #b0abff);
+    --scrollbar-thumb: var(--color-brand-400, #4f45e6);
+    --scrollbar-thumb-hover: var(--color-brand-300, #8a82ff);
+    --scrollbar-track: rgb(255 255 255 / 0.08);
   }
 }
 
@@ -136,7 +139,7 @@
 }
 
 *::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--scrollbar-track);
 }
 
 *::-webkit-scrollbar-thumb {
@@ -147,7 +150,8 @@
   transition: background-color 150ms ease;
 }
 
-*::-webkit-scrollbar-thumb:hover {
+*::-webkit-scrollbar-thumb:hover,
+*::-webkit-scrollbar-thumb:active {
   background-color: var(--scrollbar-thumb-hover);
 }
 
@@ -155,7 +159,7 @@
 @supports not selector(::-webkit-scrollbar) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) transparent;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
 }
 
