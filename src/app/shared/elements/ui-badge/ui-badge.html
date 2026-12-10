@@ -1,4 +1,4 @@
-<span [class]="'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium ' + badgeClass">
-  <span [class]="'w-2 h-2 rounded-full ' + dotClass"></span>
-  {{ displayText }}
+<span [class]="'inline-flex max-w-full shrink-0 items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ' + badgeClass" [attr.title]="displayText">
+  <span [class]="'w-2 h-2 shrink-0 rounded-full ' + dotClass"></span>
+  <span class="min-w-0 truncate">{{ displayText }}</span>
 </span>

@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { PageHeader } from '../../../shared/components/layout/page-header/page-header';
 import { CardGridState } from '../../../shared/components/layout/card-grid-state/card-grid-state';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
+import { EfficiencySummaryBar, SummaryKpi } from '../../../shared/components/production/widgets/efficiency-summary-bar/efficiency-summary-bar';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
 import { UiBadge } from '../../../shared/elements/ui-badge/ui-badge';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
@@ -20,10 +21,10 @@ export interface StatusDef {
 }
 
 export const STATUSES: StatusDef[] = [
-  { key: 'to_send', label: 'Por enviar', icon: 'upload', tone: 'bg-brand-50 text-brand-700', bar: 'bg-slate-400' },
-  { key: 'in_confection', label: 'En confección', icon: 'gears', tone: 'bg-brand-50 text-brand-700', bar: 'bg-brand-400' },
-  { key: 'to_pick_up', label: 'Por recoger', icon: 'truck', tone: 'bg-brand-50 text-brand-700', bar: 'bg-amber-500' },
-  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-brand-50 text-brand-700', bar: 'bg-green-500' },
+  { key: 'to_send', label: 'Por enviar', icon: 'upload', tone: 'bg-slate-100 text-slate-600', bar: 'bg-slate-400' },
+  { key: 'in_confection', label: 'En confección', icon: 'gears', tone: 'bg-brand-50 text-brand-700', bar: 'bg-brand-500' },
+  { key: 'to_pick_up', label: 'Por recoger', icon: 'truck', tone: 'bg-amber-50 text-amber-700', bar: 'bg-amber-500' },
+  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-green-50 text-green-700', bar: 'bg-green-500' },
 ];
 
 function matchesOrder(o: SatellitePriorityOrder, q: string): boolean {
@@ -33,7 +34,7 @@ function matchesOrder(o: SatellitePriorityOrder, q: string): boolean {
 /** Satellite cards, built from GET /satellites/priorities/. Each card links to `/satellites/priorities/:satelliteUuid`. */
 @Component({
   selector: 'app-priorities',
-  imports: [PanelLayout, PageHeader, CardGridState, Searcher, UiIcon, UiBadge, DecimalPipe, UpperCasePipe, RouterLink],
+  imports: [PanelLayout, EfficiencySummaryBar, PageHeader, CardGridState, Searcher, UiIcon, UiBadge, DecimalPipe, UpperCasePipe, RouterLink],
   templateUrl: './priorities.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -44,15 +45,19 @@ export class Priorities {
   readonly failed = signal(false);
   readonly query = signal('');
 
-  /** Header strip: overall totals from the response statistics. */
-  readonly summary = computed(() => [
-    { label: 'Satélites', value: this.satellites().length },
-    { label: 'Órdenes', value: this.stats().total },
-    { label: 'En confección', value: this.stats().in_confection },
-    { label: 'Por recoger', value: this.stats().to_pick_up },
-  ]);
-  private readonly stats = signal<SatelliteStatistics>({ to_send: 0, to_pick_up: 0, in_confection: 0, received: 0, total: 0 });
   readonly type = signal('');
+
+  /** KPIs of the satellites currently shown, so they follow the search and type filters. */
+  readonly kpis = computed<SummaryKpi[]>(() => {
+    const shown = this.visible();
+    const sum = (key: keyof SatelliteStatistics) => shown.reduce((acc, s) => acc + s.statistics[key], 0);
+    return [
+      { label: 'Satélites', value: shown.length, color: 'text-brand-600' },
+      { label: 'Órdenes', value: sum('total'), color: 'text-slate-800' },
+      { label: 'En producción', value: sum('in_confection'), color: 'text-green-600' },
+      { label: 'Por recoger', value: sum('to_pick_up'), color: 'text-amber-700' },
+    ];
+  });
 
   /** Distinct production order types across all satellites, for the type filter chips. */
   readonly types = computed(() => [...new Set(this.satellites().flatMap((s) => s.production_orders.map((o) => o.document_type)))].sort());
@@ -86,7 +91,6 @@ export class Priorities {
       .subscribe({
         next: (data) => {
           this.satellites.set(data.satellites);
-          this.stats.set(data.statistics);
           this.loading.set(false);
         },
         error: () => {
