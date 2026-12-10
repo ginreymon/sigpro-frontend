@@ -21,13 +21,13 @@
                 <label class="flex items-center gap-1 pl-1 pr-2.5">
                     <input type="number" min="0" step="1" placeholder="0" aria-label="Horas"
                         [formControl]="form.controls.h"
-                        class="w-12 h-full text-sm text-right bg-transparent focus:outline-none">
+                        class="w-12 h-full text-sm text-right bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 rounded">
                     <span class="text-xs text-slate-500">h</span>
                 </label>
                 <label class="flex items-center gap-1 pl-1 pr-2.5">
                     <input type="number" min="0" max="59" step="1" placeholder="0" aria-label="Minutos"
                         [formControl]="form.controls.m"
-                        class="w-12 h-full text-sm text-right bg-transparent focus:outline-none">
+                        class="w-12 h-full text-sm text-right bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 rounded">
                     <span class="text-xs text-slate-500">min</span>
                 </label>
             </div>

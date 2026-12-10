@@ -543,7 +543,8 @@ export class StampingAuditory extends BaseProductionOrderPage {
 
   onAuditQuantitySaved(row: AuditedColorQuantity): void {
     const order = this.productionOrder();
-    if (!order) return;
+    if (!order || this.checkInFlight) return;
+    this.checkInFlight = true;
 
     // CALANDRA: keep the typed meters as a draft while saving, so they survive a failed save (never shown as
     // confirmed); saveAuditRow clears the draft once the backend confirms.
@@ -553,6 +554,8 @@ export class StampingAuditory extends BaseProductionOrderPage {
     this.saveAuditRow(order, row)
       .pipe(finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }))
       .subscribe({
+        // The modal stays open on error so the typed quantity is not lost.
+        next: () => this.auditQuantityModal.close(),
         error: (err) => {
           this.dialogService.openToast('No se pudo guardar', this.firstApiError(err) ?? 'Error al guardar la auditoría.', 'fail');
         },

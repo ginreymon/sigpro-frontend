@@ -68,6 +68,7 @@ export abstract class BaseCrudPage<T extends BaseEntity> extends ActionsCrudPage
   }
 
   protected closeModelForm() {
+    this.dialogService.dirtyCheck = null;
     this.modelForm.reset();
     this.errorMessage.set(null);
     this.dialogService.closeModal();
@@ -75,10 +76,15 @@ export abstract class BaseCrudPage<T extends BaseEntity> extends ActionsCrudPage
 
   override prepareFormForAction(): void {
     this.initializeModelForm();
+    this.dialogService.dirtyCheck = () => this.modelForm?.dirty ?? false;
   }
 
+  // In-flight guard: blocks repeated submits (e.g. Enter key repeat) until the request ends.
+  private saving = false;
+
   protected submit(model?: Partial<T>, callback?: () => void, errorCallback?: (err: any) => void) {
-    if (!this.validateModelForm()) return;
+    if (this.saving || !this.validateModelForm()) return;
+    this.saving = true;
     this.loaderService.showLoader();
     const payload: Partial<T> = model ? model : this.modelForm.value;
 
@@ -88,7 +94,7 @@ export abstract class BaseCrudPage<T extends BaseEntity> extends ActionsCrudPage
       : this.crudService.create(payload);
 
     // Reload only on success: after an error nothing changed on the server.
-    request$.subscribe({
+    request$.pipe(finalize(() => (this.saving = false))).subscribe({
       next: () => {
         callback?.();
         this.closeModelForm();
@@ -132,9 +138,15 @@ export abstract class BaseCrudPage<T extends BaseEntity> extends ActionsCrudPage
     service
       .all(params)
       .pipe(finalize(() => this.wslService.end()))
-      .subscribe((entities) => {
-        if (filter) entities = entities.filter((e) => (e?.is_active ?? true) && !e?.is_deleted);
-        entitiesSignal.set(transform ? transform(entities) : entities);
+      .subscribe({
+        next: (entities) => {
+          if (filter) entities = entities.filter((e) => (e?.is_active ?? true) && !e?.is_deleted);
+          entitiesSignal.set(transform ? transform(entities) : entities);
+        },
+        error: () => {
+          entitiesSignal.set([]);
+          this.dialogService.openToast('Error', 'No se pudo cargar la lista. Intente nuevamente.', 'fail');
+        },
       });
   }
 }

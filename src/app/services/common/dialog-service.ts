@@ -53,6 +53,10 @@ export class DialogService implements IDialogService {
     this._confirmVisible.set(true);
   }
 
+  // Optional unsaved-changes check set by the page that owns the open form modal.
+  // ModalBase.close() asks it before discarding; null = close without asking.
+  dirtyCheck: (() => boolean) | null = null;
+
   openToast(title: string, message: string, iconName?: string, duration?: number) {
     this.closeAll();
     this.title = title;

@@ -2,7 +2,7 @@
   <div class="fixed inset-0 z-40" aria-hidden="true" (click)="closeMenu()"></div>
 }
 
-<aside [class]="'h-[calc(100vh-4rem)] w-64 bg-gray-900 text-gray-100 flex flex-col fixed top-16 left-0 transform z-50 -translate-x-full '+ (menuReady?'transition-transform duration-500 ease-out ':'')+ (showMenu ? 'translate-x-0' : '')">
+<aside [attr.inert]="showMenu ? null : ''" [class]="'h-[calc(100vh-4rem)] w-64 bg-gray-900 text-gray-100 flex flex-col fixed top-16 left-0 transform z-50 -translate-x-full '+ (menuReady?'transition-transform duration-500 ease-out ':'')+ (showMenu ? 'translate-x-0' : '')">
     <nav aria-label="Menú principal" (keydown.escape)="closeMenu()" class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2">
         @for(mod of modules; track mod){
         <div class="group">

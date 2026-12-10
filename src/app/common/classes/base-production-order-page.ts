@@ -1,4 +1,5 @@
-import { Directive, inject, OnInit, signal } from '@angular/core';
+import { DestroyRef, Directive, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
 import { finalize, forkJoin, Observable } from 'rxjs';
@@ -11,6 +12,7 @@ import { WorkSession } from '../../models/production/work-session';
 
 @Directive()
 export abstract class BaseProductionOrderPage implements OnInit {
+  private readonly pageDestroyRef = inject(DestroyRef);
   protected router = inject(Router);
   protected route = inject(ActivatedRoute);
   protected location = inject(Location);
@@ -34,7 +36,7 @@ export abstract class BaseProductionOrderPage implements OnInit {
 
   protected loadDocumentFromRoute(): void {
     this.productionOrder.set(null);
-    this.route.queryParams.subscribe(({ docType, docNumber }) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.pageDestroyRef)).subscribe(({ docType, docNumber }) => {
       this.beforeLoad();
       if (!docType || !docNumber) this.productionOrder.set(null);
       this.loadContext(docType || undefined, docNumber ? +docNumber : undefined);

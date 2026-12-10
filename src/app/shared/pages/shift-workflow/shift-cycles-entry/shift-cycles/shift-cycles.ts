@@ -354,6 +354,9 @@ export class ShiftCycles extends BaseProductionOrderPage {
       });
   }
 
+  // In-flight guard shared by the three save methods: ignores repeated submits until the request ends.
+  private saving = false;
+
   saveSKU(record: Partial<ProductionRecord>) {
     if (record.id) {
       this.updateRecord(record);
@@ -365,8 +368,11 @@ export class ShiftCycles extends BaseProductionOrderPage {
 
     const payload: Partial<ProductionRecord> = { ...record, work_session_activity: activityId };
 
+    if (this.saving) return;
+    this.saving = true;
     this.loaderService.showLoader();
     this.productionRecordService.create(payload)
+      .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: () => {
           this.shiftModals.openShiftHourlyRecord();
@@ -391,8 +397,11 @@ export class ShiftCycles extends BaseProductionOrderPage {
 
     const payload: Partial<StampingRecordModel> = { ...record, work_session_activity: activityId };
 
+    if (this.saving) return;
+    this.saving = true;
     this.loaderService.showLoader();
     this.stampingRecordService.create(payload)
+      .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: () => {
           this.shiftModals.closeStampingRecord();
@@ -415,8 +424,11 @@ export class ShiftCycles extends BaseProductionOrderPage {
       scrap_quantity: record.scrap_quantity,
     };
 
+    if (this.saving) return;
+    this.saving = true;
     this.loaderService.showLoader();
     this.productionRecordService.patch(id, payload)
+      .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: () => {
           this.shiftModals.openShiftHourlyRecord();

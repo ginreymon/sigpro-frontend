@@ -1,6 +1,7 @@
 import { UiModalBadge } from '../../../elements/ui-modal-badge/ui-modal-badge';
 import { ModalPurpose } from '../../../../common/const/modal-purpose';
-import { Component, Input, Signal } from '@angular/core';
+import { Component, Input, Signal, inject } from '@angular/core';
+import { LoaderService } from '../../../../services/common/loader-service';
 import { UiButton } from '../../../elements/ui-button/ui-button';
 import { UiCloseButton } from '../../../elements/ui-close-button/ui-close-button';
 import { ModalBase } from '../../../../common/classes/modal-base';
@@ -14,6 +15,7 @@ import { TitleCasePipe } from '@angular/common';
   styleUrl: './modal-layout.css',
 })
 export class ModalLayout extends ModalBase{
+  protected readonly loaderService = inject(LoaderService);
   private static nextId = 0;
   protected readonly titleId = `modal-title-${ModalLayout.nextId++}`;
   @Input() classNames: string | null = null;  

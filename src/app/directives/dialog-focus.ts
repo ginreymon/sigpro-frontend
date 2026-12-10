@@ -48,7 +48,7 @@ export class DialogFocus implements OnChanges, OnDestroy {
     if (event.shiftKey && (current === first || !this.host.nativeElement.contains(current))) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && current === last) {
+    } else if (!event.shiftKey && (current === last || !this.host.nativeElement.contains(current))) {
       event.preventDefault();
       first.focus();
     }
@@ -56,7 +56,7 @@ export class DialogFocus implements OnChanges, OnDestroy {
 
   private focusables(): HTMLElement[] {
     return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE))
-      .filter((el) => el.offsetParent !== null);
+      .filter((el) => el.getClientRects().length > 0);
   }
 
   private activate(): void {

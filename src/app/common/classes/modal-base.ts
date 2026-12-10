@@ -82,6 +82,7 @@ export abstract class ModalBase implements IDialogService {
   }
 
   close() {
+    if (this.dialogService.dirtyCheck?.() && !window.confirm('Hay cambios sin guardar. ¿Deseas descartarlos?')) return;
     this.localVisible.set(false);
     this.dialogService.closeModal();
     this.onCancel.emit();

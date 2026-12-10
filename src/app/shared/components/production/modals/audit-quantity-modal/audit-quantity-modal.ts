@@ -173,6 +173,6 @@ export class AuditQuantityModal {
       skuRowIds: data.skuRowIds,
       ...(this.isKg() ? { meters: Number(this.quantityForm.value[METERS_CONTROL]) } : {}),
     });
-    this.aqms.close();
+    // The parent closes the modal once the save succeeds, so a failed save keeps the typed quantity.
   }
 }

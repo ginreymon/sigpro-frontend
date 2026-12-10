@@ -48,7 +48,7 @@
       }
 
       @if(!hideAccept){
-      <app-ui-button title="Confirmar y guardar los cambios" [formId]="formId" [classNames]="'w-full sm:w-auto sm:min-w-24 font-semibold'" [type]="submit?'submit':'button'" [disabled]="acceptDisabled" (onClick)="accept()">
+      <app-ui-button title="Confirmar y guardar los cambios" [formId]="formId" [classNames]="'w-full sm:w-auto sm:min-w-24 font-semibold'" [type]="submit?'submit':'button'" [disabled]="acceptDisabled" [loading]="loaderService.loaderVisible()" (onClick)="accept()">
         {{ acceptLabel ?? 'Aceptar'}}
       </app-ui-button>
       }
