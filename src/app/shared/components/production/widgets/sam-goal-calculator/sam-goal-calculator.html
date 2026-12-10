@@ -9,7 +9,7 @@
         }
       </div>
       @if (samValue) {
-        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-semibold bg-green-100 text-green-700 shrink-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-sm font-semibold bg-success-soft text-success shrink-0">
           SAM {{ samValue }}
         </span>
       } @else {
@@ -23,7 +23,7 @@
         @for (field of fields; track field) {
           <button [title]="'Calcular a partir de ' + label[field]" type="button"
             class="px-2 py-1.5 text-sm font-medium rounded transition-colors"
-            [class]="mode() === field ? 'bg-white text-green-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'"
+            [class]="mode() === field ? 'bg-white text-success shadow-sm' : 'text-slate-500 hover:text-slate-700'"
             [attr.aria-pressed]="mode() === field"
             (click)="setMode(field)">
             {{ label[field] }}

@@ -1,5 +1,5 @@
 <!-- Trigger input -->
-<button title="Abrir el selector de fecha"
+<button title="Abrir el selector de fecha" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="invalid && id ? id + '-error' : null"
   type="button"
   (click)="open()"
   [class]="'h-8 w-full px-3 text-sm rounded-md border outline-none transition-all duration-200 flex items-center gap-2 text-left '

@@ -61,7 +61,7 @@
                 } @else if (detailFailed().has(item.documentId)) {
                   <div class="flex flex-col items-center gap-2 py-6 text-sm text-slate-600 dark:text-slate-300">
                     <p>No se pudo cargar la orden.</p>
-                    <button title="Reintentar la carga del detalle de la orden" type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200 dark:text-brand-100" (click)="loadDetail(item)">Reintentar</button>
+                    <button title="Reintentar la carga del detalle de la orden" type="button" class="btn-link" (click)="loadDetail(item)">Reintentar</button>
                   </div>
                 } @else if (details().get(item.documentId); as detail) {
                   <div class="max-h-[60vh] overflow-auto p-2">

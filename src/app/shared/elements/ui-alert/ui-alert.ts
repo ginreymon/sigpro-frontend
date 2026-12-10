@@ -18,14 +18,14 @@ export class UiAlert {
 
   private readonly _intents: Record<UiAlertIntent, { classes: string; icon: string; closeClass: string }> = {
     error: {
-      classes: 'text-red-700 bg-red-100 border-red-200',
+      classes: 'text-danger bg-danger-soft border-red-200',
       icon: 'triangleExclamation',
-      closeClass: 'border-red-700 text-red-700 hover:bg-red-200',
+      closeClass: 'border-red-700 text-danger hover:bg-red-200',
     },
     success: {
-      classes: 'text-green-700 bg-green-100 border-green-200',
+      classes: 'text-success bg-success-soft border-green-200',
       icon: 'check',
-      closeClass: 'border-green-700 text-green-700 hover:bg-green-200',
+      closeClass: 'border-green-700 text-success hover:bg-green-200',
     },
   };
 

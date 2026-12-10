@@ -97,7 +97,7 @@
                     </div>
                 } @else if(simulationError() || !simulation()){
                     <div class="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm">
-                        <span class="flex items-center gap-2 text-red-700">
+                        <span class="flex items-center gap-2 text-danger">
                             <app-ui-icon [iconName]="'triangleExclamation'" class="h-4 w-4 shrink-0"></app-ui-icon>
                             <span>{{ simulationError() ?? 'No se pudo calcular la eficiencia.' }} No es posible confirmar.</span>
                         </span>
@@ -163,7 +163,7 @@
                             <span class="inline-block h-4 w-4 rounded-full border-2 border-slate-300 border-t-brand animate-spin" aria-label="Calculando"></span>
                         }
                         @case('error'){
-                            <span class="flex items-center gap-2 text-sm text-red-700">
+                            <span class="flex items-center gap-2 text-sm text-danger">
                                 No se pudo calcular
                                 <app-ui-button title="Reintentar la simulación de duración" [intent]="'action'" (onClick)="requestSimulation()">Reintentar</app-ui-button>
                             </span>
@@ -179,7 +179,7 @@
                             </span>
                         }
                         @default {
-                            <span class="text-xl font-semibold tabular-nums text-green-700">{{ simulation()!.efficiency!.toFixed(2) }} %</span>
+                            <span class="text-xl font-semibold tabular-nums text-success">{{ simulation()!.efficiency!.toFixed(2) }} %</span>
                         }
                     }
                 </div>

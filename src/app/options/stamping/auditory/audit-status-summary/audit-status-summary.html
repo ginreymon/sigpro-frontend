@@ -23,7 +23,7 @@
           @if (stacked()) { <span [class]="labelClass()">Auditado</span> }
           <span
             class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium tabular-nums"
-            [class]="auditedPercent() === 100 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
+            [class]="auditedPercent() === 100 ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'"
             [attr.aria-label]="'Cantidad auditada: ' + auditedPercent() + '%'">
             <span class="relative h-1.5 w-10 rounded-full bg-black/10 overflow-hidden" aria-hidden="true">
               <span class="absolute inset-y-0 left-0 rounded-full bg-current" [style.width.%]="auditedPercent()"></span>

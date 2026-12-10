@@ -6,8 +6,8 @@ export interface OriginBadge {
 // Clases completas (no armadas por partes) para que Tailwind las detecte.
 const ORIGIN_BADGES: OriginBadge[] = [
   { text: 'text-brand-700', dot: 'bg-brand-500' },
-  { text: 'text-green-700', dot: 'bg-green-500' },
-  { text: 'text-amber-700', dot: 'bg-amber-500' },
+  { text: 'text-success', dot: 'bg-green-500' },
+  { text: 'text-warning', dot: 'bg-amber-500' },
   { text: 'text-sky-700', dot: 'bg-sky-500' },
   { text: 'text-purple-700', dot: 'bg-purple-500' },
   { text: 'text-rose-700', dot: 'bg-rose-500' },

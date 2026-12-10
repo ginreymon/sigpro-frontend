@@ -22,8 +22,8 @@ export interface StatusDef {
 }
 
 export const STATUSES: StatusDef[] = [
-  { key: 'to_send', label: 'Por enviar', icon: 'upload', tone: 'bg-red-50 text-red-700', bar: 'bg-red-500', text: 'text-red-700' },
-  { key: 'in_confection', label: 'En confección', icon: 'gears', tone: 'bg-green-50 text-green-700', bar: 'bg-green-500', text: 'text-green-700' },
+  { key: 'to_send', label: 'Por enviar', icon: 'upload', tone: 'bg-red-50 text-danger', bar: 'bg-red-500', text: 'text-danger' },
+  { key: 'in_confection', label: 'En confección', icon: 'gears', tone: 'bg-green-50 text-success', bar: 'bg-green-500', text: 'text-success' },
   { key: 'to_pick_up', label: 'Por recoger', icon: 'truck', tone: 'bg-blue-50 text-blue-700', bar: 'bg-blue-500', text: 'text-blue-700' },
   { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-orange-50 text-orange-700', bar: 'bg-orange-500', text: 'text-orange-700' },
 ];

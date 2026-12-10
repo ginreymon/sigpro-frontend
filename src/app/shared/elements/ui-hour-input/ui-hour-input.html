@@ -1,7 +1,7 @@
 <div class="relative flex-1">
   <input
     [id]="id"
-    [name]="id"
+    [name]="id" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="invalid && id ? id + '-error' : null"
     [max]="max()"
     [min]="min()"
     type="text"
@@ -25,7 +25,7 @@
       ${className}
     `"
   />
-  <span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-white px-2 text-[10px] uppercase tracking-wider text-brand-400 font-bold">
+  <span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-white px-2 text-xs uppercase tracking-wider text-brand-400 font-bold">
     {{ title() }}
   </span>
 </div>

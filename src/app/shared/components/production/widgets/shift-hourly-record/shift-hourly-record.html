@@ -30,9 +30,9 @@
       <div class="w-full border-t border-slate-200 pt-3 flex flex-col gap-1">
         @if (currentBreak()?.custom_reason) {
           <p class="text-xs text-slate-500">Razón</p>
-          <p class="text-sm font-medium text-orange-600">{{ currentBreak()?.custom_reason }}</p>
+          <p class="text-sm font-medium text-paused">{{ currentBreak()?.custom_reason }}</p>
         } @else {
-          <p class="text-sm font-semibold text-orange-600">{{ currentBreak()?.name }}</p>
+          <p class="text-sm font-semibold text-paused">{{ currentBreak()?.name }}</p>
           @if (currentBreak()?.duration_seconds) {
             <p class="text-xs text-slate-500">
               {{ currentBreak()!.duration_seconds! * 1000 | date:'mm:ss':'UTC' }} min

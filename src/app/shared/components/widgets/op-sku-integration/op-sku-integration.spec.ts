@@ -54,7 +54,7 @@ describe('OpSkuIntegration', () => {
     expect(text).toContain('Integrado · 1');
     expect(text).toContain('Por integrar · 1');
     const cells = element.querySelectorAll('tbody td button');
-    expect(cells[0].className).toContain('bg-green-100'); // integrated
+    expect(cells[0].className).toContain('bg-success-soft'); // integrated
     expect(cells[1].className).toContain('bg-brand-100'); // ready to integrate
   });
 

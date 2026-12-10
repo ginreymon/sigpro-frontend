@@ -31,8 +31,8 @@ export abstract class ButtonBase {
     action: 'text-gray-700 bg-gray-200 hover:bg-gray-300',
     label: 'hover:bg-brand-200 hover:text-brand-900 text-brand-700 bg-brand-100',
     black: 'text-white bg-black hover:bg-gray-700',
-    warning: 'text-amber-700 bg-amber-100 hover:bg-amber-200',
-    danger: 'text-red-700 bg-red-100 hover:bg-red-200',
+    warning: 'text-warning bg-warning-soft hover:bg-amber-200',
+    danger: 'text-danger bg-danger-soft hover:bg-red-200',
   };
 
   get intents(): Record<string, string> {

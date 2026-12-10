@@ -9,10 +9,10 @@ export interface ModalPurposeConfig {
 
 export const MODAL_PURPOSES: Record<ModalPurpose, ModalPurposeConfig> = {
   create: { label: 'Nuevo', tone: 'bg-brand-50 text-brand-700' },
-  edit: { label: 'Editar', tone: 'bg-amber-50 text-amber-700' },
-  update: { label: 'Actualizar', tone: 'bg-amber-50 text-amber-700' },
+  edit: { label: 'Editar', tone: 'bg-amber-50 text-warning' },
+  update: { label: 'Actualizar', tone: 'bg-amber-50 text-warning' },
   view: { label: 'Ver detalles', tone: 'bg-slate-100 text-slate-600' },
-  delete: { label: 'Eliminar', tone: 'bg-red-50 text-red-700' },
+  delete: { label: 'Eliminar', tone: 'bg-red-50 text-danger' },
   configure: { label: 'Configurar', tone: 'bg-brand-50 text-brand-700' },
   register: { label: 'Registrar', tone: 'bg-brand-50 text-brand-700' },
   confirm: { label: 'Confirmar', tone: 'bg-brand-50 text-brand-700' },

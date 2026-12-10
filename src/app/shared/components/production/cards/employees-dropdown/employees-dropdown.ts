@@ -30,9 +30,9 @@ export class EmployeesDropdown {
   }
 
   protected badgeClass(e: EmployeeSnapshot): string {
-    if (e.is_apprentice) return 'bg-red-100 text-red-600';
+    if (e.is_apprentice) return 'bg-danger-soft text-red-600';
     if (this.isWarning(e)) return 'bg-yellow-100 text-yellow-600';
-    return 'bg-green-100 text-green-600';
+    return 'bg-success-soft text-green-600';
   }
 
   protected weightClass(e: EmployeeSnapshot): string {

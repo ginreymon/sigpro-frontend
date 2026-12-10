@@ -1,5 +1,5 @@
 <div class="flex w-full">
-    <input [id]="id" [name]="id"
+    <input [id]="id" [name]="id" [attr.aria-invalid]="invalid || null" [attr.aria-describedby]="invalid && id ? id + '-error' : null"
         [class]="`w-full h-8 px-4 gap-2 border text-sm outline-none transition-all duration-200 focus:ring-2 ${hasAddon() ? 'rounded-l-md rounded-r-none' : 'rounded-md'} ${invalid?'border-red-500 focus:border-red-500 focus:ring-red-200':'border-gray-300 focus:border-brand-500 focus:ring-brand-200'} ${className}`"
         [placeholder]="placeholder" [value]="value" [type]="type()" [disabled]="disabled" (input)="handleInput($event)"
         (blur)="onTouched()" />

@@ -18,9 +18,9 @@ const POLL_MS = 60_000;
 const DIAGNOSTICS_OPTION = 'admin/system-diagnostics';
 
 const STATUS_VIEW: Record<ServiceStatus, { intent: BadgeIntent; label: string; headline: string; dot: string; soft: string; tint: string }> = {
-  ok: { intent: 'active', label: 'Operativo', headline: 'Sistema operativo', dot: 'bg-green-500', soft: 'bg-green-100', tint: 'bg-green-50 border-green-200' },
-  warn: { intent: 'warning', label: 'Degradado', headline: 'Sistema degradado', dot: 'bg-amber-500', soft: 'bg-amber-100', tint: 'bg-amber-50 border-amber-200' },
-  down: { intent: 'danger', label: 'Caído', headline: 'Sistema con fallas', dot: 'bg-red-500', soft: 'bg-red-100', tint: 'bg-red-50 border-red-200' },
+  ok: { intent: 'active', label: 'Operativo', headline: 'Sistema operativo', dot: 'bg-green-500', soft: 'bg-success-soft', tint: 'bg-green-50 border-green-200' },
+  warn: { intent: 'warning', label: 'Degradado', headline: 'Sistema degradado', dot: 'bg-amber-500', soft: 'bg-warning-soft', tint: 'bg-amber-50 border-amber-200' },
+  down: { intent: 'danger', label: 'Caído', headline: 'Sistema con fallas', dot: 'bg-red-500', soft: 'bg-danger-soft', tint: 'bg-red-50 border-red-200' },
   unknown: { intent: 'inactive', label: 'Sin datos', headline: 'Sin datos suficientes', dot: 'bg-gray-400', soft: 'bg-gray-100', tint: 'bg-slate-50 border-slate-200' },
 };
 

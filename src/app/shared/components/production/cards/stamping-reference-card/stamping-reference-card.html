@@ -6,7 +6,7 @@
         <app-ui-icon [iconName]="selected ? 'check' : 'tag'" [class]="'h-4 w-4 shrink-0 ' + (selected ? 'text-brand-500' : 'text-slate-500')"></app-ui-icon>
         <p class="truncate text-sm font-semibold text-slate-900" [title]="item.reference_code">{{ item.reference_code }}</p>
       </div>
-      <span class="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-green-700">SAM {{ item.sam }}</span>
+      <span class="shrink-0 rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold tabular-nums text-success">SAM {{ item.sam }}</span>
     </div>
 
     <!-- Context: machine type + pieces -->
@@ -28,7 +28,7 @@
         <p class="text-sm font-semibold tabular-nums text-slate-900">{{ item.tasks_per_hour | number:'1.0-0' }}</p>
       </div>
       @if (isInProgress) {
-        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium tabular-nums text-amber-700">Por completar · {{ item.pending_qty }}</span>
+        <span class="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium tabular-nums text-warning">Por completar · {{ item.pending_qty }}</span>
       }
     </div>
   </div>

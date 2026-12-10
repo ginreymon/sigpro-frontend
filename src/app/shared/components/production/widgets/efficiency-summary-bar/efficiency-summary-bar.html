@@ -4,29 +4,29 @@
       @if (!first) {
         <div class="w-px bg-gray-200"></div>
       }
-    <div class="flex-1 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
-      <span [attr.title]="kpi.label" class="text-[9px] font-semibold leading-tight whitespace-nowrap tracking-tight text-slate-500 uppercase lg:text-xs lg:tracking-widest">{{ kpi.label }}</span>
+    <div class="flex-1 min-w-0 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
+      <span [attr.title]="kpi.label" class="truncate max-w-full text-xs font-semibold leading-tight whitespace-nowrap tracking-tight text-slate-500 uppercase lg:text-xs lg:tracking-widest">{{ kpi.label }}</span>
       <span [class]="'text-sm font-bold leading-none tabular-nums lg:text-xl ' + (kpi.color ?? 'text-gray-800')">{{ kpi.value }}</span>
     </div>
     }
   } @else {
-  <div class="flex-1 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
-      <span class="text-[9px] font-semibold leading-tight whitespace-nowrap tracking-tight text-slate-500 uppercase lg:text-xs lg:tracking-widest">Eficiencia</span>
+  <div class="flex-1 min-w-0 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
+      <span class="truncate max-w-full text-xs font-semibold leading-tight whitespace-nowrap tracking-tight text-slate-500 uppercase lg:text-xs lg:tracking-widest">Eficiencia</span>
       <span [class]="'text-sm font-bold leading-none lg:text-xl ' + efficiencyColor()">
         {{ efficiency.toFixed(2) }}%
       </span>
     </div>
     <div class="w-px bg-gray-200"></div>
-    <div class="flex-1 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
-      <span class="text-[9px] font-semibold leading-tight whitespace-nowrap tracking-tight text-slate-500 uppercase lg:text-xs lg:tracking-widest">Completadas</span>
+    <div class="flex-1 min-w-0 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
+      <span class="truncate max-w-full text-xs font-semibold leading-tight whitespace-nowrap tracking-tight text-slate-500 uppercase lg:text-xs lg:tracking-widest">Completadas</span>
       <span [class]="'text-sm font-bold leading-none lg:text-xl ' + completedColor()">
         {{ completed }}
       </span>
     </div>
     @if (activeModules !== undefined) {
       <div class="w-px bg-gray-200"></div>
-      <div class="flex-1 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
-        <span class="text-[9px] font-semibold leading-tight whitespace-nowrap tracking-tight text-slate-500 uppercase lg:text-xs lg:tracking-widest">Módulos</span>
+      <div class="flex-1 min-w-0 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
+        <span class="truncate max-w-full text-xs font-semibold leading-tight whitespace-nowrap tracking-tight text-slate-500 uppercase lg:text-xs lg:tracking-widest">Módulos</span>
         <span [class]="'text-sm font-bold leading-none lg:text-xl ' + modulesColor()">
           {{ activeModules }}
         </span>

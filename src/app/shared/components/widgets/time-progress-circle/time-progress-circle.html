@@ -22,9 +22,9 @@
         
         @if(isPaused){
             @if(pauseCountdown()){
-                <span class="text-s font-semibold text-orange-600">{{ pauseCountdown() }}</span>
+                <span class="text-s font-semibold text-paused">{{ pauseCountdown() }}</span>
             } @else {
-                <span class="text-s font-semibold text-orange-600">Pausado</span>
+                <span class="text-s font-semibold text-paused">Pausado</span>
             }
         }
     </div>

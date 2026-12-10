@@ -13,7 +13,7 @@ import { DocumentIntegrationMatrix } from '../../../pages/integration/manual-int
     @if (loading()) {
       <p class="text-xs text-slate-500">Cargando SKUs…</p>
     } @else if (failed()) {
-      <p class="text-xs text-red-700">No se pudo cargar el detalle por SKU.</p>
+      <p class="text-xs text-danger">No se pudo cargar el detalle por SKU.</p>
     } @else if (document(); as doc) {
       <app-document-integration-matrix [document]="doc" [readOnly]="true"></app-document-integration-matrix>
     } @else {

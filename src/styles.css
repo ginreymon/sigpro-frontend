@@ -129,6 +129,17 @@
   --color-paused-soft: #ffedd5;
 }
 
+/* Text-style action button (retry, expand all): one look everywhere. Focus ring comes from the global :focus-visible rule. */
+@utility btn-link {
+  border-radius: 0.25rem;
+  font-weight: 500;
+  color: var(--color-brand-700);
+  cursor: pointer;
+  &:hover {
+    text-decoration-line: underline;
+  }
+}
+
 /* Touch screens (plant floor): minimum 44px hit area (WCAG 2.5.5 / PRODUCT.md). Desktop density is unchanged. */
 @media (pointer: coarse) {
   .touch-target {

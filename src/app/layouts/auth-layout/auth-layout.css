@@ -22,26 +22,26 @@
 
 @media (max-width: 1023px) and (prefers-color-scheme: dark) {
   :host ::ng-deep input {
-    background-color: var(--color-slate-900, #0f172a);
-    color: var(--color-slate-100, #f1f5f9);
-    border-color: var(--color-slate-600, #475569);
+    background-color: var(--color-slate-900);
+    color: var(--color-slate-100);
+    border-color: var(--color-slate-600);
     color-scheme: dark;
   }
   :host ::ng-deep input::placeholder {
-    color: var(--color-slate-400, #94a3b8);
+    color: var(--color-slate-400);
   }
   :host ::ng-deep input:focus {
     border-color: var(--color-brand-300);
   }
   :host ::ng-deep input:-webkit-autofill {
-    -webkit-text-fill-color: var(--color-slate-100, #f1f5f9);
-    box-shadow: 0 0 0 1000px var(--color-slate-900, #0f172a) inset;
+    -webkit-text-fill-color: var(--color-slate-100);
+    box-shadow: 0 0 0 1000px var(--color-slate-900) inset;
   }
   :host ::ng-deep label {
-    color: var(--color-slate-300, #cbd5e1);
+    color: var(--color-slate-300);
   }
   :host ::ng-deep small.text-red-500 {
-    color: var(--color-red-400, #f87171);
+    color: var(--color-red-400);
   }
 }
 

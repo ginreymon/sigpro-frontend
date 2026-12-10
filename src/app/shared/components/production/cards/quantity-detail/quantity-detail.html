@@ -30,7 +30,7 @@
     <p class="text-xs text-slate-500 py-2">Cargando registros…</p>
     } @else if(error()){
     <p class="text-xs text-red-600 py-2">No se pudieron cargar los registros.
-        <button title="Reintentar la carga del detalle" type="button" class="underline" (click)="load()">Reintentar</button></p>
+        <button title="Reintentar la carga del detalle" type="button" class="rounded font-medium underline" (click)="load()">Reintentar</button></p>
     } @else if(records.length){
     <ul class="flex flex-col gap-2 max-h-[30vh] overflow-y-auto">
         @for (r of records; track r.id) {
@@ -41,15 +41,15 @@
             </div>
             <dl class="mt-1.5 grid grid-cols-3 gap-2 text-center">
                 <div class="rounded bg-emerald-50 py-1">
-                    <dt class="text-[11px] text-emerald-700">Completadas</dt>
+                    <dt class="text-xs text-emerald-700">Completadas</dt>
                     <dd class="text-sm font-semibold text-emerald-800 tabular-nums">{{ r.completedQty }}</dd>
                 </div>
                 <div class="rounded bg-amber-50 py-1">
-                    <dt class="text-[11px] text-amber-700">Saldos</dt>
+                    <dt class="text-xs text-warning">Saldos</dt>
                     <dd class="text-sm font-semibold text-amber-800 tabular-nums">{{ r.rejectedQty }}</dd>
                 </div>
                 <div class="rounded bg-red-50 py-1">
-                    <dt class="text-[11px] text-red-700">Bajas</dt>
+                    <dt class="text-xs text-danger">Bajas</dt>
                     <dd class="text-sm font-semibold text-red-800 tabular-nums">{{ r.scrapQty }}</dd>
                 </div>
             </dl>

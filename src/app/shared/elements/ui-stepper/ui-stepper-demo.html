@@ -98,7 +98,7 @@
 
         <app-ui-step-content [active]="activeKey() === 'review'" label="Revisión">
           @if (done()) {
-            <p class="rounded-md bg-green-100 p-3 text-sm text-green-700">Formulario completado.</p>
+            <p class="rounded-md bg-success-soft p-3 text-sm text-success">Formulario completado.</p>
           } @else {
             <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               <dt class="text-slate-500">Código</dt><dd>{{ form.value.general?.code || '—' }}</dd>

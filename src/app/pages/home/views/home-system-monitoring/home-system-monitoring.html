@@ -55,8 +55,8 @@
     </div>
   } @else if (!summary()) {
     <div class="flex flex-wrap items-center gap-3 bg-red-50 border border-red-200 rounded-lg px-4 py-3" role="alert">
-      <app-ui-icon [iconName]="'triangleExclamation'" class="w-5 h-5 shrink-0 text-red-700"></app-ui-icon>
-      <p class="flex-1 min-w-48 text-sm text-red-700">
+      <app-ui-icon [iconName]="'triangleExclamation'" class="w-5 h-5 shrink-0 text-danger"></app-ui-icon>
+      <p class="flex-1 min-w-48 text-sm text-danger">
         No se pudo cargar el estado del sistema. Verifica tu conexión o tus permisos e intenta de nuevo.
       </p>
       <app-ui-button title="Reintentar la carga del estado del sistema" intent="danger" (onClick)="load()">Reintentar</app-ui-button>
@@ -81,7 +81,7 @@
           <p class="text-sm leading-5 text-slate-600">
             Actualizado {{ updatedAt() | date: 'HH:mm:ss' }} · se refresca cada minuto
             @if (failed()) {
-              · <span class="text-red-700 font-medium">no se pudo actualizar</span>
+              · <span class="text-danger font-medium">no se pudo actualizar</span>
             }
           </p>
         </div>
@@ -208,7 +208,7 @@
               <div class="w-10 h-10 border rounded-lg flex items-center justify-center shrink-0"
                 [class]="s.alerts.length ? 'bg-amber-50 border-amber-200' : 'bg-green-50 border-green-200'">
                 <app-ui-icon [iconName]="s.alerts.length ? 'triangleExclamation' : 'circleCheck'"
-                  [class]="s.alerts.length ? 'w-5 h-5 text-amber-700' : 'w-5 h-5 text-green-600'"></app-ui-icon>
+                  [class]="s.alerts.length ? 'w-5 h-5 text-warning' : 'w-5 h-5 text-green-600'"></app-ui-icon>
               </div>
               <h2 id="mon-alerts" class="flex-1 text-xs leading-4 font-semibold uppercase tracking-wide text-slate-500">Alertas</h2>
               @if (s.alerts.length) {
@@ -219,7 +219,7 @@
               <ul class="flex flex-col gap-2">
                 @for (a of s.alerts; track a.message) {
                   <li class="flex items-start gap-2 p-3 rounded-md text-sm text-gray-700" [class]="a.level === 'down' ? 'bg-red-50' : 'bg-amber-50'">
-                    <app-ui-icon [iconName]="'triangleExclamation'" class="w-4 h-4 mt-0.5 shrink-0" [class]="a.level === 'down' ? 'text-red-700' : 'text-amber-700'"></app-ui-icon>
+                    <app-ui-icon [iconName]="'triangleExclamation'" class="w-4 h-4 mt-0.5 shrink-0" [class]="a.level === 'down' ? 'text-danger' : 'text-warning'"></app-ui-icon>
                     {{ a.message }}
                   </li>
                 }
@@ -341,7 +341,7 @@
                           <td class="px-2 py-2 text-right tabular-nums">{{ r.count | number }}</td>
                           <td class="px-2 py-2 text-right tabular-nums">{{ r.avg_ms | number: '1.0-0' }}</td>
                           <td class="px-2 py-2 text-right tabular-nums">{{ r.p95_ms | number: '1.0-0' }}</td>
-                          <td class="px-1 py-2 text-right tabular-nums" [class.text-red-700]="r.errors" [class.font-medium]="r.errors">{{ r.errors }}</td>
+                          <td class="px-1 py-2 text-right tabular-nums" [class.text-danger]="r.errors" [class.font-medium]="r.errors">{{ r.errors }}</td>
                         </tr>
                       }
                     </tbody>

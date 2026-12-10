@@ -42,8 +42,8 @@ export class QuantityDetail implements OnChanges {
     const { completedQty, rejectedQty, wasteQty } = this.selectedSKU;
     return [
       { title: 'Completadas', data: completedQty ?? 0, tone: { bg: 'bg-emerald-50', label: 'text-emerald-700', value: 'text-emerald-800' } },
-      { title: 'Saldos', data: rejectedQty ?? 0, tone: Number(rejectedQty) > 0 ? { bg: 'bg-amber-50', label: 'text-amber-700', value: 'text-amber-800' } : idle },
-      { title: 'Bajas', data: wasteQty ?? 0, tone: Number(wasteQty) > 0 ? { bg: 'bg-red-50', label: 'text-red-700', value: 'text-red-800' } : idle },
+      { title: 'Saldos', data: rejectedQty ?? 0, tone: Number(rejectedQty) > 0 ? { bg: 'bg-amber-50', label: 'text-warning', value: 'text-amber-800' } : idle },
+      { title: 'Bajas', data: wasteQty ?? 0, tone: Number(wasteQty) > 0 ? { bg: 'bg-red-50', label: 'text-danger', value: 'text-red-800' } : idle },
     ];
   }
 
