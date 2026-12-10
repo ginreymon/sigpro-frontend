@@ -1,10 +1,13 @@
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { PageHeader } from '../../../shared/components/layout/page-header/page-header';
+import { CardGridState } from '../../../shared/components/layout/card-grid-state/card-grid-state';
+import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
-import { SatelliteStatistics, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
+import { SatellitePriorityOrder, SatelliteStatistics, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
 import { SatellitePrioritiesService } from '../../../services/satellite/satellite-priorities-service';
 
 export interface StatusDef {
@@ -22,10 +25,14 @@ export const STATUSES: StatusDef[] = [
   { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-brand-50 text-brand-700', bar: 'bg-green-500' },
 ];
 
+function matchesOrder(o: SatellitePriorityOrder, q: string): boolean {
+  return `${o.document_type} ${o.document_number}`.toLowerCase().includes(q) || o.reference.toLowerCase().includes(q);
+}
+
 /** Satellite cards, built from GET /satellites/priorities/. Each card links to `/satellites/priorities/:satelliteUuid`. */
 @Component({
   selector: 'app-priorities',
-  imports: [PanelLayout, UiIcon, DecimalPipe, RouterLink],
+  imports: [PanelLayout, PageHeader, CardGridState, Searcher, UiIcon, DecimalPipe, RouterLink],
   templateUrl: './priorities.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -34,6 +41,24 @@ export class Priorities {
   readonly satellites = signal<SatelliteSummary[]>([]);
   readonly loading = signal(true);
   readonly failed = signal(false);
+  readonly query = signal('');
+  readonly type = signal('');
+
+  /** Distinct production order types across all satellites, for the type filter chips. */
+  readonly types = computed(() => [...new Set(this.satellites().flatMap((s) => s.production_orders.map((o) => o.document_type)))].sort());
+
+  /** Filters combine with AND; the query matches the satellite name, order number or product reference. */
+  readonly visible = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const type = this.type();
+    if (!q && !type) return this.satellites();
+    return this.satellites().filter((s) => {
+      const orders = type ? s.production_orders.filter((o) => o.document_type === type) : s.production_orders;
+      if (!q) return orders.length > 0;
+      if (s.name.toLowerCase().includes(q)) return !type || orders.length > 0;
+      return orders.some((o) => matchesOrder(o, q));
+    });
+  });
 
   private service = inject(SatellitePrioritiesService);
   private destroyRef = inject(DestroyRef);
@@ -58,6 +83,10 @@ export class Priorities {
           this.loading.set(false);
         },
       });
+  }
+
+  toggleType(type: string): void {
+    this.type.update((current) => (current === type ? '' : type));
   }
 
   share(satellite: SatelliteSummary, key: StatusDef['key']): number {

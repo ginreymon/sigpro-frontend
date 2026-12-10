@@ -4,6 +4,8 @@ import { ProductivityService } from '../../../services/production/productivity-s
 import { ModuleEfficiencyStatus } from '../../../models/production/module-efficiency-status';
 import { computePlantaStats } from '../../../common/functions/planta-summary';
 import { EfficiencySummaryBar } from '../../../shared/components/production/widgets/efficiency-summary-bar/efficiency-summary-bar';
+import { PageHeader } from '../../../shared/components/layout/page-header/page-header';
+import { CardGridState } from '../../../shared/components/layout/card-grid-state/card-grid-state';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
 import { DateRangeForm } from '../../../shared/components/form-controls/date-range-form/date-range-form';
 import { ModuleEfficiencyCard } from '../../../shared/components/production/cards/module-efficiency-card/module-efficiency-card';
@@ -12,7 +14,7 @@ import { ModuleRangePanelBase } from '../../../common/classes/module-range-panel
 
 @Component({
   selector: 'app-module-panel',
-  imports: [ModuleDetailModal, EfficiencySummaryBar, PanelLayout, DateRangeForm, ModuleEfficiencyCard, RangeEfficiencyCard],
+  imports: [ModuleDetailModal, EfficiencySummaryBar, PanelLayout, PageHeader, CardGridState, DateRangeForm, ModuleEfficiencyCard, RangeEfficiencyCard],
   templateUrl: './module-panel.html',
 })
 export class ModulePanel extends ModuleRangePanelBase {
