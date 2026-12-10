@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { SatelliteOrder } from '../../../services/satellite/satellite-order-service';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
@@ -7,6 +7,7 @@ import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
   selector: 'app-priority-order-card',
   imports: [DatePipe, UiIcon],
   templateUrl: './priority-order-card.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
 })
 export class PriorityOrderCard {

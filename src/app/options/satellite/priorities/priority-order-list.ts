@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Injector, afterNextRender, ElementRef, computed, effect, inject, input, signal, untracked, viewChild, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, ElementRef, computed, effect, inject, input, signal, untracked, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
@@ -6,6 +6,7 @@ import { UiButton } from '../../../shared/elements/ui-button/ui-button';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 import { DialogService } from '../../../services/common/dialog-service';
 import { SatelliteOrder, SatelliteOrderService, matchesSatelliteOrder } from '../../../services/satellite/satellite-order-service';
+import { SatellitePriorityOrder, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
 import { ProductionOrder } from '../../../models/production/production-order';
 import { ProductionOrdersGrid } from '../../../shared/components/production/tables/production-orders-grid/production-orders-grid';
 import { ProductionOrderService } from '../../../services/production/production-order-service';
@@ -26,6 +27,7 @@ const SCROLL_STEP = 14;
   selector: 'app-priority-order-list',
   imports: [Searcher, PriorityOrderCard, ProductionOrdersGrid, UiButton, UiIcon],
   templateUrl: './priority-order-list.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex h-full min-h-0 flex-col' },
   styles: `
     @keyframes panel-in { from { opacity: 0; transform: translateY(-6px); } }
@@ -40,11 +42,10 @@ export class PriorityOrderList {
   private injector = inject(Injector);
   private orderService = inject(ProductionOrderService);
 
-  satelliteId = input.required<string>(); // opaque public id (UUID) from the URL path
+  satellite = input.required<SatelliteSummary>(); // already loaded by the page; its orders seed the sequence
+  private satelliteId = computed(() => this.satellite().public_id); // external UUID
 
   readonly orders = signal<SatelliteOrder[]>([]); // full priority sequence, index 0 = priority 1
-  readonly loading = signal(false);
-  readonly failed = signal(false);
   readonly saving = signal(false);
   readonly search = signal('');
   readonly drag = signal<DragState | null>(null);
@@ -56,7 +57,7 @@ export class PriorityOrderList {
 
   // Priority each card will have if dropped at the current slot; equals the saved ranks when idle.
   readonly rankOf = computed(() => {
-    const ids = this.orders().map((o) => o.order.documentId);
+    const ids = this.orders().map((o) => o.documentId);
     const id = this.dragId();
     const over = this.overIndex();
     if (id !== null && over !== null) {
@@ -72,22 +73,20 @@ export class PriorityOrderList {
     return q ? this.orders().filter((o) => matchesSatelliteOrder(o, q)) : this.orders();
   });
   // Reordering a filtered view would hide the real sequence, so it is only allowed on the full list.
-  readonly canDrag = computed(() => !this.search() && !this.saving() && !this.loading());
+  readonly canDrag = computed(() => !this.search() && !this.saving());
 
   private list = viewChild<ElementRef<HTMLElement>>('list');
   private scrollBox = viewChild<ElementRef<HTMLElement>>('scroller'); // the only scrollable area of the view
-  private loadSub?: Subscription;
   private saveSub?: Subscription;
   private lastY = 0;
   private rafId = 0;
 
   constructor() {
     effect(() => {
-      const id = this.satelliteId();
-      untracked(() => this.load(id));
+      const { public_id, production_orders } = this.satellite();
+      untracked(() => this.reset(public_id, production_orders));
     });
     inject(DestroyRef).onDestroy(() => {
-      this.loadSub?.unsubscribe();
       this.saveSub?.unsubscribe();
       this.sendSub?.unsubscribe();
       this.detailSubs.forEach((s) => s.unsubscribe());
@@ -95,23 +94,10 @@ export class PriorityOrderList {
     });
   }
 
-  load(id: string = this.satelliteId()): void {
-    this.loadSub?.unsubscribe();
-    this.loading.set(true);
-    this.failed.set(false);
-    this.orders.set([]);
+  private reset(publicId: string, apiOrders: SatellitePriorityOrder[]): void {
+    this.orders.set(this.service.sequence(publicId, apiOrders));
     this.search.set('');
     this.resetAccordion();
-    this.loadSub = this.service.getPriorityOrders(id).subscribe({
-      next: (list) => {
-        this.orders.set(list);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.failed.set(true);
-        this.loading.set(false);
-      },
-    });
   }
 
   onSearch(value: string): void {
@@ -138,7 +124,7 @@ export class PriorityOrderList {
     e.preventDefault();
     this.expandedId.set(null); // an open panel would distort the drag slots
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    const from = this.orders().findIndex((o) => o.order.documentId === id);
+    const from = this.orders().findIndex((o) => o.documentId === id);
     this.lastY = e.clientY;
     this.drag.set({ id, from, startY: e.clientY, startScroll: this.scroller()?.scrollTop ?? 0, dy: 0 });
     this.overIndex.set(from);
@@ -172,7 +158,7 @@ export class PriorityOrderList {
     const step = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
     if (!step || !this.canDrag()) return;
     e.preventDefault();
-    const from = this.orders().findIndex((o) => o.order.documentId === id);
+    const from = this.orders().findIndex((o) => o.documentId === id);
     this.move(from, from + step);
   }
 
@@ -220,13 +206,13 @@ export class PriorityOrderList {
     next.splice(to, 0, moved);
 
     this.orders.set(next); // numbers are derived from the index, so they always stay 1..N without gaps
-    this.announcement.set(`${moved.order.documentType} ${moved.order.documentNumber} movida a la prioridad ${to + 1} de ${next.length}`);
+    this.announcement.set(`${moved.documentType} ${moved.documentNumber} movida a la prioridad ${to + 1} de ${next.length}`);
     this.persist(previous, next);
   }
 
   // Submit the current sequence; success is announced only after the service confirms it.
   readonly sending = signal(false);
-  readonly canSend = computed(() => !this.sending() && !this.saving() && !this.loading() && !this.failed() && this.orders().length > 0);
+  readonly canSend = computed(() => !this.sending() && !this.saving() && this.orders().length > 0);
   private sendSub?: Subscription;
 
   send(): void {
@@ -235,7 +221,7 @@ export class PriorityOrderList {
     this.sendSub = this.service
       .sendPriorities(
         this.satelliteId(),
-        this.orders().map((o) => o.order.documentId),
+        this.orders().map((o) => o.documentId),
       )
       .subscribe({
         next: () => {
@@ -277,7 +263,7 @@ export class PriorityOrderList {
   readonly detailFailed = signal<ReadonlySet<string>>(new Set());
   private detailSubs = new Map<string, Subscription>(); // in-flight request per order: blocks duplicates
 
-  toggle({ order }: SatelliteOrder): void {
+  toggle(order: SatelliteOrder): void {
     const id = order.documentId;
     if (this.expandedId() === id) {
       this.expandedId.set(null); // cached data stays for the next open
@@ -301,7 +287,7 @@ export class PriorityOrderList {
     item.querySelector<HTMLElement>('[aria-expanded]')?.focus({ preventScroll: true });
   }
 
-  loadDetail(order: ProductionOrder): void {
+  loadDetail(order: SatelliteOrder): void {
     const id = order.documentId;
     if (this.detailSubs.has(id)) return;
     this.setFlag(this.detailLoading, id, true);
@@ -352,7 +338,7 @@ export class PriorityOrderList {
     this.saveSub = this.service
       .savePriorities(
         this.satelliteId(),
-        next.map((o) => o.order.documentId),
+        next.map((o) => o.documentId),
       )
       .subscribe({
         next: () => {

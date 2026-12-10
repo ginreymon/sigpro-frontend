@@ -5,7 +5,7 @@
     [class.cursor-grab]="draggable()"
     [class.cursor-grabbing]="dragging()"
     [disabled]="!draggable()"
-    [attr.aria-label]="'Mover ' + item().order.documentType + ' ' + item().order.documentNumber + ', prioridad ' + rank() + '. Usa las flechas arriba y abajo.'"
+    [attr.aria-label]="'Mover ' + item().documentType + ' ' + item().documentNumber + ', prioridad ' + rank() + '. Usa las flechas arriba y abajo.'"
     [title]="draggable() ? 'Arrastrar para reordenar' : 'Limpia la búsqueda para reordenar'"
     (pointerdown)="handleDown.emit($event)"
     (pointermove)="handleMove.emit($event)"
@@ -26,17 +26,19 @@
     role="button"
     tabindex="0"
     [attr.aria-expanded]="expanded()"
-    [attr.aria-controls]="'order-panel-' + item().order.documentId"
-    [attr.aria-label]="(expanded() ? 'Cerrar orden ' : 'Abrir orden ') + item().order.documentType + ' ' + item().order.documentNumber"
+    [attr.aria-controls]="'order-panel-' + item().documentId"
+    [attr.aria-label]="(expanded() ? 'Cerrar orden ' : 'Abrir orden ') + item().documentType + ' ' + item().documentNumber"
     (click)="toggle.emit()"
     (keydown.enter)="toggle.emit()"
     (keydown.space)="$event.preventDefault(); toggle.emit()">
     <div class="flex items-baseline gap-2 min-w-0">
-      <h3 class="shrink-0 text-base font-semibold tabular-nums text-slate-900">{{ item().order.documentType }} {{ item().order.documentNumber }}</h3>
-      <span class="truncate text-sm text-slate-600">{{ item().order.reference }}</span>
+      <h3 class="shrink-0 text-base font-semibold tabular-nums text-slate-900">{{ item().documentType }} {{ item().documentNumber }}</h3>
+      <span class="truncate text-sm text-slate-600">{{ item().reference }}</span>
     </div>
-    <p class="truncate text-xs text-slate-600">{{ item().colors.join(', ') }} · {{ item().status }}</p>
-    <p class="text-xs text-slate-500">Asignada el {{ item().assignedAt | date: 'dd/MM/yyyy' }}</p>
+    @if (item().destination) {
+      <p class="truncate text-xs text-slate-600">{{ item().destination }}</p>
+    }
+    <p class="text-xs text-slate-500">Creada el {{ item().createdAt | date: 'dd/MM/yyyy' }}</p>
   </div>
 
   <app-ui-icon iconName="chevronRight" [class]="'h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200 motion-reduce:transition-none dark:text-slate-400 ' + (expanded() ? 'rotate-90 text-brand-700' : '')" aria-hidden="true"></app-ui-icon>
@@ -46,7 +48,7 @@
     class="flex h-11 shrink-0 select-none items-center justify-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-3 text-sm font-medium text-brand-700 outline-none transition duration-150 hover:bg-brand-100 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-brand-50 dark:border-brand-700 dark:bg-brand-900 dark:text-brand-100 dark:hover:bg-brand-800 dark:focus-visible:ring-brand-400 dark:disabled:hover:bg-brand-900disabled:active:scale-100 max-sm:w-11 max-sm:px-0 sm:w-36"
     [disabled]="sendingSupplies()"
     [attr.aria-busy]="sendingSupplies()"
-    [attr.aria-label]="'Enviar insumos al satélite de ' + item().order.documentType + ' ' + item().order.documentNumber"
+    [attr.aria-label]="'Enviar insumos al satélite de ' + item().documentType + ' ' + item().documentNumber"
     title="Enviar insumos al satélite"
     (click)="sendSupplies.emit()">
     <app-ui-icon iconName="truck" [class]="'h-4 w-4 shrink-0' + (sendingSupplies() ? ' animate-pulse' : '')"></app-ui-icon>

@@ -1,62 +1,55 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
+import { SatellitePriorities } from '../../../models/satellite/satellite-priorities';
+import { SatellitePrioritiesService } from '../../../services/satellite/satellite-priorities-service';
 import { Priorities } from './priorities';
 
-const FIRST_ID = '6b19541b-533c-43e8-ba22-5dc1fed9e570';
+const STATS = { to_send: 1, to_pick_up: 2, in_confection: 3, received: 4, total: 10 };
+const DATA: SatellitePriorities = {
+  statistics: STATS,
+  satellites: [
+    { public_id: '6b19541b-533c-43e8-ba22-5dc1fed9e570', name: 'Andina', nit: null, is_active: true, statistics: STATS, production_orders: [] },
+    { public_id: '0d3f8c7a-2e41-4b9e-9a57-1c6d2f8b3e10', name: 'San José', nit: '1', is_active: true, statistics: { ...STATS, total: 0 }, production_orders: [] },
+  ],
+};
 
-describe('Priorities (satellite selection by public id in the path)', () => {
-  const router = { navigate: vi.fn() };
-
-  function setup(publicId: string | null) {
-    const params = publicId === null ? {} : { publicId };
-    const paramMap = new BehaviorSubject(convertToParamMap(params));
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: Router, useValue: router },
-        { provide: ActivatedRoute, useValue: { paramMap, snapshot: { paramMap: convertToParamMap(params) } } },
-      ],
-    });
+describe('Priorities (satellite cards from the API)', () => {
+  function setup(getPriorities: () => unknown) {
+    TestBed.configureTestingModule({ providers: [{ provide: SatellitePrioritiesService, useValue: { getPriorities } }] });
     return TestBed.runInInjectionContext(() => new Priorities());
   }
 
-  beforeEach(() => vi.clearAllMocks());
+  it('is loading until the response arrives, then lists every satellite of the response', () => {
+    const pending = new Subject<SatellitePriorities>();
+    const page = setup(() => pending);
+    expect(page.loading()).toBe(true);
 
-  it('lists satellites identified only by a public UUID', () => {
-    const page = setup(null);
+    pending.next(DATA);
 
-    expect(page.satellites()).toHaveLength(7);
-    expect(page.satellites()[0].publicId).toBe(FIRST_ID);
-    expect(Object.keys(page.satellites()[0])).not.toContain('satelliteId');
-    expect(page.selectedId()).toBeNull();
-    expect(page.selected()).toBeNull();
+    expect(page.loading()).toBe(false);
+    expect(page.satellites().map((s) => s.public_id)).toEqual(DATA.satellites.map((s) => s.public_id));
   });
 
-  it('selects the satellite whose publicId matches the path param', () => {
-    const page = setup(FIRST_ID);
-
-    expect(page.selectedId()).toBe(FIRST_ID);
-    expect(page.selected()?.name).toBe('Confecciones Andina');
+  it('keeps an empty list for an empty response', () => {
+    const page = setup(() => of({ statistics: STATS, satellites: [] }));
+    expect(page.satellites()).toEqual([]);
+    expect(page.failed()).toBe(false);
   });
 
-  it('treats an unknown publicId as selected but not found', () => {
-    const page = setup('00000000-0000-0000-0000-000000000000');
+  it('flags an API failure and retries', () => {
+    let calls = 0;
+    const page = setup(() => (calls++ === 0 ? throwError(() => new Error('x')) : of(DATA)));
+    expect(page.failed()).toBe(true);
 
-    expect(page.selectedId()).not.toBeNull();
-    expect(page.selected()).toBeNull();
+    page.load();
+
+    expect(page.failed()).toBe(false);
+    expect(page.satellites()).toHaveLength(2);
   });
 
-  it('ignores an empty path param', () => {
-    const page = setup('  ');
-
-    expect(page.selectedId()).toBeNull();
-  });
-
-  it('navigates back to the list path without query params', () => {
-    const page = setup(FIRST_ID);
-
-    page.back();
-
-    expect(router.navigate).toHaveBeenCalledWith(['/satellites/priorities']);
+  it('computes the share of a status from the satellite statistics, 0 when there are no orders', () => {
+    const page = setup(() => of(DATA));
+    expect(page.share(DATA.satellites[0], 'in_confection')).toBe(30);
+    expect(page.share(DATA.satellites[1], 'in_confection')).toBe(0);
   });
 });

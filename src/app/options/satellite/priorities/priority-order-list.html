@@ -2,7 +2,7 @@
   <div class="shrink-0 border-b border-slate-100 bg-white pb-3">
     <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
       <div class="min-w-0 flex-1 sm:max-w-xl">
-        <app-searcher [live]="true" placeholder="Buscar por referencia, OP, color, SKU o talla" (onSearch)="onSearch($event)"></app-searcher>
+        <app-searcher [live]="true" placeholder="Buscar por referencia, OP o destino" (onSearch)="onSearch($event)"></app-searcher>
       </div>
       <app-ui-button
         class="shrink-0 max-sm:block"
@@ -14,7 +14,7 @@
         {{ sending() ? 'Enviando...' : 'Enviar prioridades' }}
       </app-ui-button>
     </div>
-    @if (search() && !loading() && !failed()) {
+    @if (search()) {
       <p class="mt-2 text-xs tabular-nums text-slate-600" aria-live="polite">
         {{ visible().length }} {{ visible().length === 1 ? 'resultado' : 'resultados' }} · para reordenar, limpia la búsqueda
       </p>
@@ -22,59 +22,48 @@
   </div>
 
   <div #scroller class="min-h-0 flex-1 overflow-y-auto pb-3 pt-3 sm:pb-4">
-    @if (loading()) {
-      <div class="flex flex-col gap-2">
-        @for (n of [1, 2, 3, 4, 5]; track n) {
-          <div class="h-[76px] skeleton rounded-xl"></div>
-        }
-      </div>
-    } @else if (failed()) {
-      <div class="flex flex-col items-center gap-2 py-10 text-sm text-slate-600">
-        <p>No se pudieron cargar las órdenes.</p>
-        <button type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200" (click)="load()">Reintentar</button>
-      </div>
-    } @else if (orders().length === 0) {
+    @if (orders().length === 0) {
       <p class="py-10 text-center text-sm text-slate-500">Este satélite no tiene órdenes asignadas.</p>
     } @else if (visible().length === 0) {
       <p class="py-10 text-center text-sm text-slate-600">Sin resultados para «{{ search() }}»</p>
     } @else {
       <div #list class="flex flex-col gap-2" role="list">
-        @for (item of visible(); track item.order.documentId; let i = $index) {
+        @for (item of visible(); track item.documentId; let i = $index) {
           <div
             role="listitem"
-            [attr.data-order-id]="item.order.documentId"
+            [attr.data-order-id]="item.documentId"
             class="relative scroll-mt-2 will-change-transform"
-            [class.z-20]="drag()?.id === item.order.documentId"
-            [style.transform]="drag()?.id === item.order.documentId ? 'translateY(' + offsetOf(item.order.documentId) + 'px)' : null">
+            [class.z-20]="drag()?.id === item.documentId"
+            [style.transform]="drag()?.id === item.documentId ? 'translateY(' + offsetOf(item.documentId) + 'px)' : null">
             @if (!search() && indicator(i) === 'top') {
               <div class="pointer-events-none absolute inset-x-2 -top-1.5 h-1 rounded-full bg-emerald-500" aria-hidden="true"></div>
             }
             <app-priority-order-card
               [item]="item"
-              [rank]="rankOf().get(item.order.documentId) ?? 0"
+              [rank]="rankOf().get(item.documentId) ?? 0"
               [draggable]="canDrag()"
-              [dragging]="drag()?.id === item.order.documentId"
-              (handleDown)="onDown($event, item.order.documentId)"
+              [dragging]="drag()?.id === item.documentId"
+              (handleDown)="onDown($event, item.documentId)"
               (handleMove)="onMove($event)"
               (handleUp)="onUp($event)"
-              [sendingSupplies]="suppliesSending().has(item.order.documentId)"
-              (sendSupplies)="sendSupplies(item.order.documentId)"
-              [expanded]="expandedId() === item.order.documentId"
+              [sendingSupplies]="suppliesSending().has(item.documentId)"
+              (sendSupplies)="sendSupplies(item.documentId)"
+              [expanded]="expandedId() === item.documentId"
               (toggle)="toggle(item)"
-              (handleKey)="onKey($event, item.order.documentId)"></app-priority-order-card>
-            @if (expandedId() === item.order.documentId) {
-              <section class="mx-2 mt-1 overflow-hidden rounded-b-xl border border-t-0 border-brand-200 bg-white dark:border-brand-700 dark:bg-slate-900" [attr.id]="'order-panel-' + item.order.documentId" [attr.aria-label]="'Detalle de ' + item.order.documentType + ' ' + item.order.documentNumber">
-                @if (detailLoading().has(item.order.documentId)) {
+              (handleKey)="onKey($event, item.documentId)"></app-priority-order-card>
+            @if (expandedId() === item.documentId) {
+              <section class="mx-2 mt-1 overflow-hidden rounded-b-xl border border-t-0 border-brand-200 bg-white dark:border-brand-700 dark:bg-slate-900" [attr.id]="'order-panel-' + item.documentId" [attr.aria-label]="'Detalle de ' + item.documentType + ' ' + item.documentNumber">
+                @if (detailLoading().has(item.documentId)) {
                   <div class="flex flex-col gap-2 p-3" role="status" aria-label="Cargando orden">
                     <div class="h-6 w-1/3 skeleton rounded"></div>
                     <div class="h-24 skeleton rounded"></div>
                   </div>
-                } @else if (detailFailed().has(item.order.documentId)) {
+                } @else if (detailFailed().has(item.documentId)) {
                   <div class="flex flex-col items-center gap-2 py-6 text-sm text-slate-600 dark:text-slate-300">
                     <p>No se pudo cargar la orden.</p>
-                    <button type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200 dark:text-brand-100" (click)="loadDetail(item.order)">Reintentar</button>
+                    <button type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200 dark:text-brand-100" (click)="loadDetail(item)">Reintentar</button>
                   </div>
-                } @else if (details().get(item.order.documentId); as detail) {
+                } @else if (details().get(item.documentId); as detail) {
                   <div class="max-h-[60vh] overflow-auto p-2">
                     <app-production-orders-grid [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"></app-production-orders-grid>
                   </div>

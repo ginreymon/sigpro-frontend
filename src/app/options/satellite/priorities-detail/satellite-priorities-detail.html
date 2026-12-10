@@ -1,0 +1,50 @@
+<app-work-space-layout>
+  <div main-content class="flex h-full min-h-0 flex-col">
+    <div class="mb-3 flex shrink-0 min-w-0 flex-col items-start gap-1">
+      <a
+        routerLink="/satellites/priorities"
+        class="group inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-slate-600 outline-none transition-colors duration-150 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-200 focus-visible:ring-offset-2 active:text-brand-800 sm:min-h-8 dark:text-slate-300 dark:hover:text-brand-300">
+        <app-ui-icon iconName="arrowLeft" class="h-4 w-4 transition-transform duration-150 group-hover:-translate-x-0.5"></app-ui-icon>
+        Volver
+      </a>
+      @if (state(); as s) {
+        @if (s.kind === 'ready') {
+          <div class="min-w-0 max-w-full">
+            <h1 class="truncate text-xl font-semibold text-gray-800 sm:text-3xl" [title]="s.satellite.name">{{ s.satellite.name }}</h1>
+            <p class="text-sm tabular-nums text-slate-600">
+              @if (s.satellite.nit) { NIT {{ s.satellite.nit }} · }
+              {{ s.satellite.statistics.total | number: '1.0-0' }} OP asignadas
+            </p>
+          </div>
+        }
+      }
+    </div>
+
+    @switch (state().kind) {
+      @case ('loading') {
+        <div class="flex flex-col gap-2" role="status" aria-label="Cargando satélite">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <div class="h-[76px] skeleton rounded-xl"></div>
+          }
+        </div>
+      }
+      @case ('invalid') {
+        <p class="py-10 text-center text-sm text-slate-500">El enlace del satélite no es válido.</p>
+      }
+      @case ('not-found') {
+        <p class="py-10 text-center text-sm text-slate-500">No se encontró el satélite.</p>
+      }
+      @case ('error') {
+        <div class="flex flex-col items-center gap-2 py-10 text-sm text-slate-600">
+          <p>No se pudo cargar el satélite.</p>
+          <button type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200" (click)="retry()">Reintentar</button>
+        </div>
+      }
+      @case ('ready') {
+        @if (readySatellite(); as satellite) {
+          <app-priority-order-list [satellite]="satellite"></app-priority-order-list>
+        }
+      }
+    }
+  </div>
+</app-work-space-layout>

@@ -1,0 +1,38 @@
+// Response of GET /api/v1/satellites/priorities/ (snake_case, exactly as the backend returns it).
+
+export interface SatelliteStatistics {
+  to_send: number;
+  to_pick_up: number;
+  in_confection: number;
+  received: number;
+  total: number;
+}
+
+export interface SatellitePriorityOrder {
+  op_rowid: number;
+  document_id: string;
+  document_type: string;
+  document_number: number;
+  created_at: string;
+  status: number;
+  reference: string;
+  reference_rowid: number;
+  destination: string | null;
+  destination_master_rowid: number | null;
+  destination_master_id: string | null;
+  destination_note: string | null;
+}
+
+export interface SatelliteSummary {
+  public_id: string; // external UUID, the only satellite identifier the frontend uses
+  name: string;
+  nit: string | null;
+  is_active: boolean;
+  statistics: SatelliteStatistics;
+  production_orders: SatellitePriorityOrder[];
+}
+
+export interface SatellitePriorities {
+  statistics: SatelliteStatistics;
+  satellites: SatelliteSummary[];
+}
