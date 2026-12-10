@@ -44,3 +44,8 @@
     color: var(--color-red-400, #f87171);
   }
 }
+
+/* Portrait phone/tablet: keep the card (taller with social buttons) clear of the masthead and footer. */
+@media (max-width: 1023px) and (orientation: portrait) {
+  :host ::ng-deep main { padding-bottom: 1.5rem; }
+}
