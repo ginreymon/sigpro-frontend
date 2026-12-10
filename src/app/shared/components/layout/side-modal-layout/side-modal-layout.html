@@ -1,8 +1,8 @@
 <div [class]="'fixed inset-0 z-50 flex transform ' + (initialized() ? 'transition-transform duration-300 ' : '') + (openModal() ? 'translate-x-0' : 'translate-x-full')">
 
-  <div [class]="'fixed inset-0 bg-slate-900/40 '+(openModal() ? 'transition-opacity opacity-100 delay-300' : 'opacity-0')" (click)="close()"></div>
+  <div aria-hidden="true" [class]="'fixed inset-0 bg-slate-900/40 '+(openModal() ? 'transition-opacity opacity-100 delay-300' : 'opacity-0')" (click)="close()"></div>
 
-  <div role="dialog" aria-modal="true" [attr.aria-labelledby]="title ? titleId : null" class="relative ml-auto w-full max-w-xl h-full bg-white shadow-xl rounded-l-xl overflow-hidden">
+  <div role="dialog" aria-modal="true" [attr.aria-labelledby]="title ? titleId : null" [appDialogFocus]="openModal()" (escape)="close()" class="relative ml-auto w-full max-w-xl h-full bg-white shadow-xl rounded-l-xl overflow-hidden">
 
     <div class="flex flex-col h-full">
 

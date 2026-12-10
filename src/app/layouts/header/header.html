@@ -3,7 +3,7 @@
    
     <div class="flex items-center gap-3">
       
-      <button type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full ring-2 ring-white/70 hover:ring-white transition-all duration-200 cursor-pointer" (click)="toggleMenu()">
+      <button type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full ring-2 ring-white/70 hover:ring-white transition-all duration-200 cursor-pointer" [attr.aria-label]="showMenu ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="!!showMenu" (click)="toggleMenu()">
         @if(showMenu){         
           <app-ui-icon [iconName]="'close'" [class]="'w-5 h-5 text-white'"></app-ui-icon>
         }@else {

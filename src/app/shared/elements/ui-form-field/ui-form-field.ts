@@ -52,6 +52,11 @@ export class UiFormField {
     return this.controls[0].controlName!;
   }
 
+  /** Id of the rendered error message; controls point to it with aria-describedby. */
+  get errorId(): string {
+    return `${this.inputId ?? this.controlName}-error`;
+  }
+
   get control(): FormControl | null {
     return this.controlContainer?.control?.get(this.controlName) as FormControl;
   }

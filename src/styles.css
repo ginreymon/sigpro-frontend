@@ -170,3 +170,21 @@
     transform: none;
   }
 }
+
+/* Accessibility: visible keyboard focus on every interactive control (WCAG 2.4.7 / 2.4.11). */
+:where(a, button, [role='button'], [tabindex]:not([tabindex='-1']), summary):focus-visible {
+  outline: 2px solid var(--color-brand-400, #4f45e6);
+  outline-offset: 2px;
+}
+
+/* Accessibility: respect the OS reduced-motion preference (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

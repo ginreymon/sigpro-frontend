@@ -5,15 +5,18 @@ import { UiButton } from '../../../elements/ui-button/ui-button';
 import { UiCloseButton } from '../../../elements/ui-close-button/ui-close-button';
 import { ModalBase } from '../../../../common/classes/modal-base';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { DialogFocus } from '../../../../directives/dialog-focus';
 import { TitleCasePipe } from '@angular/common';
 
 @Component({
   selector: 'app-modal-layout',
-  imports: [UiButton, UiCloseButton, UiModalBadge, TitleCasePipe],
+  imports: [DialogFocus, UiButton, UiCloseButton, UiModalBadge, TitleCasePipe],
   templateUrl: './modal-layout.html',
   styleUrl: './modal-layout.css',
 })
 export class ModalLayout extends ModalBase{
+  private static nextId = 0;
+  protected readonly titleId = `modal-title-${ModalLayout.nextId++}`;
   @Input() classNames: string | null = null;  
   // El título pasa por titlecase; esto lo muestra en mayúsculas (solo estilo).
   @Input() uppercaseTitle: boolean = false;

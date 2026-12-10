@@ -15,7 +15,10 @@
     font-medium
     ${intents[intent]}
     ${classNames}`
-  " [class.gap-2]="hasLabel()" [disabled]="disabled" [type]="type" [attr.form]="formId" (click)="clickHandler()">
+  " [class.gap-2]="hasLabel()" [disabled]="disabled" [type]="type" [attr.form]="formId" [attr.aria-label]="ariaLabel" [attr.aria-busy]="loading || null" [attr.aria-pressed]="pressed" [attr.aria-disabled]="loading || null" (click)="clickHandler()">
+  @if (loading) {
+  <span class="btn-spinner" aria-hidden="true"></span>
+  }
   <ng-content select="app-ui-icon"></ng-content>
   <span class="btn-label" #labelSpan><ng-content></ng-content></span>
 </button>

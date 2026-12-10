@@ -10,6 +10,8 @@ import { UiIcon } from '../ui-icon/ui-icon';
 export class UiCloseButton {
   @Output() onClose = new EventEmitter<void>();
   @Input() className:string|null = null;
+  /** Accessible name announced by screen readers. */
+  @Input() label = 'Cerrar';
 
   close() {
     this.onClose.emit();

@@ -3,15 +3,18 @@ import { Location, NgClass, TitleCasePipe } from '@angular/common';
 import { UiModalBadge } from '../../../elements/ui-modal-badge/ui-modal-badge';
 import { UiIcon } from '../../../elements/ui-icon/ui-icon';
 import { UiTooltipFixed } from '../../../elements/ui-tooltip-fixed/ui-tooltip-fixed';
+import { DialogFocus } from '../../../../directives/dialog-focus';
 import { ModalPurpose } from '../../../../common/const/modal-purpose';
 
 @Component({
   selector: 'app-box-layout',
-  imports: [TitleCasePipe, NgClass, UiModalBadge, UiIcon, UiTooltipFixed],
+  imports: [DialogFocus, TitleCasePipe, NgClass, UiModalBadge, UiIcon, UiTooltipFixed],
   templateUrl: './box-layout.html',
   styleUrl: './box-layout.css',
 })
 export class BoxLayout {
+  private static nextId = 0;
+  protected readonly titleId = `box-title-${BoxLayout.nextId++}`;
   @Input() message: string | null = null;
   @Input() title: string | null = null;
   // Purpose badge (REGISTRAR, CONFIRMAR...); omitted = no badge.

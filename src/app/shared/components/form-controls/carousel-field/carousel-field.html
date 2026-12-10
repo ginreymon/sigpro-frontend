@@ -1,10 +1,10 @@
 <app-ui-form-field [controlName]="controlName" [label]="label">
   @if(showNav) {
   <div formFieldActions class="flex items-center gap-0.5">
-    <app-ui-button [intent]="'label'" [classNames]="'!h-6 !w-6 !px-0 !gap-0 !border-0'" (onClick)="prev()">
+    <app-ui-button [intent]="'label'" [classNames]="'!h-6 !w-6 !px-0 !gap-0 !border-0'" ariaLabel="Anterior" (onClick)="prev()">
       <app-ui-icon [iconName]="'chevronLeft'" [class]="'w-4 h-4'"></app-ui-icon>
     </app-ui-button>
-    <app-ui-button [intent]="'label'" [classNames]="'!h-6 !w-6 !px-0 !gap-0 !border-0'" (onClick)="next()">
+    <app-ui-button [intent]="'label'" [classNames]="'!h-6 !w-6 !px-0 !gap-0 !border-0'" ariaLabel="Siguiente" (onClick)="next()">
       <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4'"></app-ui-icon>
     </app-ui-button>
   </div>

@@ -27,6 +27,7 @@
       <button
         type="button"
         class="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500 cursor-pointer shrink-0"
+        [attr.aria-label]="viewMode() === 'years' ? 'Años anteriores' : 'Mes anterior'"
         (click)="viewMode() === 'years' ? prevYears() : prevMonth()">
         <app-ui-icon [iconName]="'chevronLeft'" [class]="'w-4 h-4'"></app-ui-icon>
       </button>
@@ -51,6 +52,7 @@
       <button
         type="button"
         class="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500 cursor-pointer shrink-0"
+        [attr.aria-label]="viewMode() === 'years' ? 'Años siguientes' : 'Mes siguiente'"
         (click)="viewMode() === 'years' ? nextYears() : nextMonth()">
         <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4'"></app-ui-icon>
       </button>

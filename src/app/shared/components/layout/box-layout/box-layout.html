@@ -17,13 +17,14 @@
         </app-ui-tooltip-fixed>
     </div>
     }
-    <div [class]="`bg-white rounded-xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden mx-2 sm:mx-4 transition-opacity duration-300 ${classNames ? classNames : 'max-w-xl'}`"
+    <div [attr.role]="purpose === 'confirm' ? 'alertdialog' : 'dialog'" aria-modal="true" [attr.aria-labelledby]="title ? titleId : null" [appDialogFocus]="!transparent"
+         [class]="`bg-white rounded-xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden mx-2 sm:mx-4 transition-opacity duration-300 ${classNames ? classNames : 'max-w-xl'}`"
          [class.opacity-20]="transparent">
 
         @if(title){
         <div class="flex items-center justify-between gap-4 shrink-0 border-b border-slate-200 px-4 sm:px-6 py-4">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
-                <h2 class="text-lg font-semibold text-slate-900">{{ title | titlecase }}</h2>
+                <h2 [id]="titleId" class="text-lg font-semibold text-slate-900">{{ title | titlecase }}</h2>
                 <app-ui-modal-badge [purpose]="purpose"></app-ui-modal-badge>
             </div>
             <ng-content select="[box-header-actions]"></ng-content>

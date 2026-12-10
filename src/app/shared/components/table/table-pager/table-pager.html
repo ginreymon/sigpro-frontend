@@ -15,11 +15,11 @@
 
     <div class="flex items-center justify-center sm:justify-start gap-0.5 sm:gap-1 overflow-x-auto sm:overflow-visible max-w-full scale-90 sm:scale-100 origin-center [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
 
-        <app-ui-button [intent]="'hover'" (click)="goToPage(1)" [disabled]="currentPage == 1">
+        <app-ui-button [intent]="'hover'" ariaLabel="Primera página" (click)="goToPage(1)" [disabled]="currentPage == 1">
             <app-ui-icon [iconName]="'chevronLeftToLine'" [class]="'w-4 h-4 sm:w-5 sm:h-5'"></app-ui-icon>
         </app-ui-button>
 
-        <app-ui-button [intent]="'hover'" (click)="goToPage(currentPage - 1)" [disabled]="currentPage == 1">
+        <app-ui-button [intent]="'hover'" ariaLabel="Página anterior" (click)="goToPage(currentPage - 1)" [disabled]="currentPage == 1">
             <app-ui-icon [iconName]="'chevronLeft'" [class]="'w-4 h-4 sm:w-5 sm:h-5 py-0.5'"></app-ui-icon>
         </app-ui-button>
 
@@ -49,11 +49,11 @@
         </app-ui-button>
         }        
 
-        <app-ui-button [intent]="'hover'" (click)="goToPage(currentPage + 1)" [disabled]="currentPage == totalPages">
+        <app-ui-button [intent]="'hover'" ariaLabel="Página siguiente" (click)="goToPage(currentPage + 1)" [disabled]="currentPage == totalPages">
             <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4 sm:w-5 sm:h-5 py-0.5'"></app-ui-icon>
         </app-ui-button>
 
-        <app-ui-button [intent]="'hover'" (click)="goToPage(totalPages)" [disabled]="currentPage == totalPages">
+        <app-ui-button [intent]="'hover'" ariaLabel="Última página" (click)="goToPage(totalPages)" [disabled]="currentPage == totalPages">
             <app-ui-icon [iconName]="'chevronRightToLine'" [class]="'w-4 h-4 sm:w-5 sm:h-5'"></app-ui-icon>
         </app-ui-button>
 

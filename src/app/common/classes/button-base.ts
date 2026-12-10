@@ -11,6 +11,12 @@ export abstract class ButtonBase {
   @Input() classNames: string = '';
   @Input() type: string = 'button';
   @Input() formId: string | null = null;
+  /** Accessible name; required for icon-only buttons (no visible text). */
+  @Input() ariaLabel: string | null = null;
+  /** Shows a spinner, announces busy state and blocks clicks while an action runs. */
+  @Input() loading: boolean = false;
+  /** Toggle state for on/off buttons; null leaves aria-pressed unset. */
+  @Input() pressed: boolean | null = null;
 
   @Output() onClick = new EventEmitter<void>();
 
@@ -40,7 +46,7 @@ export abstract class ButtonBase {
   }
 
   clickHandler() {
-    if (this.disabled) return;
+    if (this.disabled || this.loading) return;
     this.onClick.emit();
   }
 }

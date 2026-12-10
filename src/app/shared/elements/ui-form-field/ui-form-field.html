@@ -18,7 +18,7 @@
   </div>
 
   @if(control?.invalid && control?.touched){
-  <app-ui-error-message>
+  <app-ui-error-message [id]="errorId">
     @if (control?.errors?.['required']) {
     {{ label?label: 'Campo'}} requerido
     }

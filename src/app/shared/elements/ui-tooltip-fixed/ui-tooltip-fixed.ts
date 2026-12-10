@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { TooltipBase } from '../ui-tooltip/tooltip-base';
 
+let nextTooltipId = 0;
+
 @Component({
   selector: 'app-ui-tooltip-fixed',
   standalone: true,
@@ -8,6 +10,8 @@ import { TooltipBase } from '../ui-tooltip/tooltip-base';
   templateUrl: './ui-tooltip-fixed.html',
 })
 export class UiTooltipFixed extends TooltipBase {
+  /** Unique id so the trigger can reference the tooltip via aria-describedby. */
+  protected readonly tipId = `ui-tooltip-${nextTooltipId++}`;
   protected fixedStyle: Record<string, string> = {};
   protected visible = false;
 

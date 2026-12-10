@@ -1,8 +1,8 @@
-<div class="relative inline-block" (mouseenter)="onEnter($event)" (mouseleave)="onLeave()" (focusin)="onEnter($event)" (focusout)="onLeave()">
+<div class="relative inline-block" [attr.aria-describedby]="message && visible ? tipId : null" (mouseenter)="onEnter($event)" (mouseleave)="onLeave()" (focusin)="onEnter($event)" (focusout)="onLeave()" (keydown.escape)="onLeave()">
     <ng-content></ng-content>
     @if (message && visible) {
     <div [style]="fixedStyle" [class]="gapPadding" [class.pointer-events-none]="!interactive">
-        <div class="bg-gray-900 text-white text-xs px-2 py-1 rounded-md shadow-lg whitespace-nowrap">
+        <div [id]="tipId" role="tooltip" class="bg-gray-900 text-white text-xs px-2 py-1 rounded-md shadow-lg w-max max-w-64 whitespace-normal">
             {{ message }}
         </div>
     </div>

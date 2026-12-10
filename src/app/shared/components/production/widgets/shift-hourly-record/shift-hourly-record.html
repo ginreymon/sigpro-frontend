@@ -3,6 +3,7 @@
 
   <app-ui-tooltip-fixed box-header-actions [message]="'Transparente'" tooltip="left" [interactive]="true">
     <button class="p-1 rounded hover:bg-gray-100 transition-colors text-gray-400 cursor-pointer"
+      [attr.aria-label]="isTransparent() ? 'Mostrar tarjeta' : 'Ocultar tarjeta'" [attr.aria-pressed]="isTransparent()"
       (click)="$event.stopPropagation(); isTransparent.set(!isTransparent())">
       <app-ui-icon [iconName]="isTransparent() ? 'eyeOff' : 'eye'" class="w-5 h-5"></app-ui-icon>
     </button>

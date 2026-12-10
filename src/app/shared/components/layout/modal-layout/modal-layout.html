@@ -1,7 +1,7 @@
 @if(openModal()){
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 overflow-hidden transition-transform duration-300">
 
-  <div role="dialog" aria-modal="true"
+  <div role="dialog" aria-modal="true" [attr.aria-labelledby]="title ? titleId : null" [appDialogFocus]="true" (escape)="close()"
     [class]="`bg-white rounded-xl shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden mx-2 sm:mx-4 ${classNames?classNames:'max-w-xl'}`">
 
     <!-- Header -->
@@ -9,7 +9,7 @@
 
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h3 class="text-lg font-semibold text-slate-900" [class.uppercase]="uppercaseTitle">{{ title | titlecase }}</h3>
+          <h3 [id]="titleId" class="text-lg font-semibold text-slate-900" [class.uppercase]="uppercaseTitle">{{ title | titlecase }}</h3>
           <app-ui-modal-badge [purpose]="mode"></app-ui-modal-badge>
         </div>
         @if (subtitle) {

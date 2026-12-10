@@ -4,11 +4,12 @@ import { UiButton } from '../../../elements/ui-button/ui-button';
 import { UiModalBadge } from '../../../elements/ui-modal-badge/ui-modal-badge';
 import { ModalPurpose } from '../../../../common/const/modal-purpose';
 import { UiCloseButton } from '../../../elements/ui-close-button/ui-close-button';
+import { DialogFocus } from '../../../../directives/dialog-focus';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-side-modal-layout',
-  imports: [UiButton, UiCloseButton, UiModalBadge],
+  imports: [DialogFocus, UiButton, UiCloseButton, UiModalBadge],
   templateUrl: './side-modal-layout.html',
   styleUrl: './side-modal-layout.css',
 })

@@ -1,12 +1,12 @@
 <div class="flex flex-col lg:flex-row lg:justify-between flex-1 w-full h-full min-h-full sm:w-auto gap-2 px-3 pt-3 pb-3 sm:px-0 sm:pt-0 sm:pb-0">
 
     @if(showSideContent() && !isLargeScreen()){
-    <div class="flex sm:inline-flex w-full sm:w-fit items-center gap-1 p-1 bg-slate-100 rounded-lg">
-        <button type="button" (click)="activeTab.set('main')"
+    <div role="tablist" class="flex sm:inline-flex w-full sm:w-fit items-center gap-1 p-1 bg-slate-100 rounded-lg">
+        <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'main'" (click)="activeTab.set('main')"
             [class]="'flex-1 sm:flex-none px-4 py-2.5 sm:py-1.5 text-sm font-medium rounded-md transition-all duration-200 cursor-pointer ' + (activeTab() === 'main' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-700')">
             {{ mainTabLabel }}
         </button>
-        <button type="button" (click)="activeTab.set('aside')"
+        <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'aside'" (click)="activeTab.set('aside')"
             [class]="'flex-1 sm:flex-none px-4 py-2.5 sm:py-1.5 text-sm font-medium rounded-md transition-all duration-200 cursor-pointer ' + (activeTab() === 'aside' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-700')">
             {{ asideTabLabel }}
         </button>
@@ -55,7 +55,7 @@
             <div class="absolute top-3 right-3 sm:top-6 sm:right-6">
                 <app-ui-close-button (onClose)="toggleHeader()"></app-ui-close-button>
             </div>
-            <h2 class="text-2xl font-semibold text-slate-900 mb-2"> {{ option.title | titlecase }} </h2>
+            <h1 class="text-2xl font-semibold text-slate-900 mb-2"> {{ option.title | titlecase }} </h1>
             <p class="text-slate-500 text-sm"> {{ option.description }} </p>
             }
 
