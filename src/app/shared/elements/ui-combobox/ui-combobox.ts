@@ -13,6 +13,7 @@ import {
   forwardRef,
   inject,
   signal,
+  input
 } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
@@ -46,7 +47,7 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
   }
 
   @Input() key: string | null = null;
-  @Input() keyValue: string | null = null;
+  readonly keyValue = input<string | null>(null);
 
   override value: string | number | null = null;
 
@@ -67,7 +68,8 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
   }
 
   private itemValue(item: any): any {
-    return this.keyValue ? item[this.keyValue] : item;
+    const keyValue = this.keyValue();
+    return keyValue ? item[keyValue] : item;
   }
 
   filteredItems = computed(() => {

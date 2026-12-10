@@ -5,7 +5,6 @@ import { UiModalBadge } from '../../../elements/ui-modal-badge/ui-modal-badge';
 import { ModalPurpose } from '../../../../common/const/modal-purpose';
 import { UiCloseButton } from '../../../elements/ui-close-button/ui-close-button';
 import { DialogFocus } from '../../../../directives/dialog-focus';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-side-modal-layout',
@@ -15,7 +14,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class SideModalLayout extends ModalBase implements AfterViewInit {
   private static nextId = 0;
-  protected override serviceVisible?: Signal<boolean> = toSignal(this.dialogService.sideModalVisible$, { initialValue: false });
+  protected override serviceVisible?: Signal<boolean> = this.dialogService.sideModalVisible;
   readonly initialized = signal(false);
   // Names the dialog after its title for screen readers.
   protected readonly titleId = `side-modal-title-${SideModalLayout.nextId++}`;

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { UiIcon } from '../ui-icon/ui-icon';
 
 @Component({
@@ -8,6 +8,6 @@ import { UiIcon } from '../ui-icon/ui-icon';
   styleUrl: './ui-accordion-item.css',
 })
 export class UiAccordionItem {
-  @Input() expanded = false;
+  readonly expanded = input(false);
   @Output() toggle = new EventEmitter<void>();
 }

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-ui-error-message',
@@ -8,6 +8,6 @@ import { Component, Input } from '@angular/core';
 })
 export class UiErrorMessage {
   /** Lets the invalid control reference this message through aria-describedby. */
-  @Input() id: string | null = null;
+  readonly id = input<string | null>(null);
 
 }

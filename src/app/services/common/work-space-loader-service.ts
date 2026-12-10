@@ -1,22 +1,17 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, computed, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WorkSpaceLoaderService {
-  private isLoadingSubject = new BehaviorSubject<boolean>(false);
-  private activeRequests = 0;
-
-  isLoading$ = this.isLoadingSubject.asObservable();
+  private readonly _activeRequests = signal(0);
+  readonly isLoading = computed(() => this._activeRequests() > 0);
 
   start() {
-    this.activeRequests++;
-    this.isLoadingSubject.next(true);
+    this._activeRequests.update((n) => n + 1);
   }
 
   end() {
-    this.activeRequests = Math.max(0, this.activeRequests - 1);
-    this.isLoadingSubject.next(this.activeRequests > 0);
+    this._activeRequests.update((n) => Math.max(0, n - 1));
   }
 }

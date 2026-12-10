@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { catchError, finalize, forkJoin, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
@@ -73,7 +72,7 @@ export class StampingAuditory extends BaseProductionOrderPage {
   private auditRecordService = inject(AuditRecordService);
   private opStampingService = inject(OPStampingService);
 
-  private context = toSignal(this.contextService.context$, { initialValue: null });
+  private context = this.contextService.context;
   contextDocTypes = computed(() => this.context()?.docTypes ?? []);
 
   activeTab = signal('tab1');

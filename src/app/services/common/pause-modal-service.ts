@@ -1,24 +1,21 @@
-import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class PauseModalService {
-  private visibleSubject = new BehaviorSubject<boolean>(false);
-  private activityIdSubject = new BehaviorSubject<number | null>(null);
+  private readonly _visible = signal(false);
+  private readonly _activeActivityId = signal<number | null>(null);
 
-  visible$ = this.visibleSubject.asObservable();
-  visible = toSignal(this.visibleSubject, { initialValue: false });
-  activeActivityId = toSignal(this.activityIdSubject, { initialValue: null });
+  readonly visible = this._visible.asReadonly();
+  readonly activeActivityId = this._activeActivityId.asReadonly();
 
   open(activityId?: number | null) {
-    this.activityIdSubject.next(activityId ?? null);
-    this.visibleSubject.next(true);
+    this._activeActivityId.set(activityId ?? null);
+    this._visible.set(true);
   }
 
   close() {
-    this.visibleSubject.next(false);
+    this._visible.set(false);
   }
 }

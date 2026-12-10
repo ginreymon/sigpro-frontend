@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, forwardRef, input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
 
@@ -16,7 +16,7 @@ import { BaseControlValueAccessor } from '../../../common/classes/base-control-v
   ],
 })
 export class UiTextarea extends BaseControlValueAccessor<string> {
-  @Input() rows: number = 3;
+  readonly rows = input<number>(3);
 
   handleInput(event: Event) {
     const textarea = event.target as HTMLTextAreaElement;

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Output, EventEmitter, input } from '@angular/core';
 
 @Component({
   selector: 'app-ui-form-action-btn',
@@ -7,9 +7,11 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   styleUrl: './ui-form-action-btn.css',
 })
 export class UiFormActionBtn {
-  @Input() disabled: boolean = false;
+  readonly disabled = input<boolean>(false);
   @Output() btnClick = new EventEmitter<void>();
-  @Input() type: string = 'submit';
+  readonly type = input<string>('submit');
+  /** Tooltip describing the action; also used as accessible name. */
+  readonly title = input<string | null>(null);
 
   onClick() {
     this.btnClick.emit();

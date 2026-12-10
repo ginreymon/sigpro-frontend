@@ -57,7 +57,7 @@
                 </app-carousel-field>
 
                 <app-ui-form-field [controlName]="'employee_ids'" [label]="'Encomendados'">
-                    <app-ui-button [intent]="'action'" (onClick)="openModal()">
+                    <app-ui-button title="Agregar personal encomendado a la jornada" [intent]="'action'" (onClick)="openModal()">
                         <app-ui-icon [iconName]="'circlePlus'" class="h-5 w-5"></app-ui-icon>
                         Agregar Encomendados
                     </app-ui-button>
@@ -71,7 +71,7 @@
             <div class="flex justify-between items-center gap-1.5">
 
                 @if(currentSession() || moduleId?.value || workShiftId?.value || employeeIds?.value?.length){
-                <app-ui-button [intent]="currentSession()?'action':'cancel'" (onClick)="currentSession()? closeSession() :cancel()">
+                <app-ui-button [title]="currentSession() ? 'Cerrar el día de trabajo' : 'Cancelar la planificación de la jornada'" [intent]="currentSession()?'action':'cancel'" (onClick)="currentSession()? closeSession() :cancel()">
                     {{currentSession()?'Cerrar día':'Cancelar'}}
 
                     @if(currentSession()){
@@ -81,14 +81,14 @@
                 }
 
                 @if(currentSession()){
-                <app-ui-button [intent]="'action'" (onClick)="switchEdit()">
+                <app-ui-button title="Modificar la planificación de la jornada" [intent]="'action'" (onClick)="switchEdit()">
                     Modificar
                     <app-ui-icon [iconName]="'pencil'" class="h-5 w-5"></app-ui-icon>
                 </app-ui-button>
                 }
 
             </div>
-            <app-ui-button [type]="'submit'">
+            <app-ui-button [title]="currentSession() ? 'Continuar con la jornada en curso' : 'Pasar al siguiente paso de la planificación'" [type]="'submit'">
                 {{currentSession()?'Continuar':'Siguente'}}
                 <app-ui-icon [iconName]="'circleRight'" class="h-5 w-5"></app-ui-icon>
             </app-ui-button>
@@ -126,7 +126,7 @@
                     </div>
                 </div>
                 @if(!currentSession() && initialDataLoaded()){
-                <app-ui-button [intent]="'action'" (onClick)="openModal()">
+                <app-ui-button title="Agregar un nuevo registro" [intent]="'action'" (onClick)="openModal()">
                     <app-ui-icon [iconName]="'circlePlus'" class="h-5 w-5"></app-ui-icon>
                     Agregar
                 </app-ui-button>

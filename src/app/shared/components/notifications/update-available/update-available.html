@@ -7,7 +7,7 @@
     [versionLabel]="version">
 
     <div actions class="flex justify-center lg:justify-start">
-      <button (click)="updateService.applyUpdate(alwaysVisible)"
+      <button title="Actualizar la aplicación a la última versión" (click)="updateService.applyUpdate(alwaysVisible)"
               class="bg-brand hover:bg-brand-hover text-white px-8 py-4 rounded-lg font-bold transition-all hover:-translate-y-1 shadow-lg flex items-center justify-center gap-2 cursor-pointer">
         <app-ui-icon iconName="arrowsRotate" [class]="'w-4 h-4'"></app-ui-icon>
         Actualizar ahora

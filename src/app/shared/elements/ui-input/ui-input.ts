@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, forwardRef, input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
 
@@ -16,15 +16,15 @@ import { BaseControlValueAccessor } from '../../../common/classes/base-control-v
   ],
 })
 export class UiInput extends BaseControlValueAccessor<string> {
-  @Input() type: string = 'text';
-  @Input() isFloat: boolean = false;
-  @Input() large: boolean = false;
+  readonly type = input<string>('text');
+  readonly isFloat = input<boolean>(false);
+  readonly large = input<boolean>(false);
   /** Optional autocomplete token (e.g. current-password, new-password). */
-  @Input() autocomplete: string | null = null;
+  readonly autocomplete = input<string | null>(null);
 
   handleInput(event: Event) {
     const input = event.target as HTMLInputElement;
-    if (this.isFloat && input.validity.badInput) return;
+    if (this.isFloat() && input.validity.badInput) return;
     this.value = input.value;
     this.onChange(this.value);
   }

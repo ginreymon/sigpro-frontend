@@ -1,14 +1,12 @@
 import { Injectable, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { BehaviorSubject } from 'rxjs';
 import { ProductionOrder } from '../../models/production/production-order';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuditQuantityModalService {
-  private visibleSubject = new BehaviorSubject<boolean>(false);
-  visible = toSignal(this.visibleSubject.asObservable(), { initialValue: false });
+  private readonly _visible = signal(false);
+  readonly visible = this._visible.asReadonly();
   productionOrder = signal<ProductionOrder | null>(null);
 
   // The modal only ever audits one color at a time.
@@ -26,11 +24,11 @@ export class AuditQuantityModalService {
     this.color.set(color);
     this.existingQuantity.set(existingQuantity);
     this.existingMeters.set(existingMeters);
-    this.visibleSubject.next(true);
+    this._visible.set(true);
   }
 
   close() {
-    this.visibleSubject.next(false);
+    this._visible.set(false);
     this.productionOrder.set(null);
     this.color.set(null);
     this.existingQuantity.set(null);

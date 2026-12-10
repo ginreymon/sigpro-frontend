@@ -68,7 +68,7 @@
                         <td class="px-4 py-2 text-center font-semibold text-red-500">{{ record.scrap_quantity }}</td>
                         }
                         <td class="pl-4 pr-2 py-2 text-center">
-                            <button type="button" aria-label="Quitar registro" [disabled]="saving" (click)="onRemove.emit($index)" class="rounded-full p-1 text-gray-400 hover:bg-brand-50 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand-300 transition-colors duration-200 ease-in-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                            <button type="button" aria-label="Quitar registro" [disabled]="saving" (click)="onRemove.emit($index)" class="rounded-full p-1 text-gray-400 hover:bg-brand-50 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand-300 transition-colors duration-200 ease-in-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" title="Quitar registro">
                                 <app-ui-icon [iconName]="'circleXmark'" class="h-5 w-5"></app-ui-icon>
                             </button>
                         </td>
@@ -101,7 +101,7 @@
                             <app-ui-icon [iconName]="'triangleExclamation'" class="h-4 w-4 shrink-0"></app-ui-icon>
                             <span>{{ simulationError() ?? 'No se pudo calcular la eficiencia.' }} No es posible confirmar.</span>
                         </span>
-                        <app-ui-button [intent]="'action'" (onClick)="requestSimulation()">Reintentar</app-ui-button>
+                        <app-ui-button title="Reintentar la simulación de duración" [intent]="'action'" (onClick)="requestSimulation()">Reintentar</app-ui-button>
                     </div>
                 } @else {
                     <!-- Límites -->
@@ -165,7 +165,7 @@
                         @case('error'){
                             <span class="flex items-center gap-2 text-sm text-red-700">
                                 No se pudo calcular
-                                <app-ui-button [intent]="'action'" (onClick)="requestSimulation()">Reintentar</app-ui-button>
+                                <app-ui-button title="Reintentar la simulación de duración" [intent]="'action'" (onClick)="requestSimulation()">Reintentar</app-ui-button>
                             </span>
                         }
                         @case('empty'){
@@ -214,11 +214,11 @@
     </div>
 
     <div box-buttons class="flex flex-row gap-3">
-        <app-ui-button [intent]="'cancel'" [disabled]="saving" (onClick)="onCancel.emit()">
+        <app-ui-button title="Cancelar y cerrar sin guardar" [intent]="'cancel'" [disabled]="saving" (onClick)="onCancel.emit()">
             Cancelar
         </app-ui-button>
 
-        <app-ui-button [disabled]="confirmDisabled" (onClick)="confirm()">
+        <app-ui-button title="Confirmar y guardar el registro de duración" [disabled]="confirmDisabled" (onClick)="confirm()">
             {{ saving ? 'Guardando…' : 'Confirmar registro' }}
         </app-ui-button>
     </div>

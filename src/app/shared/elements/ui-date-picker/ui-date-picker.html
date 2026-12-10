@@ -1,5 +1,5 @@
 <!-- Trigger input -->
-<button
+<button title="Abrir el selector de fecha"
   type="button"
   (click)="open()"
   [class]="'h-8 w-full px-3 text-sm rounded-md border outline-none transition-all duration-200 flex items-center gap-2 text-left '
@@ -28,19 +28,19 @@
         type="button"
         class="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500 cursor-pointer shrink-0"
         [attr.aria-label]="viewMode() === 'years' ? 'Años anteriores' : 'Mes anterior'"
-        (click)="viewMode() === 'years' ? prevYears() : prevMonth()">
+        (click)="viewMode() === 'years' ? prevYears() : prevMonth()" [attr.title]="viewMode() === 'years' ? 'Años anteriores' : 'Mes anterior'">
         <app-ui-icon [iconName]="'chevronLeft'" [class]="'w-4 h-4'"></app-ui-icon>
       </button>
 
       <div class="flex gap-1 flex-1">
-        <button
+        <button [title]="viewMode() === 'months' ? 'Volver a la vista de días' : 'Elegir el mes'"
           type="button"
           class="flex-1 py-1 text-sm font-semibold rounded-lg transition-colors cursor-pointer text-center"
           [class]="viewMode() === 'months' ? 'bg-brand-100 text-brand-700' : 'text-gray-800 hover:bg-gray-100'"
           (click)="viewMode.set(viewMode() === 'months' ? 'days' : 'months')">
           {{ months[viewDate().month] }}
         </button>
-        <button
+        <button [title]="viewMode() === 'years' ? 'Volver a la vista de días' : 'Elegir el año'"
           type="button"
           class="flex-1 py-1 text-sm font-semibold rounded-lg transition-colors cursor-pointer text-center"
           [class]="viewMode() === 'years' ? 'bg-brand-100 text-brand-700' : 'text-gray-800 hover:bg-gray-100'"
@@ -53,7 +53,7 @@
         type="button"
         class="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors text-gray-500 cursor-pointer shrink-0"
         [attr.aria-label]="viewMode() === 'years' ? 'Años siguientes' : 'Mes siguiente'"
-        (click)="viewMode() === 'years' ? nextYears() : nextMonth()">
+        (click)="viewMode() === 'years' ? nextYears() : nextMonth()" [attr.title]="viewMode() === 'years' ? 'Años siguientes' : 'Mes siguiente'">
         <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4'"></app-ui-icon>
       </button>
     </div>
@@ -73,7 +73,7 @@
         @for(row of calendarGrid(); track $index) {
           @for(cell of row; track $index) {
             <div class="h-10 flex items-center justify-center">
-              <button
+              <button [title]="'Seleccionar el día ' + cell"
                 type="button"
                 [disabled]="!cell"
                 (click)="selectDay(cell)"
@@ -95,7 +95,7 @@
     @if(viewMode() === 'months') {
       <div class="grid grid-cols-3 gap-2 py-2">
         @for(month of months; track $index) {
-          <button
+          <button [title]="'Seleccionar ' + month"
             type="button"
             (click)="selectMonth($index)"
             [class]="'h-10 text-xs rounded-lg transition-colors font-medium cursor-pointer '
@@ -112,7 +112,7 @@
     @if(viewMode() === 'years') {
       <div class="grid grid-cols-4 gap-2 py-2">
         @for(year of yearGrid(); track year) {
-          <button
+          <button [title]="'Seleccionar el año ' + year"
             type="button"
             (click)="selectYear(year)"
             [class]="'h-10 text-xs rounded-lg transition-colors font-medium cursor-pointer '
@@ -127,8 +127,8 @@
 
     <!-- Footer -->
     <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-gray-300">
-      <app-ui-button [intent]="'cancel'" (onClick)="close()">Cancelar</app-ui-button>
-      <app-ui-button [intent]="'accept'" [disabled]="!tempDate()" (onClick)="accept()">Aceptar</app-ui-button>
+      <app-ui-button title="Cancelar y cerrar sin elegir fecha" [intent]="'cancel'" (onClick)="close()">Cancelar</app-ui-button>
+      <app-ui-button title="Aceptar la fecha seleccionada" [intent]="'accept'" [disabled]="!tempDate()" (onClick)="accept()">Aceptar</app-ui-button>
     </div>
 
   </div>

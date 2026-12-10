@@ -6,7 +6,7 @@
     <nav aria-label="Menú principal" (keydown.escape)="closeMenu()" class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-2">
         @for(mod of modules; track mod){
         <div class="group">
-            <button type="button" [attr.aria-expanded]="!!mod.state" [class]="'w-full text-left flex items-center justify-between px-4 py-2 rounded-lg hover:bg-gray-800 transition cursor-pointer '+ (mod.state?'bg-gray-800':'')" (click)="toggleModule(mod)">
+            <button [title]="(mod.state ? 'Contraer el módulo ' : 'Expandir el módulo ') + (mod.name | titlecase)" type="button" [attr.aria-expanded]="!!mod.state" [class]="'w-full text-left flex items-center justify-between px-4 py-2 rounded-lg hover:bg-gray-800 transition cursor-pointer '+ (mod.state?'bg-gray-800':'')" (click)="toggleModule(mod)">
                 <span>{{ mod.name | titlecase }}</span>
                 <span aria-hidden="true" class="transition-transform group-hover:rotate-90 duration-300">></span>
             </button>
@@ -14,7 +14,7 @@
             <div class="overflow-hidden space-y-1">
             @for(op of mod.options; track op){
                 @if(op.visible){
-                <button type="button" [attr.tabindex]="mod.state ? null : -1" class="block w-full text-left px-4 py-2 pl-6 text-sm text-gray-300 rounded-md transition-all duration-200 hover:bg-gray-800 hover:text-white cursor-pointer" (click)="navigate(mod,op)">
+                <button [title]="'Abrir ' + (op.name | titlecase)" type="button" [attr.tabindex]="mod.state ? null : -1" class="block w-full text-left px-4 py-2 pl-6 text-sm text-gray-300 rounded-md transition-all duration-200 hover:bg-gray-800 hover:text-white cursor-pointer" (click)="navigate(mod,op)">
                     {{ op.name | titlecase }}
                 </button>
                 }

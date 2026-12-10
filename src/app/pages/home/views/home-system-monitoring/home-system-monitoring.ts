@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { MenuService } from '../../../../services/core/menu-service';
 import { SystemMonitoringService } from '../../../../services/system-monitoring/system-monitoring-service';
@@ -49,7 +49,7 @@ export class HomeSystemMonitoring implements OnInit {
   private monitoring = inject(SystemMonitoringService);
   private destroyRef = inject(DestroyRef);
   private summarySeq = 0;
-  private menu = toSignal(inject(MenuService).menu$, { initialValue: null });
+  private menu = inject(MenuService).menu;
 
   readonly summary = signal<MonitoringSummary | null>(null);
   readonly diagnostics = signal<MonitoringDiagnostics | null>(null);

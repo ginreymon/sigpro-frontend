@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { UiIcon } from '../ui-icon/ui-icon';
 
 @Component({
@@ -9,9 +9,9 @@ import { UiIcon } from '../ui-icon/ui-icon';
 })
 export class UiCloseButton {
   @Output() onClose = new EventEmitter<void>();
-  @Input() className:string|null = null;
+  readonly className = input<string | null>(null);
   /** Accessible name announced by screen readers. */
-  @Input() label = 'Cerrar';
+  readonly label = input('Cerrar');
 
   close() {
     this.onClose.emit();

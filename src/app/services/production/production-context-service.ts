@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { BehaviorSubject, catchError, forkJoin, map, Observable, of, Subject, switchMap, take, tap, timeout } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, Subject, switchMap, take, tap, timeout } from 'rxjs';
 import { ProductionContext } from '../../models/production/production-context';
 import { ProductionOrder } from '../../models/production/production-order';
 import { EfficiencyPeriod } from '../../models/production/efficiency-period';
@@ -23,8 +23,8 @@ export class ProductionContextService {
   private moduleService = inject(ModuleService);
   private routeContextService = inject(RouteContextService);
 
-  private _context$ = new BehaviorSubject<ProductionContext | null>(null);
-  context$ = this._context$.asObservable();
+  private readonly _context = signal<ProductionContext | null>(null);
+  readonly context = this._context.asReadonly();
 
   readonly efficiencyPeriod = signal<EfficiencyPeriod | null>(null);
 
@@ -84,7 +84,7 @@ export class ProductionContextService {
   }
 
   get snapshot(): ProductionContext | null {
-    return this._context$.value;
+    return this._context();
   }
 
   load(
@@ -152,23 +152,23 @@ export class ProductionContextService {
           map(order => ({ session, docTypes, workBreaks, employees, workShifts, modules, order }))
         );
       }),
-      tap(context => this._context$.next(context))
+      tap(context => this._context.set(context))
     );
   }
 
   updateSession(session: ProductionContext['session']): void {
-    const ctx = this._context$.value;
+    const ctx = this._context();
     if (!ctx) return;
-    this._context$.next({ ...ctx, session });
+    this._context.set({ ...ctx, session });
   }
 
   updateOrder(order: ProductionOrder | null): void {
-    const ctx = this._context$.value;
+    const ctx = this._context();
     if (!ctx) return;
-    this._context$.next({ ...ctx, order });
+    this._context.set({ ...ctx, order });
   }
 
   clear(): void {
-    this._context$.next(null);
+    this._context.set(null);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, forwardRef, input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
 
@@ -16,8 +16,8 @@ import { BaseControlValueAccessor } from '../../../common/classes/base-control-v
   ],
 })
 export class UiLargeInput extends BaseControlValueAccessor<string> {
-  @Input() type: string = 'text';
-  @Input() hasAddon: boolean = false;
+  readonly type = input<string>('text');
+  readonly hasAddon = input<boolean>(false);
 
   handleInput(event: Event) {
     const input = event.target as HTMLInputElement;

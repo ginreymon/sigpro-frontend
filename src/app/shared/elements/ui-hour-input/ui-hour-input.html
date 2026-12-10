@@ -2,8 +2,8 @@
   <input
     [id]="id"
     [name]="id"
-    [max]="max"
-    [min]="min"
+    [max]="max()"
+    [min]="min()"
     type="text"
     inputmode="numeric"
     pattern="[0-9]*"
@@ -13,7 +13,7 @@
     (blur)="onTouched()"
     [class]="`
       w-full text-center font-bold
-      ${compact ? 'text-base font-semibold py-1.5 rounded-md' : 'text-3xl py-4 rounded-lg'}
+      ${compact() ? 'text-base font-semibold py-1.5 rounded-md' : 'text-3xl py-4 rounded-lg'}
       text-brand-700
      bg-slate-50     
       border
@@ -26,6 +26,6 @@
     `"
   />
   <span class="absolute -top-2 left-1/2 -translate-x-1/2 bg-white px-2 text-[10px] uppercase tracking-wider text-brand-400 font-bold">
-    {{ title }}
+    {{ title() }}
   </span>
 </div>

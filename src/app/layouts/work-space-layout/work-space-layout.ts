@@ -2,7 +2,6 @@ import { Component, computed, effect, Input, OnDestroy, Signal, signal } from '@
 import { LoaderService } from '../../services/common/loader-service';
 import { LocationOption } from '../../common/classes/location-option';
 import { WorkSpaceLoaderService } from '../../services/common/work-space-loader-service';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { UiCloseButton } from '../../shared/elements/ui-close-button/ui-close-button';
 import { WorkSpaceLayoutService } from '../../services/common/work-space-layout-service';
 import { TitleCasePipe } from '@angular/common';
@@ -51,9 +50,7 @@ export class WorkSpaceLayout extends LocationOption implements OnDestroy {
   ) {
     super();
 
-    this.isLoading = toSignal(this.wslService.isLoading$, {
-      initialValue: false,
-    });
+    this.isLoading = this.wslService.isLoading;
 
     effect(() => {
       if (this.isLoading()) {
@@ -67,9 +64,7 @@ export class WorkSpaceLayout extends LocationOption implements OnDestroy {
       this.releaseBackgroundLoader();
     });
 
-    this.showHeader = toSignal(this.wsLayoutService.showHeader$, {
-      initialValue: true,
-    });
+    this.showHeader = this.wsLayoutService.headerVisible;
 
     this.resizeSub = fromEvent(window, 'resize').subscribe(() => {
       this.isLargeScreen.set(window.innerWidth >= 1024);

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Output, signal, input } from '@angular/core';
 import { UiIcon } from '../ui-icon/ui-icon';
 
 let nextId = 0;
@@ -15,9 +15,9 @@ let nextId = 0;
   styleUrl: './ui-select-accordion-item.css',
 })
 export class UiSelectAccordionItem {
-  @Input() selected = false;
-  @Input() disabled = false;
-  @Input() expandLabel = 'Ver detalle';
+  readonly selected = input(false);
+  readonly disabled = input(false);
+  readonly expandLabel = input('Ver detalle');
   @Output() onSelect = new EventEmitter<void>();
 
   readonly expanded = signal(false);

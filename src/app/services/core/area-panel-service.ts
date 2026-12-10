@@ -1,6 +1,5 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { AREA_PANELS, AreaKey } from '../../common/config/area-panel-config';
 import { MenuService } from './menu-service';
 
@@ -9,7 +8,7 @@ import { MenuService } from './menu-service';
 })
 export class AreaPanelService {
   private router = inject(Router);
-  private menu = toSignal(inject(MenuService).menu$, { initialValue: null });
+  private menu = inject(MenuService).menu;
 
   config(area: AreaKey) {
     return AREA_PANELS[area];

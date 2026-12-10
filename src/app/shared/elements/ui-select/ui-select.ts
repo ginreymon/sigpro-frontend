@@ -1,4 +1,4 @@
-import { Component, EventEmitter, forwardRef, Input, Output } from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, Output, input } from '@angular/core';
 import { FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
 
@@ -22,20 +22,21 @@ export class UiSelect extends BaseControlValueAccessor<any> {
     this._items = arr;
   }
 
-  @Input() key: string | null = null;
-  @Input() keyValue: string | null = null;
-  @Input() showDefaultOption: boolean = false;
+  readonly key = input<string | null>(null);
+  readonly keyValue = input<string | null>(null);
+  readonly showDefaultOption = input<boolean>(false);
 
   override value: string | number | null = null;
 
   @Output() onSelect = new EventEmitter<{ index: number; value: any }>();
 
   get items() {
-    if (this.keyValue && this.key) {
-      return this._items.map((item) => item[this.keyValue!]);
+    const key = this.key();
+    if (this.keyValue() && key) {
+      return this._items.map((item) => item[this.keyValue()!]);
     }
-    if (this.key) {
-      return this._items.map((item) => item[this.key!]);
+    if (key) {
+      return this._items.map((item) => item[this.key()!]);
     }
     return this._items;
   }

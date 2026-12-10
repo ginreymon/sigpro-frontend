@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, OnChanges, input } from '@angular/core';
 import { iconMap } from '../../../common/const/icon-map';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
@@ -9,16 +9,16 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
   styleUrl: './ui-icon.css',
 })
 export class UiIcon implements OnChanges {
-  @Input() iconName: string = '';
-  @Input() class: string = '';
+  readonly iconName = input<string>('');
+  readonly class = input<string>('');
 
   svg!: SafeHtml;
 
   constructor(private sanitizer: DomSanitizer) {}
 
   ngOnChanges(): void {
-    let raw = iconMap[this.iconName] || '';
-    raw = raw.replace('<svg', `<svg class="${this.class}"`);
+    let raw = iconMap[this.iconName()] || '';
+    raw = raw.replace('<svg', `<svg class="${this.class()}"`);
 
     this.svg = this.sanitizer.bypassSecurityTrustHtml(raw);
   }

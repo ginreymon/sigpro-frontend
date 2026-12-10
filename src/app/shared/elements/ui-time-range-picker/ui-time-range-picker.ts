@@ -1,4 +1,4 @@
-import { Component, computed, forwardRef, Input, signal } from '@angular/core';
+import { Component, computed, forwardRef, signal, input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
 import { UiIcon } from '../ui-icon/ui-icon';
@@ -25,7 +25,7 @@ const THUMB_SIZE = 28;
   ],
 })
 export class UiTimeRangePicker extends BaseControlValueAccessor<string | null> {
-  @Input() title = 'Hora';
+  readonly title = input('Hora');
 
   isOpen = signal(false);
   clockMode = signal<ClockMode>('hour');

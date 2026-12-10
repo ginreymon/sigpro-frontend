@@ -1,5 +1,4 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { UpperCasePipe } from '@angular/common';
 import { ProductionContextService } from '../../../../../services/production/production-context-service';
 import { AppConfigService } from '../../../../../services/core/app-config-service';
@@ -25,7 +24,7 @@ export class OrderInfoBar {
   private contextService = inject(ProductionContextService);
   private appConfig = inject(AppConfigService);
 
-  private context = toSignal(this.contextService.context$, { initialValue: null });
+  private context = this.contextService.context;
 
   protected cards = computed(() => {
     const order = this.context()?.order;

@@ -1,7 +1,6 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TitleCasePipe } from '@angular/common';
-import { Subscription } from 'rxjs';
 import { UiIcon } from '../../../../shared/elements/ui-icon/ui-icon';
 import { MenuService } from '../../../../services/core/menu-service';
 import { Module } from '../../../../models/core/module';
@@ -28,24 +27,12 @@ const DEFAULT_ICON = 'gear';
   templateUrl: './home-engineer.html',
   styleUrl: './home-engineer.css',
 })
-export class HomeEngineer implements OnInit, OnDestroy {
-  readonly areas = signal<AreaTile[]>([]);
-  /** The menu has not been resolved yet (it starts as null): show the skeleton instead of an empty list. */
-  readonly areasLoading = signal(true);
-
+export class HomeEngineer {
   private menuService = inject(MenuService);
-  private menuSub?: Subscription;
 
-  ngOnInit(): void {
-    this.menuSub = this.menuService.menu$.subscribe((menu) => {
-      this.areas.set(this.buildAreas(menu ?? []));
-      this.areasLoading.set(menu === null);
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.menuSub?.unsubscribe();
-  }
+  readonly areas = computed(() => this.buildAreas(this.menuService.menu() ?? []));
+  /** The menu has not been resolved yet (it starts as null): show the skeleton instead of an empty list. */
+  readonly areasLoading = computed(() => this.menuService.menu() === null);
 
   private buildAreas(menu: Module[]): AreaTile[] {
     // GET core/menu/ ya viene pre-filtrado por state=True (queryset del backend) y no

@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { NavigationEnd, Router, RoutesRecognized } from '@angular/router';
-import { BehaviorSubject, filter } from 'rxjs';
+import { filter } from 'rxjs';
 import { Option } from '../../models/core/option';
 import { Module } from '../../models/core/module';
 
@@ -8,17 +8,17 @@ import { Module } from '../../models/core/module';
   providedIn: 'root',
 })
 export class RouteContextService {
-  private moduleSubject = new BehaviorSubject<any>(null);
-  module$ = this.moduleSubject.asObservable();
+  private readonly _module = signal<Module | null>(null);
+  readonly module = this._module.asReadonly();
 
-  private optionSubject = new BehaviorSubject<any>(null);
-  option$ = this.optionSubject.asObservable();
+  private readonly _option = signal<Option | null>(null);
+  readonly option = this._option.asReadonly();
 
   private menu: Module[] = [];
   private latestUrl: string;
 
   get currentModule(): Module | null {
-    return this.moduleSubject.value;
+    return this._module();
   }
 
   constructor(private router: Router) {
@@ -56,7 +56,7 @@ export class RouteContextService {
 
     const option = module?.options?.find((op: Option) => op.url === segments[1]);
 
-    this.moduleSubject.next(module);
-    this.optionSubject.next(option);
+    this._module.set(module ?? null);
+    this._option.set(option ?? null);
   }
 }

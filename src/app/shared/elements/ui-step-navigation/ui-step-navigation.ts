@@ -7,15 +7,15 @@ import { UiButton } from '../ui-button/ui-button';
   imports: [UiButton],
   template: `
     <div class="flex items-center justify-between gap-2">
-      <app-ui-button intent="cancel" [disabled]="isFirst() || busy()" (onClick)="previous.emit()">
+      <app-ui-button title="Volver al paso anterior" intent="cancel" [disabled]="isFirst() || busy()" (onClick)="previous.emit()">
         {{ previousLabel() }}
       </app-ui-button>
       @if (isLast()) {
-        <app-ui-button intent="accept" [disabled]="busy()" (onClick)="finish.emit()">
+        <app-ui-button title="Finalizar y completar los pasos" intent="accept" [disabled]="busy()" (onClick)="finish.emit()">
           {{ finishLabel() }}
         </app-ui-button>
       } @else {
-        <app-ui-button intent="accept" [disabled]="busy()" (onClick)="next.emit()">
+        <app-ui-button title="Continuar con el siguiente paso" intent="accept" [disabled]="busy()" (onClick)="next.emit()">
           {{ nextLabel() }}
         </app-ui-button>
       }

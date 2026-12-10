@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, input } from '@angular/core';
 import { UiCloseButton } from '../ui-close-button/ui-close-button';
 import { UiIcon } from '../ui-icon/ui-icon';
 
@@ -12,7 +12,7 @@ export type UiAlertIntent = 'error' | 'success';
   host: { class: 'block w-full' },
 })
 export class UiAlert {
-  @Input() intent: UiAlertIntent = 'error';
+  readonly intent = input<UiAlertIntent>('error');
   @Input() message: string | null = null;
   @Output() onClose = new EventEmitter<void>();
 
@@ -30,15 +30,15 @@ export class UiAlert {
   };
 
   get classes(): string {
-    return this._intents[this.intent].classes;
+    return this._intents[this.intent()].classes;
   }
 
   get icon(): string {
-    return this._intents[this.intent].icon;
+    return this._intents[this.intent()].icon;
   }
 
   get closeClass(): string {
-    return this._intents[this.intent].closeClass;
+    return this._intents[this.intent()].closeClass;
   }
 
   close(): void {

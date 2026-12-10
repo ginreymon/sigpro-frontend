@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, forwardRef, input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
 import { UiIcon } from '../ui-icon/ui-icon';
@@ -17,10 +17,10 @@ import { AdditionalStampingTimeStep } from '../../../models/stamping/additional-
   ],
 })
 export class UiStepListInput extends BaseControlValueAccessor<AdditionalStampingTimeStep[]> {
-  @Input() descriptionPlaceholder: string = 'Describe el paso';
-  @Input() timePlaceholder: string = 'Tiempo';
-  @Input() addLabel: string = 'Agregar paso';
-  @Input() minRows: number = 0;
+  readonly descriptionPlaceholder = input<string>('Describe el paso');
+  readonly timePlaceholder = input<string>('Tiempo');
+  readonly addLabel = input<string>('Agregar paso');
+  readonly minRows = input<number>(0);
 
   private emptyRow(): AdditionalStampingTimeStep {
     return { description: '', standard_time: null };
@@ -30,7 +30,7 @@ export class UiStepListInput extends BaseControlValueAccessor<AdditionalStamping
     this.value =
       value && value.length > 0
         ? value.map((step) => ({ ...step }))
-        : Array.from({ length: this.minRows }, () => this.emptyRow());
+        : Array.from({ length: this.minRows() }, () => this.emptyRow());
   }
 
   updateDescription(index: number, event: Event): void {
@@ -56,7 +56,7 @@ export class UiStepListInput extends BaseControlValueAccessor<AdditionalStamping
   }
 
   removeRow(index: number): void {
-    if (this.disabled || this.value.length <= this.minRows) return;
+    if (this.disabled || this.value.length <= this.minRows()) return;
     this.value = this.value.filter((_, i) => i !== index);
     this.emitChange();
   }

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, signal, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, OnChanges, SimpleChanges, input } from '@angular/core';
 
 export interface TabItem {
   key: string;
@@ -14,11 +14,11 @@ export interface TabItem {
   templateUrl: './ui-tabs.html',
 })
 export class UiTabs implements OnChanges {
-  @Input() tabs: TabItem[] = [];
-  @Input() initialTab?: string;
+  readonly tabs = input<TabItem[]>([]);
+  readonly initialTab = input<string>();
   // 'underline' — original look, active tab gets a bottom border only.
   // 'raised' — active tab gets a connected/raised card look (border + white bg).
-  @Input() variant: 'underline' | 'raised' = 'underline';
+  readonly variant = input<'underline' | 'raised'>('underline');
   @Output() tabChange = new EventEmitter<string>();
 
   activeTab = signal('');
@@ -28,13 +28,14 @@ export class UiTabs implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['tabs'] && this.tabs.length && !this.activeTab()) {
-      this.activeTab.set(this.initialTab ?? this.tabs[0].key);
+    const tabs = this.tabs();
+    if (changes['tabs'] && tabs.length && !this.activeTab()) {
+      this.activeTab.set(this.initialTab() ?? tabs[0].key);
     }
   }
 
   setTab(key: string) {
-    if (this.tabs.find((tab) => tab.key === key)?.disabled) return;
+    if (this.tabs().find((tab) => tab.key === key)?.disabled) return;
     this.activeTab.set(key);
     this.tabChange.emit(key);
   }
@@ -54,7 +55,7 @@ export class UiTabs implements OnChanges {
 
     const state = tab.disabled ? 'opacity-50 cursor-not-allowed pointer-events-none ' : '';
 
-    if (this.variant === 'raised') {
+    if (this.variant() === 'raised') {
       const shape = 'rounded-t-md border border-b-0 ';
       return base + color + state + shape + (active ? 'bg-white border-slate-200' : 'border-transparent hover:bg-gray-50');
     }

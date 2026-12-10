@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, forwardRef, input } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
 
@@ -16,8 +16,8 @@ import { BaseControlValueAccessor } from '../../../common/classes/base-control-v
   ],
 })
 export class UiDecimalInput extends BaseControlValueAccessor<number | null> {
-  @Input() hasAddon: boolean = false;
-  @Input() decimals: number = 2;
+  readonly hasAddon = input<boolean>(false);
+  readonly decimals = input<number>(2);
 
   displayValue: string = '';
 
@@ -31,7 +31,8 @@ export class UiDecimalInput extends BaseControlValueAccessor<number | null> {
     let raw = input.value.replace(/[^0-9.,]/g, '');
 
     // decimals = 0 means integers only: no separator at all.
-    if (this.decimals === 0) raw = raw.replace(/[.,]/g, '');
+    const decimals = this.decimals();
+    if (decimals === 0) raw = raw.replace(/[.,]/g, '');
 
     const firstSeparator = raw.search(/[.,]/);
     if (firstSeparator !== -1) {
@@ -39,7 +40,7 @@ export class UiDecimalInput extends BaseControlValueAccessor<number | null> {
       const decimalPart = raw
         .slice(firstSeparator + 1)
         .replace(/[.,]/g, '')
-        .slice(0, this.decimals);
+        .slice(0, decimals);
       raw = `${integerPart},${decimalPart}`;
     }
 

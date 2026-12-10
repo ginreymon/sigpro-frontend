@@ -43,12 +43,12 @@
     </div>
     } @else {
     <div class="mt-auto flex flex-wrap gap-2">
-        <app-ui-button [intent]="'accept'" (onClick)="action.emit()">
+        <app-ui-button [title]="hasPending ? 'Continuar con el registro pendiente' : 'Comenzar un nuevo registro'" [intent]="'accept'" (onClick)="action.emit()">
             {{ hasPending ? 'Continuar' : 'Comenzar' }}
             <app-ui-icon [iconName]="'circleRight'" [class]="'w-4 h-4'"></app-ui-icon>
         </app-ui-button>
         @if (panelLabel) {
-        <app-ui-button [intent]="'cancel'" [classNames]="'bg-white'" (onClick)="panel.emit()">
+        <app-ui-button [title]="'Abrir ' + panelLabel" [intent]="'cancel'" [classNames]="'bg-white'" (onClick)="panel.emit()">
             {{ panelLabel }}
             <app-ui-icon [iconName]="'circleRight'" [class]="'w-4 h-4'"></app-ui-icon>
         </app-ui-button>

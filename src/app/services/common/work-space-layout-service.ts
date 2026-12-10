@@ -1,18 +1,17 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class WorkSpaceLayoutService {
-  private showHeaderSubject = new BehaviorSubject<boolean>(true);
-  showHeader$ = this.showHeaderSubject.asObservable();
+  private readonly _headerVisible = signal(true);
+  readonly headerVisible = this._headerVisible.asReadonly();
 
   showHeader() {
-    this.showHeaderSubject.next(true);
+    this._headerVisible.set(true);
   }
 
   toggleHeader() {
-    this.showHeaderSubject.next(!this.showHeaderSubject.value);
+    this._headerVisible.update((v) => !v);
   }
 }

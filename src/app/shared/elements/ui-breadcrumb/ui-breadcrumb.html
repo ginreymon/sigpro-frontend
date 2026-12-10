@@ -1,13 +1,14 @@
-<nav aria-label="Navegación por pestañas" class="w-full flex" [class.justify-start]="align === 'left'" [class.justify-center]="align === 'center'" [class.justify-end]="align === 'right'">
+<nav aria-label="Navegación por pestañas" class="w-full flex" [class.justify-start]="align() === 'left'" [class.justify-center]="align() === 'center'" [class.justify-end]="align() === 'right'">
   <div
     #track
     role="tablist"
     class="scrollbar-none inline-flex max-w-full items-center gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-gray-200 bg-gray-100/70 p-1 snap-x">
-    @for (tab of tabs; track tab.key) {
+    @for (tab of tabs(); track tab.key) {
       <button
         type="button"
         role="tab"
         [attr.data-key]="tab.key"
+        [attr.title]="'Ir a la sección ' + tab.label"
         [attr.aria-selected]="activeTab() === tab.key"
         [disabled]="tab.disabled"
         (click)="setTab(tab.key)"

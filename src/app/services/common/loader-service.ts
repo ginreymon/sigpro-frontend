@@ -1,23 +1,17 @@
-import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { BehaviorSubject } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LoaderService {
-  private loaderVisibleSubject = new BehaviorSubject<boolean>(false);
-  loaderVisible$ = this.loaderVisibleSubject.asObservable();
-
-  loaderVisible = toSignal(this.loaderVisibleSubject.asObservable(), {
-    initialValue: false,
-  });
+  private readonly _loaderVisible = signal(false);
+  readonly loaderVisible = this._loaderVisible.asReadonly();
 
   showLoader() {
-    this.loaderVisibleSubject.next(true);
+    this._loaderVisible.set(true);
   }
 
   hideLoader() {
-    this.loaderVisibleSubject.next(false);
+    this._loaderVisible.set(false);
   }
 }

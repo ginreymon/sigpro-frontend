@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 export interface InfoPanelLine {
   label: string;
@@ -12,11 +12,11 @@ export interface InfoPanelLine {
   styleUrl: './ui-info-panel.css',
 })
 export class UiInfoPanel {
-  @Input() lines: InfoPanelLine[] = [];
+  readonly lines = input<InfoPanelLine[]>([]);
   // 'row': una línea, lado a lado (ej. Tiempo total en work-shifts).
   // 'column': varias líneas apiladas (ej. Referencia/Línea en sewing-sam).
-  @Input() align: 'row' | 'column' = 'row';
+  readonly align = input<'row' | 'column'>('row');
   // false (default): label plano/itálica, value en negrita/color primario (comportamiento histórico).
   // true: invierte esos estilos entre label y value.
-  @Input() invertStyles: boolean = false;
+  readonly invertStyles = input<boolean>(false);
 }

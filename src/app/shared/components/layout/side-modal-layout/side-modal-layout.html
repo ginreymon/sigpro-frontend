@@ -24,13 +24,13 @@
       <div class="shrink-0 border-t border-slate-200 bg-slate-50 px-4 sm:px-6 py-3 flex justify-end gap-3">
 
         @if(!hideCancel){
-        <app-ui-button intent="cancel" [noHover]="noHover" (onClick)="close()">
+        <app-ui-button title="Cancelar y cerrar el panel" intent="cancel" [noHover]="noHover" (onClick)="close()">
           {{ cancelLabel ?? 'Cancelar'}}
         </app-ui-button>
         }
 
         @if(!hideAccept){
-        <app-ui-button [noHover]="noHover" (onClick)="accept()">
+        <app-ui-button title="Confirmar y guardar los cambios" [noHover]="noHover" (onClick)="accept()">
           {{ acceptLabel ?? 'Aceptar'}}
         </app-ui-button>
         }

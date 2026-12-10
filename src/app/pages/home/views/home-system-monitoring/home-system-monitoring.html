@@ -59,7 +59,7 @@
       <p class="flex-1 min-w-48 text-sm text-red-700">
         No se pudo cargar el estado del sistema. Verifica tu conexión o tus permisos e intenta de nuevo.
       </p>
-      <app-ui-button intent="danger" (onClick)="load()">Reintentar</app-ui-button>
+      <app-ui-button title="Reintentar la carga del estado del sistema" intent="danger" (onClick)="load()">Reintentar</app-ui-button>
     </div>
   } @else {
     @let s = summary()!;
@@ -86,7 +86,7 @@
           </p>
         </div>
         <app-ui-badge [intent]="s.environment === 'production' ? 'default' : 'warning'" [label]="s.environment === 'production' ? 'Producción' : 'Desarrollo'"></app-ui-badge>
-        <app-ui-button intent="action" (onClick)="load()" [disabled]="loading()">
+        <app-ui-button title="Actualizar el estado del sistema" intent="action" (onClick)="load()" [disabled]="loading()">
           <app-ui-icon [iconName]="'arrowsRotate'" [class]="loading() ? 'w-4 h-4 motion-safe:animate-spin' : 'w-4 h-4'"></app-ui-icon>
           Actualizar
         </app-ui-button>
@@ -313,7 +313,7 @@
                 · @if (d.database.user_sessions !== null) { {{ d.database.user_sessions }} sesiones } @else { sesiones sin permiso (VIEW SERVER STATE) }
               </p>
               <div class="flex flex-wrap items-center gap-2">
-                <app-ui-button intent="action" (onClick)="checkSiesa()" [disabled]="siesaChecking()">Probar conexión</app-ui-button>
+                <app-ui-button title="Probar la conexión con SIESA" intent="action" (onClick)="checkSiesa()" [disabled]="siesaChecking()">Probar conexión</app-ui-button>
                 @if (siesaCheck(); as r) {
                   <app-ui-badge [intent]="view(r.status).intent" [label]="view(r.status).label + (r.latency_ms ? ' · ' + (r.latency_ms | number: '1.0-0') + ' ms' : '')"></app-ui-badge>
                 }

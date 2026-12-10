@@ -1,4 +1,4 @@
-import { Component, forwardRef, Input } from '@angular/core';
+import { Component, forwardRef, input } from '@angular/core';
 import { BaseControlValueAccessor } from '../../../common/classes/base-control-value-accessor';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
@@ -16,11 +16,11 @@ import { NG_VALUE_ACCESSOR } from '@angular/forms';
   ],
 })
 export class UiHourInput extends BaseControlValueAccessor<number | null> {
-  @Input() max = 23;
-  @Input() min = 0;
-  @Input() title = '';
+  readonly max = input(23);
+  readonly min = input(0);
+  readonly title = input('');
   // Shorter variant (smaller digits and padding) for dense forms.
-  @Input() compact = false;
+  readonly compact = input(false);
 
   get displayValue(): string {
     if (this.value === null || this.value === undefined || this.value === ('' as any)) return '';
@@ -35,7 +35,7 @@ export class UiHourInput extends BaseControlValueAccessor<number | null> {
       this.onChange(null);
       return;
     }
-    const clamped = Math.min(Math.max(num, this.min), this.max);
+    const clamped = Math.min(Math.max(num, this.min()), this.max());
     this.value = clamped;
     this.onChange(clamped);
   }

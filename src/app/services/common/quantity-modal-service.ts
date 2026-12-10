@@ -1,19 +1,16 @@
 import { Injectable, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { BehaviorSubject } from 'rxjs';
 import { ProductionRecordContext } from '../../models/production/production-record-context';
 
 @Injectable({
   providedIn: 'root',
 })
 export class QuantityModalService {
-  private visibleSubject = new BehaviorSubject<boolean>(false);
-  visible$ = this.visibleSubject.asObservable();
-  visible = toSignal(this.visibleSubject.asObservable(), { initialValue: false });
+  private readonly _visible = signal(false);
+  readonly visible = this._visible.asReadonly();
   editRecord = signal<ProductionRecordContext | null>(null);  
 
   open() {
-    this.visibleSubject.next(true);
+    this._visible.set(true);
   }
 
   openForEdit(record: ProductionRecordContext) {
@@ -23,6 +20,6 @@ export class QuantityModalService {
 
   close() {
     this.editRecord.set(null); 
-    this.visibleSubject.next(false);
+    this._visible.set(false);
   }
 }

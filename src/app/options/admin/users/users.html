@@ -6,7 +6,7 @@
             (onAction)="actionHandler($event)" [tableToolsButtons]="tableToolsButtons">
 
             <ng-template appTableTemplate="accountActionTemplate" let-row>
-                <app-ui-label-button [classNames]="'w-24'" (onClick)="activateAccount(row)" [intent]="row.is_active?'cancel':'action'">
+                <app-ui-label-button [title]="row.is_active ? 'Desactivar la cuenta del usuario' : 'Activar la cuenta del usuario'" [classNames]="'w-24'" (onClick)="activateAccount(row)" [intent]="row.is_active?'cancel':'action'">
                     {{ row.is_active? 'Desactivar':'Activar' }}
                 </app-ui-label-button>
             </ng-template>

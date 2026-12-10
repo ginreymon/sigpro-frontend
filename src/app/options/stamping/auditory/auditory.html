@@ -78,16 +78,16 @@
 
     @if (productionOrder()) {
       <div class="flex flex-row justify-end mt-4 gap-3">        
-        <app-ui-button (onClick)="goToSearch()" [intent]="'action'">
+        <app-ui-button title="Buscar otra orden de producción" (onClick)="goToSearch()" [intent]="'action'">
           <app-ui-icon [iconName]="'magnifyingGlass'" class="h-5 w-5"></app-ui-icon>
           Buscar OP
         </app-ui-button>
         @if (activeTab() === 'tab1' && auditReady() && !isConfirmed()) {
-        <app-ui-button (onClick)="deleteAuditBlock()" [intent]="'action'" [disabled]="!hasAuditRecords()">
+        <app-ui-button title="Anular el bloque de auditoría registrado" (onClick)="deleteAuditBlock()" [intent]="'action'" [disabled]="!hasAuditRecords()">
           <app-ui-icon [iconName]="'undo2'" class="h-5 w-5"></app-ui-icon>
           Anular
         </app-ui-button>
-        <app-ui-button (onClick)="confirmAuditBlock()" [disabled]="!canApprove()">
+        <app-ui-button title="Aprobar la auditoría de la orden" (onClick)="confirmAuditBlock()" [disabled]="!canApprove()">
           <app-ui-icon [iconName]="'check'" class="h-5 w-5"></app-ui-icon>
           Aprobar
         </app-ui-button>

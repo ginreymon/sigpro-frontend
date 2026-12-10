@@ -41,7 +41,7 @@
 
     @if (productionOrder()) {
       <div class="flex flex-row justify-end mt-4 gap-3">
-        <app-ui-button (onClick)="goToShiftCycles()">
+        <app-ui-button title="Volver al ciclo de turno" (onClick)="goToShiftCycles()">
           <app-ui-icon [iconName]="'circleLeft'" class="h-5 w-5"></app-ui-icon>
           Regresar
         </app-ui-button>
@@ -55,7 +55,7 @@
 <div class="-m-6 h-[calc(100vh-4rem)] flex items-center justify-center">
     <app-info-card-template [title]="'Jornada no planificada'"
         [description]="'No has configurado la jornada de trabajo. Asigna un turno, módulo y operarios para poder visualizar los detalles de las órdenes de producción.'">
-        <app-ui-button (onClick)="goToDayOperation()">
+        <app-ui-button title="Ir a planificar la jornada" (onClick)="goToDayOperation()">
             <app-ui-icon [iconName]="'circleLeft'" class="h-5 w-5"></app-ui-icon>
             Planificar jornada
         </app-ui-button>

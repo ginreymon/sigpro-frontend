@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 export type BadgeIntent = 'default' | 'active' | 'inactive' | 'paused' | 'disabled' | 'warning' | 'danger';
 
@@ -9,12 +9,12 @@ export type BadgeIntent = 'default' | 'active' | 'inactive' | 'paused' | 'disabl
   styleUrl: './ui-badge.css',
 })
 export class UiBadge {
-  @Input() active: boolean = false;
-  @Input() activeText: string = 'Activo';
-  @Input() inactiveText: string = 'Inactivo';
+  readonly active = input<boolean>(false);
+  readonly activeText = input<string>('Activo');
+  readonly inactiveText = input<string>('Inactivo');
 
-  @Input() intent: BadgeIntent | null = null;
-  @Input() label: string = '';
+  readonly intent = input<BadgeIntent | null>(null);
+  readonly label = input<string>('');
 
   private readonly _intents: Record<BadgeIntent, { badge: string; dot: string }> = {
     default: { badge: 'bg-brand-100 text-brand-700', dot: 'bg-brand-500' },
@@ -27,17 +27,19 @@ export class UiBadge {
   };
 
   get badgeClass(): string {
-    if (this.intent) return this._intents[this.intent].badge;
-    return this.active ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500';
+    const intent = this.intent();
+    if (intent) return this._intents[intent].badge;
+    return this.active() ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500';
   }
 
   get dotClass(): string {
-    if (this.intent) return this._intents[this.intent].dot;
-    return this.active ? 'bg-brand-500' : 'bg-slate-400';
+    const intent = this.intent();
+    if (intent) return this._intents[intent].dot;
+    return this.active() ? 'bg-brand-500' : 'bg-slate-400';
   }
 
   get displayText(): string {
-    if (this.intent) return this.label;
-    return this.active ? this.activeText : this.inactiveText;
+    if (this.intent()) return this.label();
+    return this.active() ? this.activeText() : this.inactiveText();
   }
 }

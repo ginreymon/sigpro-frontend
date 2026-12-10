@@ -2,11 +2,11 @@
 
     @if(showSideContent() && !isLargeScreen()){
     <div role="tablist" class="flex sm:inline-flex w-full sm:w-fit items-center gap-1 p-1 bg-slate-100 rounded-lg">
-        <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'main'" (click)="activeTab.set('main')"
+        <button [title]="'Ver ' + mainTabLabel" type="button" role="tab" [attr.aria-selected]="activeTab() === 'main'" (click)="activeTab.set('main')"
             [class]="'flex-1 sm:flex-none px-4 py-2.5 sm:py-1.5 text-sm font-medium rounded-md transition-all duration-200 cursor-pointer ' + (activeTab() === 'main' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-700')">
             {{ mainTabLabel }}
         </button>
-        <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'aside'" (click)="activeTab.set('aside')"
+        <button [title]="'Ver ' + asideTabLabel" type="button" role="tab" [attr.aria-selected]="activeTab() === 'aside'" (click)="activeTab.set('aside')"
             [class]="'flex-1 sm:flex-none px-4 py-2.5 sm:py-1.5 text-sm font-medium rounded-md transition-all duration-200 cursor-pointer ' + (activeTab() === 'aside' ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-700')">
             {{ asideTabLabel }}
         </button>

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, signal, effect, ElementRef, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, effect, ElementRef, OnChanges, SimpleChanges, ViewChild, input } from '@angular/core';
 import { UiIcon } from '../ui-icon/ui-icon';
 import { TabItem } from '../ui-tabs/ui-tabs';
 
@@ -12,9 +12,9 @@ export type UiBreadcrumbAlign = 'left' | 'center' | 'right';
   host: { class: 'block' },
 })
 export class UiBreadcrumb implements OnChanges {
-  @Input() tabs: TabItem[] = [];
-  @Input() initialTab?: string;
-  @Input() align: UiBreadcrumbAlign = 'left';
+  readonly tabs = input<TabItem[]>([]);
+  readonly initialTab = input<string>();
+  readonly align = input<UiBreadcrumbAlign>('left');
   @Output() tabChange = new EventEmitter<string>();
 
   @ViewChild('track') private track?: ElementRef<HTMLElement>;
@@ -38,13 +38,14 @@ export class UiBreadcrumb implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['tabs'] && this.tabs.length && !this.activeTab()) {
-      this.activeTab.set(this.initialTab ?? this.tabs[0].key);
+    const tabs = this.tabs();
+    if (changes['tabs'] && tabs.length && !this.activeTab()) {
+      this.activeTab.set(this.initialTab() ?? tabs[0].key);
     }
   }
 
   setTab(key: string) {
-    if (this.tabs.find((tab) => tab.key === key)?.disabled) return;
+    if (this.tabs().find((tab) => tab.key === key)?.disabled) return;
     this.activeTab.set(key);
     this.tabChange.emit(key);
   }

@@ -5,7 +5,7 @@ import { SkuTaskDetail } from '../../../../../models/production/sku-task-detail'
 import { DialogService } from '../../../../../services/common/dialog-service';
 import { ProductionRecord } from '../../../../../models/production/production-record';
 import { WorkSession } from '../../../../../models/production/work-session';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WorkSessionService } from '../../../../../services/production/work-session-service';
 import { RecentRecordsService } from '../../../../../shared/components/production/cards/recent-records-card/recent-records-card';
 import { QuantityModal } from '../../../../../shared/components/production/modals/quantity-modal/quantity-modal';
@@ -101,7 +101,7 @@ export class ShiftCycles extends BaseProductionOrderPage {
   private hasCheckedActiveRecord = false;
   private activeRecord: ProductionRecord | null = null;
 
-  private context = toSignal(this.contextService.context$, { initialValue: null });
+  private context = this.contextService.context;
 
   lastRecordTrigger = signal(0);
   selectedSKU = signal<SkuTaskDetail | null>(null);

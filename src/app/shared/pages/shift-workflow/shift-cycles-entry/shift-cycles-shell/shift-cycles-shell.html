@@ -4,7 +4,7 @@
         <div class="flex-1 min-h-0 overflow-hidden">
             <app-info-card-template [title]="'Jornada no planificada'"
                 [description]="'No has configurado la jornada de trabajo. Asigna un turno, módulo y operarios para poder visualizar las órdenes de producción.'">
-                <app-ui-button (onClick)="page().goToDayOperation()">
+                <app-ui-button title="Volver a planificar la jornada" (onClick)="page().goToDayOperation()">
                     <app-ui-icon [iconName]="'circleLeft'" class="h-5 w-5"></app-ui-icon>
                     Planificar jornada
                 </app-ui-button>
@@ -62,7 +62,7 @@
                 }
 
                 <div [class]="'flex flex-row gap-3 shrink-0 ' + (page().fabVisible() ? 'ml-3' : '')">
-                    <app-ui-button (onClick)="page().finalizeDay() ? page().closeSession() : page().goToSearch()">
+                    <app-ui-button [title]="page().finalizeDay() ? 'Cerrar el día de trabajo' : 'Volver a la búsqueda de órdenes'" (onClick)="page().finalizeDay() ? page().closeSession() : page().goToSearch()">
                         <app-ui-icon [iconName]="page().finalizeDay() ? 'logout' : 'circleLeft'" class="h-5 w-5"></app-ui-icon>
                         {{ page().finalizeDay() ? 'Cerrar día' : 'Cerrar OP' }}
                     </app-ui-button>
@@ -78,7 +78,7 @@
                     [title]="'Orden no disponible'"
                     [description]="'La orden ' + page().productionOrder()!.documentType + ' ' + page().productionOrder()!.documentNumber + ' se encuentra en estado ' + (page().productionOrder()!.docStatusName ?? 'Desconocido') + ' y no puede procesarse.'"
                     [icon]="'triangleExclamation'">
-                    <app-ui-button (onClick)="page().goToSearch()">
+                    <app-ui-button title="Buscar otra orden de producción" (onClick)="page().goToSearch()">
                         <app-ui-icon [iconName]="'circleLeft'" class="h-5 w-5"></app-ui-icon>
                         Buscar otra orden
                     </app-ui-button>
@@ -94,11 +94,11 @@
             </div>
 
             <div class="flex flex-row justify-between mt-4">
-                <app-ui-button [intent]="'action'" (onClick)="page().closeSession()">
+                <app-ui-button title="Cerrar el día de trabajo" [intent]="'action'" (onClick)="page().closeSession()">
                     <app-ui-icon [iconName]="'logout'" class="h-5 w-5"></app-ui-icon>
                     Cerrar día
                 </app-ui-button>
-                <app-ui-button (onClick)="page().goToDayOperation()">
+                <app-ui-button title="Volver a la jornada" (onClick)="page().goToDayOperation()">
                     <app-ui-icon [iconName]="'circleLeft'" class="h-5 w-5"></app-ui-icon>
                     Jornada
                 </app-ui-button>

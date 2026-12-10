@@ -46,7 +46,7 @@
       </ng-template>
 
       <ng-template appTableTemplate="createUserTemplate" let-row>
-        <app-ui-label-button [classNames]="'w-28'" (onClick)="openDetail(row)" [intent]="'accept'">
+        <app-ui-label-button title="Ver el detalle del registro de esta fila" [classNames]="'w-28'" (onClick)="openDetail(row)" [intent]="'accept'">
           Ver detalle
         </app-ui-label-button>
       </ng-template>
@@ -89,7 +89,7 @@
       </ng-template>
 
       <ng-template appTableTemplate="detailActionTemplate" let-row>
-        <app-ui-label-button [classNames]="'w-28'" (onClick)="updateRecords(row)" [intent]="'accept'">
+        <app-ui-label-button title="Modificar los registros de esta fila" [classNames]="'w-28'" (onClick)="updateRecords(row)" [intent]="'accept'">
           Modificar
         </app-ui-label-button>
       </ng-template>

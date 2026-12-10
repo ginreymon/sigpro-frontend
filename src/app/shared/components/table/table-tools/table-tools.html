@@ -9,28 +9,28 @@
         <div class="flex items-center gap-1 flex-wrap sm:flex-nowrap justify-end">
 
             @if (tableToolsButtons.filter.enabled) {
-            <app-ui-button [intent]="'action'" (onClick)="actionHandler('filter')">
+            <app-ui-button title="Filtrar los registros de la tabla" [intent]="'action'" (onClick)="actionHandler('filter')">
                 <app-ui-icon [iconName]="'filter'" class="h-5 w-5"></app-ui-icon>
                 Filtro
             </app-ui-button>
             }
 
             @if (tableToolsButtons.columns.enabled) {
-            <app-ui-button [intent]="'action'" (onClick)="actionHandler('columns')">
+            <app-ui-button title="Elegir las columnas visibles" [intent]="'action'" (onClick)="actionHandler('columns')">
                 <app-ui-icon [iconName]="'columns'" class="h-5 w-5"></app-ui-icon>
                 Columnas
             </app-ui-button>
             }
 
             @if (tableToolsButtons.export.enabled) {
-            <app-ui-button [intent]="'action'" (onClick)="actionHandler('export')">
+            <app-ui-button title="Exportar la tabla a un archivo" [intent]="'action'" (onClick)="actionHandler('export')">
                 <app-ui-icon [iconName]="'download'" class="h-5 w-5"></app-ui-icon>
                 Exportar
             </app-ui-button>
             }
 
             @if (tableToolsButtons.addItem.enabled) {
-            <app-ui-button [intent]="'accept'" (onClick)="actionHandler('addItem')">
+            <app-ui-button title="Agregar un nuevo registro" [intent]="'accept'" (onClick)="actionHandler('addItem')">
                 <app-ui-icon [iconName]="'circlePlus'" class="h-5 w-5"></app-ui-icon>
                 Agregar
             </app-ui-button>

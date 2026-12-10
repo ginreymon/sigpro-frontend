@@ -36,7 +36,7 @@
 
         @if (orderGroups().length > 1) {
           <div class="w-px h-4 bg-gray-300"></div>
-          <button type="button" (click)="toggleExpanded()" [attr.aria-expanded]="expanded()"
+          <button [title]="expanded() ? 'Ocultar los registros pendientes' : 'Mostrar los registros pendientes'" type="button" (click)="toggleExpanded()" [attr.aria-expanded]="expanded()"
             class="flex items-center rounded px-1 text-brand cursor-pointer hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-300">
             <span class="font-bold">{{ orderGroups().length }}</span>
             <span class="ml-1">OP</span>
@@ -54,12 +54,12 @@
       </div>
 
       <div class="flex items-center gap-2 ml-2">
-        <app-ui-button [intent]="'action'" [disabled]="busy()" (onClick)="discard()">
+        <app-ui-button title="Eliminar los registros pendientes sin guardar" [intent]="'action'" [disabled]="busy()" (onClick)="discard()">
           <app-ui-icon [iconName]="'trash'" class="h-4 w-4 mr-1.5"></app-ui-icon>
           Eliminar
         </app-ui-button>
 
-        <app-ui-button [disabled]="busy()" (onClick)="save()">
+        <app-ui-button title="Guardar los registros pendientes" [disabled]="busy()" (onClick)="save()">
           <app-ui-icon [iconName]="'upload'" class="h-4 w-4 mr-1.5"></app-ui-icon>
           {{ busy() ? 'Calculando…' : 'Guardar' }}
         </app-ui-button>

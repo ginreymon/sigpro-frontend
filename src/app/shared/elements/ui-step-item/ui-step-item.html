@@ -28,7 +28,7 @@
       [attr.aria-current]="state() === 'active' ? 'step' : null"
       [attr.aria-label]="ariaLabel()"
       [attr.tabindex]="state() === 'active' ? 0 : -1"
-      (click)="onClick()">
+      (click)="onClick()" [attr.title]="ariaLabel()">
       <span [class]="circleClass()" aria-hidden="true">
         <ng-container *ngTemplateOutlet="mark" />
       </span>
@@ -65,7 +65,7 @@
     [attr.aria-current]="state() === 'active' ? 'step' : null"
     [attr.aria-label]="ariaLabel()"
     [attr.tabindex]="state() === 'active' ? 0 : -1"
-    (click)="onClick()">
+    (click)="onClick()" [attr.title]="ariaLabel()">
     @if (!vertical()) {
       <span [class]="circleClass()" aria-hidden="true">
         <ng-container *ngTemplateOutlet="mark" />

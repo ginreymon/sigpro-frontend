@@ -4,7 +4,7 @@
   <app-ui-tooltip-fixed box-header-actions [message]="'Transparente'" tooltip="left" [interactive]="true">
     <button class="p-1 rounded hover:bg-gray-100 transition-colors text-gray-400 cursor-pointer"
       [attr.aria-label]="isTransparent() ? 'Mostrar tarjeta' : 'Ocultar tarjeta'" [attr.aria-pressed]="isTransparent()"
-      (click)="$event.stopPropagation(); isTransparent.set(!isTransparent())">
+      (click)="$event.stopPropagation(); isTransparent.set(!isTransparent())" [attr.title]="isTransparent() ? 'Mostrar tarjeta' : 'Ocultar tarjeta'">
       <app-ui-icon [iconName]="isTransparent() ? 'eyeOff' : 'eye'" class="w-5 h-5"></app-ui-icon>
     </button>
   </app-ui-tooltip-fixed>
@@ -54,7 +54,7 @@
   <div box-buttons class="w-full flex flex-row items-center gap-3">
     @if (isPaused()) {
       @if (currentBreak()?.custom_reason) {
-        <app-ui-button class="ml-auto shrink-0" [intent]="'action'" (onClick)="resume()">
+        <app-ui-button title="Reanudar el registro por hora" class="ml-auto shrink-0" [intent]="'action'" (onClick)="resume()">
           <app-ui-icon [iconName]="'play'" class="w-5 h-5"></app-ui-icon>
           Reanudar
         </app-ui-button>
@@ -63,7 +63,7 @@
       @if (activityId) {
       <app-shift-cycles-fab [inWindow]="isInWindow()" [config]="config" (onFinalize)="onFinalize.emit()"></app-shift-cycles-fab>
       }
-      <app-ui-button class="ml-auto shrink-0" [disabled]="!isInWindow()" (onClick)="register()">
+      <app-ui-button title="Registrar la producción de esta hora" class="ml-auto shrink-0" [disabled]="!isInWindow()" (onClick)="register()">
         <app-ui-icon [iconName]="'circleRight'" class="w-5 h-5"></app-ui-icon>
         Registrar
       </app-ui-button>

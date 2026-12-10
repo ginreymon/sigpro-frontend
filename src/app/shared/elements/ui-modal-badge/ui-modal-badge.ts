@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { MODAL_PURPOSES, ModalPurpose } from '../../../common/const/modal-purpose';
 
 /** Chip that states what a modal does (NUEVO, EDITAR, VER DETALLES...). Config lives in MODAL_PURPOSES. */
@@ -9,9 +9,10 @@ import { MODAL_PURPOSES, ModalPurpose } from '../../../common/const/modal-purpos
   styleUrl: './ui-modal-badge.css',
 })
 export class UiModalBadge {
-  @Input() purpose: ModalPurpose | null | undefined = null;
+  readonly purpose = input<ModalPurpose | null | undefined>(null);
 
   protected get config() {
-    return this.purpose ? MODAL_PURPOSES[this.purpose] : null;
+    const purpose = this.purpose();
+    return purpose ? MODAL_PURPOSES[purpose] : null;
   }
 }

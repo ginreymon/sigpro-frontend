@@ -1,8 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import {
-  BehaviorSubject,
   tap,
   Observable,
   shareReplay,
@@ -41,8 +40,8 @@ export class AuthService {
   // managed by the browser and the backend; JavaScript never reads it.
   private accessToken: string | null = null;
 
-  private isAuthenticatedSubject = new BehaviorSubject<boolean>(false);
-  public isAuthenticated$ = this.isAuthenticatedSubject.asObservable();
+  private readonly _isAuthenticated = signal(false);
+  readonly isAuthenticated = this._isAuthenticated.asReadonly();
   private refreshInFlight$: Observable<any> | null = null;
 
   constructor(
@@ -89,7 +88,7 @@ export class AuthService {
   private storeSession(res: any) {
     if (res?.access) {
       this.accessToken = res.access;
-      this.isAuthenticatedSubject.next(true);
+      this._isAuthenticated.set(true);
       // logout() clears localStorage; re-save the host that now holds the refresh cookie.
       persistApiBaseUrl();
       this.setSessionHint();
@@ -109,7 +108,7 @@ export class AuthService {
     this.accessToken = null;
     localStorage.clear();
     this.menuService.clearDynamicRoutes();
-    this.isAuthenticatedSubject.next(false);
+    this._isAuthenticated.set(false);
     if (redirect) this.router.navigateByUrl('/login');
   }
 
@@ -178,7 +177,7 @@ export class AuthService {
         .pipe(
           tap((res) => {
             this.accessToken = res.access;
-            this.isAuthenticatedSubject.next(true);
+            this._isAuthenticated.set(true);
             this.clearLegacyTokens();
             this.setSessionHint();
           }),

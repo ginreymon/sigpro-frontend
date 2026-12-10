@@ -2,12 +2,12 @@
 <app-box-layout [purpose]="'confirm'" [message]="message" [title]="title" [classNames]="'max-w-md'">
 
   @if(!hideCancel){
-  <app-ui-button box-buttons [intent]="'cancel'" (onClick)="closeConfirm()">
+  <app-ui-button title="Cancelar y cerrar el aviso" box-buttons [intent]="'cancel'" (onClick)="closeConfirm()">
     {{ cancelLabel ?? 'Cancelar' }}
   </app-ui-button>
   }
 
-  <app-ui-button box-buttons (onClick)="accept()">
+  <app-ui-button title="Confirmar la acción" box-buttons (onClick)="accept()">
     {{ acceptLabel ?? 'Aceptar' }}
   </app-ui-button>
 

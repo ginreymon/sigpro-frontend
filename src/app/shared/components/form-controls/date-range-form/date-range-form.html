@@ -5,7 +5,7 @@
   <!-- The spacer reuses the field label typography (text-xs; the label sits directly on the input, no gap), so the button starts exactly at the top of the inputs without a hardcoded offset. -->
   <div class="flex flex-col w-full md:w-auto">
     <span class="hidden md:block text-xs" aria-hidden="true">&nbsp;</span>
-    <app-ui-button
+    <app-ui-button title="Consultar el rango de fechas seleccionado"
       class="flex"
       [classNames]="'w-full md:w-auto'"
       [disabled]="form.invalid"

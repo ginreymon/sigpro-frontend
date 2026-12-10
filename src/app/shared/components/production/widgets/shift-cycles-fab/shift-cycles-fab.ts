@@ -12,7 +12,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { Router } from '@angular/router';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
@@ -72,7 +71,7 @@ export class ShiftCyclesFab implements AfterViewInit, OnDestroy {
   private dialogService = inject(DialogService);
   private router = inject(Router);
 
-  private context = toSignal(this.contextService.context$, { initialValue: null });
+  private context = this.contextService.context;
 
   isOpen = signal(false);
   menuStyle = signal<Record<string, string>>({});

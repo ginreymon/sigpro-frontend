@@ -18,11 +18,11 @@
             }
 
             <div class="mb-4 flex justify-between text-sm">
-                <button type="button" (click)="cancelChallenge()"
+                <button title="Volver al inicio de sesión" type="button" (click)="cancelChallenge()"
                     class="max-lg:py-3 text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer">
                     Volver
                 </button>
-                <button type="button" (click)="resendCode()" [disabled]="resendIn() > 0"
+                <button title="Reenviar el código de verificación" type="button" (click)="resendCode()" [disabled]="resendIn() > 0"
                     class="max-lg:py-3 text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">
                     {{ resendIn() > 0 ? 'Reenviar código (' + resendIn() + 's)' : 'Reenviar código' }}
                 </button>
@@ -30,7 +30,7 @@
 
         </fieldset>
 
-        <app-ui-form-action-btn [disabled]="isLoading()">
+        <app-ui-form-action-btn title="Verificar el usuario y continuar" [disabled]="isLoading()">
             <app-ui-icon iconName="circleRight" [class]="'w-5 h-5'"></app-ui-icon>
             {{isLoading()?'Verificando...':'Verificar'}}
         </app-ui-form-action-btn>
@@ -68,7 +68,7 @@
 
         </fieldset>
 
-        <app-ui-form-action-btn [disabled]="isLoading()">
+        <app-ui-form-action-btn title="Ingresar al sistema con las credenciales" [disabled]="isLoading()">
             <app-ui-icon iconName="circleRight" [class]="'w-5 h-5'"></app-ui-icon>
             {{isLoading()?'Ingresando...':'Ingresar'}}
         </app-ui-form-action-btn>
@@ -85,7 +85,7 @@
                     <button type="button" (click)="socialLogin(btn.key)"
                         [disabled]="isLoading() || !!oauthProvider()"
                         [attr.aria-busy]="oauthProvider() === btn.key" [attr.aria-label]="btn.label"
-                        class="w-full min-w-0 flex items-center justify-center gap-2 px-3 py-2.5 max-lg:py-3 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="w-full min-w-0 flex items-center justify-center gap-2 px-3 py-2.5 max-lg:py-3 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-50 disabled:cursor-not-allowed" [attr.title]="btn.label">
                         <app-ui-icon [iconName]="btn.icon" [class]="'w-5 h-5'" aria-hidden="true"></app-ui-icon>
                         <span class="truncate" [attr.title]="oauthProvider() === btn.key ? 'Redirigiendo...' : (socialButtons().length === 1 ? btn.label : btn.label.replace('Continuar con ', ''))">{{ oauthProvider() === btn.key ? 'Redirigiendo...' : (socialButtons().length === 1 ? btn.label : btn.label.replace('Continuar con ', '')) }}</span>
                     </button>

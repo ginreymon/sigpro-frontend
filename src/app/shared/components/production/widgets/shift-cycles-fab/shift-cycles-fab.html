@@ -2,7 +2,7 @@
   type="button"
   [class]="'w-8 h-8 rounded-full flex items-center justify-center shadow-md text-white bg-brand hover:bg-brand-hover transition-transform duration-200 shrink-0 ' + (isOpen() ? 'rotate-45' : '')"
   aria-label="Acciones de la jornada" aria-haspopup="true" [attr.aria-expanded]="isOpen()"
-  (click)="toggle()">
+  (click)="toggle()" title="Acciones de la jornada">
   <app-ui-icon iconName="circlePlus" class="w-6 h-6"></app-ui-icon>
 </button>
 

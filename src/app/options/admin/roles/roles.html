@@ -78,8 +78,8 @@
           <div class="flex items-center justify-between gap-3 mb-2">
             <p class="text-xs text-slate-500">Marca los módulos o páginas que este rol puede usar.</p>
             <div class="flex gap-3 shrink-0 text-xs">
-              <button type="button" class="text-brand-500 hover:underline" (click)="optionsTree.expandAll()">Expandir todo</button>
-              <button type="button" class="text-brand-500 hover:underline" (click)="optionsTree.collapseAll()">Contraer todo</button>
+              <button title="Expandir todos los nodos del árbol de opciones" type="button" class="text-brand-500 hover:underline" (click)="optionsTree.expandAll()">Expandir todo</button>
+              <button title="Contraer todos los nodos del árbol de opciones" type="button" class="text-brand-500 hover:underline" (click)="optionsTree.collapseAll()">Contraer todo</button>
             </div>
           </div>
           <app-ui-tree #optionsTree [nodes]="optionTree()" [selected]="optionIds?.value ?? []" (selectedChange)="onOptionsChange($event)"

@@ -32,7 +32,7 @@
             @for (key of actionKeys; track key) {
                 @if (_actions[key].enabled) {
                 <app-ui-tooltip [message]="_actions[key].toolTip!">
-                    <button type="button" class="cursor-pointer" [attr.aria-label]="_actions[key].toolTip" (click)="actionHandler(row.obj,key)">
+                    <button type="button" class="cursor-pointer" [attr.aria-label]="_actions[key].toolTip" (click)="actionHandler(row.obj,key)" [attr.title]="_actions[key].toolTip">
                         <app-ui-icon [iconName]="_actions[key].iconName!" [class]="`h-5 w-5`" [appUiIconState]="false"></app-ui-icon>
                     </button>
                 </app-ui-tooltip>
@@ -63,7 +63,7 @@
                                 <button
                                     type="button"
                                     [attr.aria-label]="'Filtrar por ' + col.label" (click)="toggleFilterDropdown(getFieldString(col), $event)"
-                                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(col)) ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')">
+                                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(col)) ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')" [attr.title]="'Filtrar por ' + col.label">
                                     <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                                 </button>
                             </div>
@@ -131,7 +131,7 @@
                 <button
                     type="button"
                     [attr.aria-label]="'Filtrar por ' + primaryColumn.label" (click)="toggleFilterDropdown(getFieldString(primaryColumn), $event)"
-                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(primaryColumn)) ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')">
+                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(primaryColumn)) ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')" [attr.title]="'Filtrar por ' + primaryColumn.label">
                     <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                 </button>
                 }

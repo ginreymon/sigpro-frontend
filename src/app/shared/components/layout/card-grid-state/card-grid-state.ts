@@ -17,7 +17,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     } @else if (failed()) {
       <div class="flex flex-col items-center gap-2 py-12 text-sm text-slate-600">
         <p>{{ failedMessage() }}</p>
-        <button type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200" (click)="retry.emit()">Reintentar</button>
+        <button title="Reintentar la carga" type="button" class="rounded font-medium text-brand-700 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand-200" (click)="retry.emit()">Reintentar</button>
       </div>
     } @else if (empty()) {
       <p class="py-12 text-center text-sm text-slate-500" aria-live="polite">{{ emptyMessage() }}</p>

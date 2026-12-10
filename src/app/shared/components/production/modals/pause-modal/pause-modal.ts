@@ -1,5 +1,4 @@
 import { Component, computed, effect, inject, input, OnInit, Output, EventEmitter, signal, Input } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BoxLayout } from '../../../layout/box-layout/box-layout';
@@ -37,10 +36,7 @@ export class PauseModal implements OnInit {
   private routeContextService = inject(RouteContextService);
   private fb = inject(FormBuilder);
 
-  private currentModule = toSignal(this.routeContextService.module$, {
-    initialValue: this.routeContextService.currentModule,
-  });
-  protected isStamping = computed(() => this.currentModule()?.url === 'stamping');
+  protected isStamping = computed(() => this.routeContextService.module()?.url === 'stamping');
 
   visible = input(false);
   protected isVisible = computed(() => this.visible() || this.pms.visible());
