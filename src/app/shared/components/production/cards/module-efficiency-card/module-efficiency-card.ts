@@ -30,7 +30,7 @@ export class ModuleEfficiencyCard {
   }
 
   statValueClass(type: StatType): string {
-    if (this.mod.status !== 'ACTIVE') return 'font-medium text-gray-400';
+    if (this.mod.status !== 'ACTIVE') return 'font-medium text-slate-500';
     const map: Record<StatType, string> = {
       completed: 'font-medium text-green-600',
       rejected:  'font-medium text-amber-500',

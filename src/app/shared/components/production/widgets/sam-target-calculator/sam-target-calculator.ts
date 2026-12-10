@@ -14,11 +14,14 @@ export class SamTargetCalculator {
 
   toggle(event: MouseEvent): void {
     event.stopPropagation();
+    // Keyboard activation reports no pointer position (detail 0): anchor the panel to the button instead.
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const fromKeyboard = event.detail === 0;
     this.stateService.open({
       id: this.calcId,
       samValue: this.samValue!,
-      clickX: event.clientX,
-      clickY: event.clientY,
+      clickX: fromKeyboard ? rect.left : event.clientX,
+      clickY: fromKeyboard ? rect.bottom : event.clientY,
     });
   }
 }

@@ -44,7 +44,7 @@
     <ng-template #emptyState>
         <div class="flex flex-col items-center justify-center min-h-36 gap-3 text-gray-300">
             <app-ui-icon [iconName]="'magnifyingGlass'" class="h-12 w-12"></app-ui-icon>
-            <p class="text-sm text-gray-400 font-normal">No hay registros para mostrar</p>
+            <p class="text-sm text-slate-500 font-normal">No hay registros para mostrar</p>
         </div>
     </ng-template>
 
@@ -63,7 +63,7 @@
                                 <button
                                     type="button"
                                     [attr.aria-label]="'Filtrar por ' + col.label" (click)="toggleFilterDropdown(getFieldString(col), $event)"
-                                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(col)) ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')" [attr.title]="'Filtrar por ' + col.label">
+                                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(col)) ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')" [attr.title]="'Filtrar por ' + col.label">
                                     <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                                 </button>
                             </div>
@@ -131,7 +131,7 @@
                 <button
                     type="button"
                     [attr.aria-label]="'Filtrar por ' + primaryColumn.label" (click)="toggleFilterDropdown(getFieldString(primaryColumn), $event)"
-                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(primaryColumn)) ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')" [attr.title]="'Filtrar por ' + primaryColumn.label">
+                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(primaryColumn)) ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')" [attr.title]="'Filtrar por ' + primaryColumn.label">
                     <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                 </button>
                 }
@@ -149,7 +149,7 @@
             <details class="group">
                 <summary class="flex justify-between items-center gap-3 px-4 py-3 cursor-pointer list-none hover:bg-gray-50">
                     <span class="flex items-center gap-2 min-w-0">
-                        <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4 text-gray-400 shrink-0 transition-transform group-open:rotate-90'"></app-ui-icon>
+                        <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-90'"></app-ui-icon>
                         <span class="truncate">
                             @if (primaryColumn) {
                             <ng-container *ngTemplateOutlet="cellContent; context: { col: primaryColumn, row, i }"></ng-container>
@@ -190,7 +190,7 @@
             <details class="group" open>
                 <summary class="flex justify-between items-center gap-3 px-4 py-3 cursor-pointer list-none hover:bg-gray-50 font-semibold text-gray-700">
                     <span class="flex items-center gap-2 min-w-0">
-                        <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4 text-gray-400 shrink-0 transition-transform group-open:rotate-90'"></app-ui-icon>
+                        <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4 text-slate-500 shrink-0 transition-transform group-open:rotate-90'"></app-ui-icon>
                         <span class="truncate" [attr.title]="footerLabel">{{ footerLabel }}</span>
                     </span>
                     @if (footerSecondaryColumn) {

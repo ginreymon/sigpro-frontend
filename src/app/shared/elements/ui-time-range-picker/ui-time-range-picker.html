@@ -5,9 +5,9 @@
   [class]="'h-8 w-full px-3 text-sm rounded border outline-none transition-all duration-200 flex items-center gap-2 text-left '
     + (invalid ? 'border-red-500 ' : 'border-gray-300 hover:border-brand-400 ')
     + (disabled ? 'cursor-not-allowed opacity-60 bg-gray-50 ' : 'cursor-pointer bg-white ')
-    + (displayLabel() ? 'text-gray-900 ' : 'text-gray-400 ')"
+    + (displayLabel() ? 'text-gray-900 ' : 'text-slate-500 ')"
   [disabled]="disabled">
-  <app-ui-icon [iconName]="'clock'" [class]="'w-4 h-4 shrink-0 text-gray-400'"></app-ui-icon>
+  <app-ui-icon [iconName]="'clock'" [class]="'w-4 h-4 shrink-0 text-slate-500'"></app-ui-icon>
   <span class="truncate" [attr.title]="displayLabel() || placeholder || 'Seleccionar hora'">{{ displayLabel() || placeholder || 'Seleccionar hora' }}</span>
 </button>
 
@@ -34,7 +34,7 @@
           (click)="selectClockMode('hour')">
           {{ hour12().toString().padStart(2, '0') }}
         </button>
-        <span class="text-3xl font-bold text-gray-400">:</span>
+        <span class="text-3xl font-bold text-slate-500">:</span>
         <button title="Editar los minutos"
           type="button"
           class="px-3 py-1 text-3xl font-bold rounded-lg transition-colors cursor-pointer"

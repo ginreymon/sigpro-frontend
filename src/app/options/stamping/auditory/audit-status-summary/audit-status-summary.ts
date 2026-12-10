@@ -39,7 +39,7 @@ export class AuditStatusSummary {
   protected readonly titleClass = computed(() =>
     this.stacked()
       ? 'text-xs font-semibold uppercase tracking-wide text-slate-500'
-      : 'text-[10px] font-semibold uppercase tracking-wide text-slate-400');
+      : 'text-[10px] font-semibold uppercase tracking-wide text-slate-500');
   protected readonly labelClass = computed(() => 'text-xs text-slate-500' + (this.stacked() ? ' w-24 shrink-0' : ''));
   protected readonly rowClass = computed(() => (this.stacked() ? 'flex items-center gap-3' : 'contents'));
   protected readonly tpRowClass = computed(() => (this.stacked() ? 'flex items-center gap-3' : 'inline-flex items-center gap-1.5'));

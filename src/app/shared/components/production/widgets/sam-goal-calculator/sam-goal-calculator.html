@@ -13,7 +13,7 @@
           SAM {{ samValue }}
         </span>
       } @else {
-        <span class="text-xs text-slate-400 italic shrink-0">Sin SAM</span>
+        <span class="text-xs text-slate-500 italic shrink-0">Sin SAM</span>
       }
     </div>
 
@@ -54,12 +54,12 @@
           <span class="text-sm text-slate-500">{{ label[mode()] }}</span>
           <span class="text-2xl font-semibold text-green-600">
             {{ result() ?? '—' }}
-            <span class="text-sm font-normal text-slate-400">{{ unit[mode()] }}</span>
+            <span class="text-sm font-normal text-slate-500">{{ unit[mode()] }}</span>
           </span>
         </div>
       </div>
     } @else {
-      <p class="text-sm text-slate-400 italic text-center py-6">Esta referencia no tiene SAM asignado.</p>
+      <p class="text-sm text-slate-500 italic text-center py-6">Esta referencia no tiene SAM asignado.</p>
     }
 
   </div>

@@ -1,5 +1,5 @@
 @if (samValue) {
-  <span class="font-semibold text-green-600 cursor-pointer select-none" (click)="toggle($event)">{{ samValue }}</span>
+  <button type="button" title="Calcular la meta de producción con este SAM" aria-haspopup="dialog" class="font-semibold text-green-700 cursor-pointer select-none rounded hover:underline" (click)="toggle($event)">{{ samValue }}</button>
 } @else {
-  <span class="text-slate-400 text-xs">Sin SAM</span>
+  <span class="text-slate-500 text-xs">Sin SAM</span>
 }

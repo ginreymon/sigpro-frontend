@@ -38,10 +38,10 @@ export class EfficiencySummaryBar {
   }
 
   completedColor(): string {
-    return this.status === 'ACTIVE' ? 'text-green-600' : 'text-gray-400';
+    return this.status === 'ACTIVE' ? 'text-green-600' : 'text-slate-500';
   }
 
   modulesColor(): string {
-    return this.status === 'ACTIVE' ? 'text-green-600' : 'text-gray-400';
+    return this.status === 'ACTIVE' ? 'text-green-600' : 'text-slate-500';
   }
 }

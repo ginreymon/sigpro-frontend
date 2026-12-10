@@ -28,7 +28,7 @@
       [groupLabel]="'Tiempo (HH:MM)'" [layout]="'inline'" [inputId]="'integration-hours-' + uid">
       <div class="flex items-center gap-2 w-32">
         <app-ui-hour-input [compact]="true" formControlName="hours" [control]="form.controls.hours" [id]="'integration-hours-' + uid" title="Horas" [min]="0" [max]="99"></app-ui-hour-input>
-        <span class="text-base font-semibold text-slate-400">:</span>
+        <span class="text-base font-semibold text-slate-500">:</span>
         <app-ui-hour-input [compact]="true" formControlName="minutes" [control]="form.controls.minutes" [id]="'integration-minutes-' + uid" title="Min" [min]="0" [max]="59"></app-ui-hour-input>
       </div>
     </app-ui-form-field>

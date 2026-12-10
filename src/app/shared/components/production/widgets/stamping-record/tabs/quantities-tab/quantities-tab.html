@@ -2,7 +2,7 @@
   @if (!isOrderCompleted && !hasSelectedReference) {
     <div class="flex flex-col items-center justify-center min-h-36 gap-3 text-gray-300">
       <app-ui-icon [iconName]="'triangleExclamation'" class="h-12 w-12"></app-ui-icon>
-      <p class="text-sm text-gray-400 font-normal text-center">Seleccione una referencia (SAM) en la pestaña "Referencia" para registrar cantidades.</p>
+      <p class="text-sm text-slate-500 font-normal text-center">Seleccione una referencia (SAM) en la pestaña "Referencia" para registrar cantidades.</p>
     </div>
   } @else {
     @if (!isOrderCompleted) {

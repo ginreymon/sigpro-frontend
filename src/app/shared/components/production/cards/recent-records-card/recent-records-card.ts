@@ -30,8 +30,8 @@ export interface RecentRecordSlotView {
 }
 
 const DEFAULT_COUNT = 3;
-const LABEL_LINE_CLASS = 'text-xs text-gray-400';
-const VALUE_LINE_CLASS = 'text-sm text-gray-400';
+const LABEL_LINE_CLASS = 'text-xs text-slate-500';
+const VALUE_LINE_CLASS = 'text-sm text-slate-500';
 
 @Component({
   selector: 'app-recent-records-card',
@@ -88,9 +88,9 @@ export class RecentRecordsCard implements OnInit {
         return {
           disabled: false,
           spinner: false,
-          iconClass: slot === 0 ? 'text-brand-500' : 'text-gray-400',
+          iconClass: slot === 0 ? 'text-brand-500' : 'text-slate-500',
           line1: `${record.op_type} ${record.op_number}`,
-          line1Class: `text-sm font-semibold truncate ${slot === 0 ? 'text-gray-700' : 'text-gray-400'}`,
+          line1Class: `text-sm font-semibold truncate ${slot === 0 ? 'text-gray-700' : 'text-slate-500'}`,
           line2: this.datePipe.transform(record.updated_at, 'dd/MM/yyyy') ?? '',
           line2Class: LABEL_LINE_CLASS,
           record,
@@ -101,7 +101,7 @@ export class RecentRecordsCard implements OnInit {
         return {
           disabled: true,
           spinner: false,
-          iconClass: 'text-gray-400',
+          iconClass: 'text-slate-500',
           line1: 'Últimas OPs',
           line1Class: LABEL_LINE_CLASS,
           line2: 'Sin registros',

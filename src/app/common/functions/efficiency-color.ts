@@ -16,7 +16,7 @@ const TEXT_COLORS: Record<EfficiencyTier, string> = {
   high: 'text-green-600',
   mid: 'text-amber-500',
   low: 'text-red-600',
-  inactive: 'text-gray-400',
+  inactive: 'text-slate-500',
 };
 
 const STROKE_COLORS: Record<EfficiencyTier, string> = {

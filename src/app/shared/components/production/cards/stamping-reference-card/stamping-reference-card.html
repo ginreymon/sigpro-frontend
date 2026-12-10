@@ -3,7 +3,7 @@
     <!-- Identity: reference + SAM -->
     <div class="flex items-start justify-between gap-2">
       <div class="flex min-w-0 items-center gap-2">
-        <app-ui-icon [iconName]="selected ? 'check' : 'tag'" [class]="'h-4 w-4 shrink-0 ' + (selected ? 'text-brand-500' : 'text-slate-400')"></app-ui-icon>
+        <app-ui-icon [iconName]="selected ? 'check' : 'tag'" [class]="'h-4 w-4 shrink-0 ' + (selected ? 'text-brand-500' : 'text-slate-500')"></app-ui-icon>
         <p class="truncate text-sm font-semibold text-slate-900" [title]="item.reference_code">{{ item.reference_code }}</p>
       </div>
       <span class="shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-green-700">SAM {{ item.sam }}</span>

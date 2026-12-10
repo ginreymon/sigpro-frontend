@@ -23,7 +23,7 @@
         } @else if (hasSearched() && rows().length === 0) {
           <div class="flex flex-col items-center justify-center gap-3 text-gray-300 h-full">
             <app-ui-icon iconName="chartArea" class="h-12 w-12"></app-ui-icon>
-            <p class="text-sm text-gray-400">Sin registros para el período seleccionado</p>
+            <p class="text-sm text-slate-500">Sin registros para el período seleccionado</p>
           </div>
         } @else if (rows().length > 0) {
           <app-data-table
@@ -81,7 +81,7 @@
         } @else {
           <div class="flex flex-col items-center justify-center gap-3 text-gray-300 h-full">
             <app-ui-icon iconName="calendar" class="h-12 w-12"></app-ui-icon>
-            <p class="text-sm text-gray-400">Selecciona un rango de fechas para consultar</p>
+            <p class="text-sm text-slate-500">Selecciona un rango de fechas para consultar</p>
           </div>
         }
 

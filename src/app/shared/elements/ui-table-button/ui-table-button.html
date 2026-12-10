@@ -1,5 +1,5 @@
 <button
-    [class]="`w-16 inline-flex justify-center items-center rounded-full text-xs font-semibold py-1 transition-all duration-200 cursor-pointer ${intents[intent]}`"
+    [class]="`w-16 touch-target active:brightness-95 inline-flex justify-center items-center rounded-full text-xs font-semibold py-1 transition-all duration-200 cursor-pointer ${intents[intent]}`"
     [attr.aria-label]="ariaLabel" [attr.title]="title ?? ariaLabel" (click)="clickHandler()">
     <ng-content></ng-content>
 </button>

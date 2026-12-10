@@ -21,7 +21,7 @@ export class UiBadge {
     active: { badge: 'bg-green-100 text-green-700', dot: 'bg-green-500' },
     inactive: { badge: 'bg-gray-100 text-gray-500', dot: 'bg-gray-400' },
     paused: { badge: 'bg-orange-100 text-orange-600', dot: 'bg-orange-600' },
-    disabled: { badge: 'bg-gray-100 text-gray-400', dot: 'bg-gray-300' },
+    disabled: { badge: 'bg-gray-100 text-slate-500', dot: 'bg-gray-300' },
     warning: { badge: 'bg-amber-100 text-amber-700', dot: 'bg-amber-500' },
     danger: { badge: 'bg-red-100 text-red-700', dot: 'bg-red-500' },
   };

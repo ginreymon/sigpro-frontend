@@ -68,7 +68,7 @@
                         <td class="px-4 py-2 text-center font-semibold text-red-500">{{ record.scrap_quantity }}</td>
                         }
                         <td class="pl-4 pr-2 py-2 text-center">
-                            <button type="button" aria-label="Quitar registro" [disabled]="saving" (click)="onRemove.emit($index)" class="rounded-full p-1 text-gray-400 hover:bg-brand-50 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand-300 transition-colors duration-200 ease-in-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" title="Quitar registro">
+                            <button type="button" aria-label="Quitar registro" [disabled]="saving" (click)="onRemove.emit($index)" class="rounded-full p-1 text-slate-500 hover:bg-brand-50 hover:text-brand focus-visible:outline-2 focus-visible:outline-brand-300 transition-colors duration-200 ease-in-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" title="Quitar registro">
                                 <app-ui-icon [iconName]="'circleXmark'" class="h-5 w-5"></app-ui-icon>
                             </button>
                         </td>
@@ -169,7 +169,7 @@
                             </span>
                         }
                         @case('empty'){
-                            <span class="text-xl font-semibold text-slate-400">—</span>
+                            <span class="text-xl font-semibold text-slate-500">—</span>
                         }
                         @case('over'){
                             <span class="flex items-center gap-1.5 text-amber-800">

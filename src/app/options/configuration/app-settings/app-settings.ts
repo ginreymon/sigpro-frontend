@@ -116,12 +116,12 @@ export class AppSettings extends BaseCrudPage<AppSetting> {
     super.actionHandler(event);
     if (event.type === 'edit') {
       const code = event.obj.data_type_code;
-      const raw = event.obj.value ?? '';
+      const typed = event.obj.typed_value;
       this.modelForm.patchValue({
         ...event.obj,
         data_type: code,
-        value_number: this.isNumeric(code) && raw !== '' && !isNaN(Number(raw)) ? Number(raw) : null,
-        value_bool: raw.trim().toLowerCase() === 'true',
+        value_number: this.isNumeric(code) && typeof typed === 'number' ? typed : null,
+        value_bool: typed === true,
       });
       this.applyValueValidators(code);
       this.name?.disable();
@@ -151,6 +151,12 @@ export class AppSettings extends BaseCrudPage<AppSetting> {
       });
   }
 
+  /** Human-readable value for the table and detail panel, by data type. */
+  formatValue(row: Partial<AppSetting>): string {
+    if (row.data_type_code === 'BOOLEAN') return row.typed_value === true ? 'Sí' : row.typed_value === false ? 'No' : (row.value ?? '');
+    return row.value ?? '';
+  }
+
   isNumeric(code: string | undefined): boolean {
     return code === 'INTEGER' || code === 'DECIMAL';
   }
@@ -165,7 +171,7 @@ export class AppSettings extends BaseCrudPage<AppSetting> {
     this.valueNumber?.updateValueAndValidity();
   }
 
-  /** The API stores the value as text, so each type is sent in its canonical text form. */
+  /** The backend validates and stores canonical text per type; send each type in that form. */
   private resolveValue(): string {
     switch (this.dataType?.value as AppSettingDataTypeCode) {
       case 'BOOLEAN':

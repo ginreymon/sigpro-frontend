@@ -64,7 +64,7 @@ export class HomeProductivityCard implements OnChanges, OnDestroy {
   }
 
   activeColor(): string {
-    return this.status === 'ACTIVE' ? 'text-green-600' : 'text-gray-400';
+    return this.status === 'ACTIVE' ? 'text-green-600' : 'text-slate-500';
   }
 
   get showModules(): boolean {

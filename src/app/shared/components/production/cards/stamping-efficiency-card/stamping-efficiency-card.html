@@ -17,7 +17,7 @@
 } @else {
   <div>
     <div class="flex justify-between text-xs mb-1">
-      <span class="text-gray-400">Completadas</span>
+      <span class="text-slate-500">Completadas</span>
       <span [class]="statValueClass()">{{ mod.total_completed ?? 0 }}</span>
     </div>
     <app-progress-bar
@@ -29,7 +29,7 @@
   <div>
     @if (mod.last_worked_date) {
       <div class="flex justify-between text-xs mb-1">
-        <span class="text-gray-400">Última jornada ({{ formatLastWorkedDate() }})</span>
+        <span class="text-slate-500">Última jornada ({{ formatLastWorkedDate() }})</span>
         <span class="font-medium text-gray-600">{{ mod.last_worked_efficiency?.toFixed(0) }}%</span>
       </div>
       <app-progress-bar
@@ -39,8 +39,8 @@
       </app-progress-bar>
     } @else {
       <div class="flex justify-between text-xs mb-1">
-        <span class="text-gray-400">Última jornada</span>
-        <span class="font-medium text-gray-400">Sin datos</span>
+        <span class="text-slate-500">Última jornada</span>
+        <span class="font-medium text-slate-500">Sin datos</span>
       </div>
       <app-progress-bar [progress]="0" [max]="0" [color]="'#e5e7eb'"></app-progress-bar>
     }

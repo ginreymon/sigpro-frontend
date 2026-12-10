@@ -11,7 +11,7 @@
         </span>
         <h3 class="text-base font-semibold text-brand-700">{{ summary.name }}</h3>
       } @else {
-        <span class="text-xs font-semibold tracking-widest text-gray-400 uppercase block mb-1">
+        <span class="text-xs font-semibold tracking-widest text-slate-500 uppercase block mb-1">
           {{ unitLabel }} {{ padNumber(summary.number) }}
         </span>
         <h3 class="text-base font-semibold truncate text-gray-800" [attr.title]="summary.name | uppercase">{{ summary.name | uppercase }}</h3>
@@ -42,7 +42,7 @@
     <div class="space-y-2">
       <div>
         <div class="flex justify-between text-xs mb-1">
-          <span class="text-gray-400">Completadas</span>
+          <span class="text-slate-500">Completadas</span>
           <span class="font-medium text-green-600">{{ summary.totalCompleted }}</span>
         </div>
         <app-progress-bar
@@ -54,7 +54,7 @@
 
       <div>
         <div class="flex justify-between text-xs mb-1">
-          <span class="text-gray-400">Saldos</span>
+          <span class="text-slate-500">Saldos</span>
           <span class="font-medium text-amber-500">{{ summary.totalRejected }}</span>
         </div>
         <app-progress-bar
@@ -66,7 +66,7 @@
 
       <div>
         <div class="flex justify-between text-xs mb-1">
-          <span class="text-gray-400">Bajas</span>
+          <span class="text-slate-500">Bajas</span>
           <span class="font-medium text-red-500">{{ summary.totalScrap }}</span>
         </div>
         <app-progress-bar

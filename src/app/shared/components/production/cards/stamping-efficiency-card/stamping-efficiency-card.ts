@@ -30,6 +30,6 @@ export class StampingEfficiencyCard {
   }
 
   statValueClass(): string {
-    return this.mod.status === 'ACTIVE' ? 'font-medium text-green-600' : 'font-medium text-gray-400';
+    return this.mod.status === 'ACTIVE' ? 'font-medium text-green-600' : 'font-medium text-slate-500';
   }
 }

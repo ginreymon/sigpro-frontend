@@ -51,7 +51,7 @@ export class EfficiencyCardFrame {
   }
 
   titleClass(activeColorClass: string): string {
-    return this.mod.status === 'ACTIVE' ? activeColorClass : 'text-gray-400';
+    return this.mod.status === 'ACTIVE' ? activeColorClass : 'text-slate-500';
   }
 
   efficiencyClass(): string {

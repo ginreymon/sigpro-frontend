@@ -115,6 +115,32 @@
   --color-brand-700: #100260;
   --color-brand-800: #0b0145;
   --color-brand-900: #06002b;
+
+  /* Semantic state colors (text on its soft background is AA-compliant, >= 4.5:1). */
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fee2e2;
+  --color-info: #1d4ed8;
+  --color-info-soft: #dbeafe;
+  --color-paused: #c2410c;
+  --color-paused-soft: #ffedd5;
+}
+
+/* Touch screens (plant floor): minimum 44px hit area (WCAG 2.5.5 / PRODUCT.md). Desktop density is unchanged. */
+@media (pointer: coarse) {
+  .touch-target {
+    min-height: 44px;
+  }
+
+  /* For controls that must keep their drawn size (switches): enlarges the hit area only. */
+  .touch-hit::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
 }
 /* Global scrollbar: slim, rounded, brand thumb on a subtle track. Applies to every scroll container.
    Hover/active only step one shade lighter, so the brand hue stays recognizable in every state. */
@@ -181,14 +207,17 @@
   outline-offset: 2px;
 }
 
-/* Accessibility: respect the OS reduced-motion preference (WCAG 2.3.3). */
+/* Accessibility: respect the OS reduced-motion preference (WCAG 2.3.3).
+   Movement and looping animations stop; transitions stay as a short fade so state changes
+   (hover, focus, selected) are still perceptible. Components that need a busy cue (button spinner)
+   provide their own non-moving fallback. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 100ms !important;
     scroll-behavior: auto !important;
   }
 }

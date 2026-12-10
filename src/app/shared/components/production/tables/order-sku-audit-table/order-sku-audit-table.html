@@ -1,9 +1,9 @@
 <ng-template #metersCell let-row>
     <span class="inline-flex items-center justify-end gap-1">
         @if(metersEditable){
-        <button type="button" [class]="'font-semibold cursor-pointer rounded px-1 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (metersConfirmed(row) ? 'text-green-600' : 'text-gray-400 italic')" aria-label="Editar metros" (click)="metersEditHandler(row)" title="Editar metros">{{ meters(row) ?? '' }}</button>
+        <button type="button" [class]="'font-semibold cursor-pointer rounded px-1 hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (metersConfirmed(row) ? 'text-green-600' : 'text-slate-500 italic')" aria-label="Editar metros" (click)="metersEditHandler(row)" title="Editar metros">{{ meters(row) ?? '' }}</button>
         } @else {
-        <span [class]="'font-semibold px-1 ' + (metersConfirmed(row) ? 'text-green-600' : 'text-gray-400 italic')">{{ meters(row) ?? '' }}</span>
+        <span [class]="'font-semibold px-1 ' + (metersConfirmed(row) ? 'text-green-600' : 'text-slate-500 italic')">{{ meters(row) ?? '' }}</span>
         }
         <app-ui-icon [iconName]="'check'" [class]="'h-5 w-5 inline-block ' + (metersConfirmed(row) ? 'text-green-600' : 'invisible')"></app-ui-icon>
     </span>
@@ -23,7 +23,7 @@
                                 type="button"
                                 aria-label="Filtrar por color"
                                 (click)="toggleColorFilterDropdown($event)"
-                                [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (isColorFilterActive ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')" title="Filtrar por color">
+                                [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (isColorFilterActive ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')" title="Filtrar por color">
                                 <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                             </button>
                         </div>
@@ -112,7 +112,7 @@
                     <td [attr.colspan]="displaySizes.length + 3 + (hasAnyAction ? 1 : 0)">
                         <div class="flex flex-col items-center justify-center min-h-36 gap-3 text-gray-300">
                             <app-ui-icon [iconName]="'magnifyingGlass'" class="h-12 w-12"></app-ui-icon>
-                            <p class="text-sm text-gray-400 font-normal">No hay registros para mostrar</p>
+                            <p class="text-sm text-slate-500 font-normal">No hay registros para mostrar</p>
                         </div>
                     </td>
                 </tr>
@@ -165,7 +165,7 @@
                     type="button"
                     aria-label="Filtrar por color"
                     (click)="toggleColorFilterDropdown($event)"
-                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (isColorFilterActive ? 'text-brand-600 hover:text-brand-800' : 'text-gray-400 hover:text-gray-600')" title="Filtrar por color">
+                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 ' + (isColorFilterActive ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')" title="Filtrar por color">
                     <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                 </button>
             </span>
@@ -177,7 +177,7 @@
             <details class="group">
                 <summary class="flex justify-between items-center px-4 py-3 cursor-pointer list-none hover:bg-gray-50">
                     <span class="flex items-center gap-2 font-medium">
-                        <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4 text-gray-400 transition-transform group-open:rotate-90'"></app-ui-icon>
+                        <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4 text-slate-500 transition-transform group-open:rotate-90'"></app-ui-icon>
                         {{ row.color }}
                     </span>
                     <span class="font-semibold">{{ row.total }}</span>
@@ -243,7 +243,7 @@
             } @empty {
             <div class="flex flex-col items-center justify-center min-h-36 gap-3 text-gray-300">
                 <app-ui-icon [iconName]="'magnifyingGlass'" class="h-12 w-12"></app-ui-icon>
-                <p class="text-sm text-gray-400 font-normal">No hay registros para mostrar</p>
+                <p class="text-sm text-slate-500 font-normal">No hay registros para mostrar</p>
             </div>
             }
         </div>

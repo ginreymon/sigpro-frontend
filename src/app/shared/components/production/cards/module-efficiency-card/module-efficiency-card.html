@@ -17,7 +17,7 @@
 } @else {
   <div>
     <div class="flex justify-between text-xs mb-1">
-      <span class="text-gray-400">Completadas</span>
+      <span class="text-slate-500">Completadas</span>
       <span [class]="statValueClass('completed')">{{ mod.total_completed ?? 0 }}</span>
     </div>
     <app-progress-bar
@@ -29,7 +29,7 @@
 
   <div>
     <div class="flex justify-between text-xs mb-1">
-      <span class="text-gray-400">Saldos</span>
+      <span class="text-slate-500">Saldos</span>
       <span [class]="statValueClass('rejected')">{{ mod.total_rejected ?? 0 }}</span>
     </div>
     <app-progress-bar
@@ -41,7 +41,7 @@
 
   <div>
     <div class="flex justify-between text-xs mb-1">
-      <span class="text-gray-400">Bajas</span>
+      <span class="text-slate-500">Bajas</span>
       <span [class]="statValueClass('scrap')">{{ mod.total_scrap ?? 0 }}</span>
     </div>
     <app-progress-bar
