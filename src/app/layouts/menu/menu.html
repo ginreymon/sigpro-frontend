@@ -14,7 +14,7 @@
             <div class="overflow-hidden space-y-1">
             @for(op of mod.options; track op){
                 @if(op.visible){
-                <button [title]="'Abrir ' + (op.name | titlecase)" type="button" [attr.tabindex]="mod.state ? null : -1" class="block w-full text-left px-4 py-2 pl-6 text-sm text-gray-300 rounded-md transition-all duration-200 hover:bg-gray-800 hover:text-white cursor-pointer" (click)="navigate(mod,op)">
+                <button [title]="'Abrir ' + (op.name | titlecase)" type="button" [attr.tabindex]="mod.state ? null : -1" [attr.aria-current]="isActive(mod,op) ? 'page' : null" [class]="'block w-full text-left px-4 py-2 pl-6 text-sm rounded-md transition duration-200 hover:bg-gray-800 hover:text-white cursor-pointer ' + (isActive(mod,op) ? 'bg-gray-800 text-white font-medium' : 'text-gray-300')" (click)="navigate(mod,op)">
                     {{ op.name | titlecase }}
                 </button>
                 }

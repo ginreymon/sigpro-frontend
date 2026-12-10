@@ -3,7 +3,7 @@
    
     <div class="flex items-center gap-3">
       
-      <button type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full ring-2 ring-white/70 hover:ring-white transition-all duration-200 cursor-pointer" [attr.aria-label]="showMenu ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="!!showMenu" (click)="toggleMenu()" [attr.title]="showMenu ? 'Cerrar menú' : 'Abrir menú'">
+      <button type="button" class="inline-flex items-center justify-center w-10 h-10 rounded-full ring-2 ring-white/70 hover:ring-white transition duration-200 cursor-pointer" [attr.aria-label]="showMenu ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="!!showMenu" (click)="toggleMenu()" [attr.title]="showMenu ? 'Cerrar menú' : 'Abrir menú'">
         @if(showMenu){         
           <app-ui-icon [iconName]="'close'" [class]="'w-5 h-5 text-white'"></app-ui-icon>
         }@else {
@@ -30,13 +30,13 @@
    
     <div class="relative group">
       
-      <button title="Abrir el menú de usuario" class="inline-flex items-center gap-2 px-4 py-2 text-white rounded-md transition-all duration-200 hover:bg-brand-hover hover:text-white cursor-pointer" (click)="toggleShowUserMenu()">
+      <button type="button" title="Abrir el menú de usuario" class="inline-flex items-center gap-2 px-4 py-2 text-white rounded-md transition duration-200 hover:bg-brand-hover hover:text-white cursor-pointer" (click)="toggleShowUserMenu()">
         <app-ui-icon [iconName]="'user'" [class]="'w-5 h-5'"></app-ui-icon>  
         <span class="transition-transform group-hover:rotate-180">∧</span>
       </button>
 
     
-      <div [class]="`absolute right-0 mt-2 w-44 z-50 bg-gray-100 rounded-md shadow-lg transition-all duration-150 ${showUserMenu()?'opacity-100 scale-100':'opacity-0 scale-95'}`">       
+      <div [class]="`absolute right-0 mt-2 w-44 z-50 bg-gray-100 rounded-md shadow-lg transition duration-150 ${showUserMenu()?'opacity-100 scale-100':'opacity-0 scale-95'}`">       
         @if(showUserMenu()){
         <ul class="p-1 text-sm text-body font-medium">
           

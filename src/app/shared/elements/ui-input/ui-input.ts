@@ -19,6 +19,8 @@ export class UiInput extends BaseControlValueAccessor<string> {
   readonly type = input<string>('text');
   readonly isFloat = input<boolean>(false);
   readonly large = input<boolean>(false);
+  /** Virtual keyboard hint (e.g. numeric, decimal, tel); unset keeps the browser default. */
+  readonly inputMode = input<string | null>(null);
   /** Optional autocomplete token (e.g. current-password, new-password). */
   readonly autocomplete = input<string | null>(null);
 

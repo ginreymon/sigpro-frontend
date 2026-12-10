@@ -5,7 +5,7 @@
     @if((controls().length == 1 || groupLabel()) && !hideLabel()){
     <div [class]="`flex items-center justify-between gap-2 ${layout()=='horizontal' ? 'order-2' : ''}`">
       <label [for]="inputId() ?? controlName" class="text-xs font-medium text-slate-500">
-        {{ labelControl }}
+        {{ labelControl }}@if (isRequired) {<span aria-hidden="true" class="text-danger"> *</span><span class="sr-only"> (obligatorio)</span>}
       </label>
       <ng-content select="[formFieldActions]"></ng-content>
     </div>

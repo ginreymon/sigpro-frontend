@@ -38,6 +38,13 @@ export class Menu extends LocationOption implements OnInit {
     });
   }
 
+  /** True when the current route is this option's page; presentation only (active highlight + aria-current). */
+  isActive(module: Module, option: Option): boolean {
+    const url = option.url?.includes('/') ? option.url : `${module.url}/${option.url}`;
+    const path = this.router.url.split('?')[0];
+    return path === url || path.startsWith(url + '/');
+  }
+
   closeMenu(): void {
     this.menuService.showMenu = false;
   }

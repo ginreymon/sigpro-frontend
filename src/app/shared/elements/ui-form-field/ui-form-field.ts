@@ -1,5 +1,5 @@
 import { Component, Input, Optional, input } from '@angular/core';
-import { ControlContainer, FormControl } from '@angular/forms';
+import { ControlContainer, FormControl, Validators } from '@angular/forms';
 import { UiErrorMessage } from '../ui-error-message/ui-error-message';
 import { FormFieldConfig } from '../../../common/interfaces/form-field-config';
 
@@ -59,6 +59,11 @@ export class UiFormField {
 
   get control(): FormControl | null {
     return this.controlContainer?.control?.get(this.controlName) as FormControl;
+  }
+
+  /** True when the bound control has the `required` validator; drives the label asterisk. */
+  get isRequired(): boolean {
+    return !!this.control?.hasValidator(Validators.required);
   }
 
   get labelControl(): string {

@@ -15,7 +15,7 @@
           [quantity]="quantities[item.id] ?? 1"
           (onToggle)="toggle.emit(item.id)">
           @if (selectedIds.includes(item.id)) {
-            <div quantity-input class="flex items-center gap-2 h-8 bg-white border border-gray-300 rounded pl-3 pr-2 transition-all duration-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-200" (click)="$event.stopPropagation()">
+            <div quantity-input class="flex items-center gap-2 h-8 bg-white border border-gray-300 rounded pl-3 pr-2 transition duration-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-200" (click)="$event.stopPropagation()">
               <label class="text-xs text-gray-500">Cantidad</label>
               <input
                 type="number"

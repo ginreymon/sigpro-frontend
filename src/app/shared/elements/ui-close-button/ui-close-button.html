@@ -1,5 +1,5 @@
 <button type="button"
-    [class]="`relative size-6 rounded border transition-all duration-200 cursor-pointer after:absolute after:-inset-3 after:content-[''] ${ className() ?? 'border-gray-300 text-gray-600 hover:bg-gray-100' }`"
+    [class]="`relative size-6 rounded border transition duration-200 cursor-pointer after:absolute after:-inset-3 after:content-[''] ${ className() ?? 'border-gray-300 text-gray-600 hover:bg-gray-100' }`"
     [attr.aria-label]="label()" [attr.title]="label()" (click)="close()">
     <app-ui-icon [iconName]="'closeModal'"></app-ui-icon>
 </button>

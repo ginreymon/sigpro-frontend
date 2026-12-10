@@ -2,7 +2,7 @@
 <app-box-layout [showBack]="true" [purpose]="isPaused() ? null : 'register'" [title]="isPaused() ? 'Jornada pausada' : 'Registro hora'" [classNames]="'max-w-md'" [transparent]="isTransparent()"  (onRestoreClick)="isTransparent.set(false)">
 
   <app-ui-tooltip-fixed box-header-actions [message]="'Transparente'" tooltip="left" [interactive]="true">
-    <button class="p-1 rounded hover:bg-gray-100 transition-colors text-slate-500 cursor-pointer"
+    <button type="button" class="p-1 rounded hover:bg-gray-100 transition-colors text-slate-500 cursor-pointer"
       [attr.aria-label]="isTransparent() ? 'Mostrar tarjeta' : 'Ocultar tarjeta'" [attr.aria-pressed]="isTransparent()"
       (click)="$event.stopPropagation(); isTransparent.set(!isTransparent())" [attr.title]="isTransparent() ? 'Mostrar tarjeta' : 'Ocultar tarjeta'">
       <app-ui-icon [iconName]="isTransparent() ? 'eyeOff' : 'eye'" class="w-5 h-5"></app-ui-icon>

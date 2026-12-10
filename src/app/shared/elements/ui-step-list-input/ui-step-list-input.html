@@ -10,12 +10,12 @@
         <input [id]="id + '_description_' + $index" [name]="id + '_description_' + $index"
             [value]="step.description" [placeholder]="descriptionPlaceholder()" [disabled]="disabled"
             (input)="updateDescription($index, $event)" (blur)="onTouched()"
-            class="w-full px-4 h-8 text-sm rounded border outline-none transition-all duration-200 focus:ring-2 border-gray-300 focus:border-brand-500 focus:ring-brand-200" />
+            class="w-full px-4 h-8 text-sm rounded border outline-none transition duration-200 focus:ring-2 border-gray-300 focus:border-brand-500 focus:ring-brand-200" />
 
         <input [id]="id + '_time_' + $index" [name]="id + '_time_' + $index" type="number" step="any"
             [value]="step.standard_time" [placeholder]="timePlaceholder()" [disabled]="disabled"
             (input)="updateStandardTime($index, $event)" (blur)="onTouched()"
-            class="w-28 shrink-0 px-3 h-8 text-sm rounded border outline-none transition-all duration-200 focus:ring-2 border-gray-300 focus:border-brand-500 focus:ring-brand-200" />
+            class="w-28 shrink-0 px-3 h-8 text-sm rounded border outline-none transition duration-200 focus:ring-2 border-gray-300 focus:border-brand-500 focus:ring-brand-200" />
 
         <button type="button" [disabled]="disabled || value.length <= minRows()" aria-label="Eliminar fila" title="Eliminar fila" (click)="removeRow($index)"
             class="shrink-0 w-7 h-8 rounded border border-gray-300 text-brand-400 hover:bg-brand-50 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer">

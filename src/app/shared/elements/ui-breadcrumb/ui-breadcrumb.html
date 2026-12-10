@@ -12,7 +12,7 @@
         [attr.aria-selected]="activeTab() === tab.key"
         [disabled]="tab.disabled"
         (click)="setTab(tab.key)"
-        class="relative inline-flex h-10 sm:h-8 shrink-0 snap-start items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 sm:px-4 text-sm font-medium transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-400"
+        class="relative inline-flex h-10 sm:h-8 shrink-0 snap-start items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 sm:px-4 text-sm font-medium transition duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-400"
         [class.bg-brand]="activeTab() === tab.key && !tab.hasError"
         [class.bg-red-500]="activeTab() === tab.key && tab.hasError"
         [class.text-white]="activeTab() === tab.key"

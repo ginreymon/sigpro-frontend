@@ -19,11 +19,11 @@
 
             <div class="mb-4 flex justify-between text-sm">
                 <button title="Volver al inicio de sesión" type="button" (click)="cancelChallenge()"
-                    class="max-lg:py-3 text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer">
+                    class="max-lg:py-3 text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition duration-200 cursor-pointer">
                     Volver
                 </button>
                 <button title="Reenviar el código de verificación" type="button" (click)="resendCode()" [disabled]="resendIn() > 0"
-                    class="max-lg:py-3 text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">
+                    class="max-lg:py-3 text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition duration-200 cursor-pointer disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed">
                     {{ resendIn() > 0 ? 'Reenviar código (' + resendIn() + 's)' : 'Reenviar código' }}
                 </button>
             </div>
@@ -61,7 +61,7 @@
 
             <div class="mb-4 text-right">
                 <a routerLink="/forgot-password"
-                    class="inline-block max-lg:py-3 max-lg:-my-1 text-sm text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition-all duration-200 cursor-pointer">
+                    class="inline-block max-lg:py-3 max-lg:-my-1 text-sm text-brand-400 max-lg:dark:text-brand-300 hover:text-brand-600 hover:underline transition duration-200 cursor-pointer">
                     ¿Olvidaste tu contraseña?
                 </a>
             </div>

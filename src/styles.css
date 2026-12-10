@@ -232,3 +232,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Visual stability: the blocking loader only shows if the request outlasts 150 ms, so fast responses don't flash it. */
+.loader-overlay {
+  opacity: 0;
+  animation: loader-in 150ms ease-out 150ms forwards;
+}
+
+@keyframes loader-in {
+  to { opacity: 1; }
+}

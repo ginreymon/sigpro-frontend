@@ -288,7 +288,7 @@ export class DataTable<T> {
   }
 
   getAlignment(align?: string) {
-    if (align == 'right') return 'text-right';
+    if (align == 'right') return 'text-right tabular-nums';
     if (align == 'center') return 'text-center';
     return 'text-left';
   }
