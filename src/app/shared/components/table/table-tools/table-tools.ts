@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Searcher } from '../../form-controls/searcher/searcher';
 import { UiIcon } from '../../../elements/ui-icon/ui-icon';
 import { UiButton } from '../../../elements/ui-button/ui-button';
@@ -21,6 +21,13 @@ export class TableTools {
     export: { enabled: false },
     addItem: { enabled: false },
   };
+
+  @ViewChild(Searcher) private searcher?: Searcher;
+
+  // Empties the search box and re-emits an empty search.
+  clearSearch() {
+    this.searcher?.clear();
+  }
 
   searchHandler(value: string) {
     this.onSearch.emit(value);

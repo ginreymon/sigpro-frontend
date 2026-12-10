@@ -3,6 +3,7 @@ import { TableColumn } from '../../../../common/interfaces/table-column';
 import { TablePager } from '../table-pager/table-pager';
 import { PaginatedResponse } from '../../../../common/interfaces/paginated-response';
 import { TableTools } from '../table-tools/table-tools';
+import { TableEmptyState } from '../table-empty-state/table-empty-state';
 import { environment } from '../../../../../environments/environment';
 import { UiIcon } from '../../../elements/ui-icon/ui-icon';
 import { UiTooltip } from '../../../elements/ui-tooltip/ui-tooltip';
@@ -29,7 +30,7 @@ import { TableFilterState } from './table-filter-state';
 
 @Component({
   selector: 'app-data-table',
-  imports: [TablePager, TableTools, UiIcon, UiTooltip, NgTemplateOutlet, UiCheckbox, FormsModule, UiIconStateDirective, DecimalPipe, TableColumnFilter],
+  imports: [TablePager, TableTools, TableEmptyState, UiIcon, UiTooltip, NgTemplateOutlet, UiCheckbox, FormsModule, UiIconStateDirective, DecimalPipe, TableColumnFilter],
   templateUrl: './data-table.html',
   styleUrl: './data-table.css',
 })
@@ -68,7 +69,7 @@ export class DataTable<T> {
   // Per-column dropdown filter (unique values from the currently loaded/rendered
   // rows only — no backend call). Independent of clientFilter, which also
   // reroutes the search bar to filter locally instead of emitting onSearch.
-  @Input() columnFilter: boolean = false;
+  @Input() columnFilter: boolean = true;
   private filterState = new TableFilterState<T>();
   protected openFilterField: string | null = null;
   protected filterValues: any[] = [];
@@ -187,9 +188,57 @@ export class DataTable<T> {
 
   private buildColumns() {
     this._columns = buildTableColumns(this._originalColumns, this._actions);
-    this.filterState.setValueGetters(
-      new Map(this._originalColumns.filter((c) => c.filterValue).map((c) => [this.getFieldString(c), c.filterValue!])),
-    );
+    const getters = new Map<string, (obj: T) => any>();
+    for (const c of this._originalColumns) {
+      if (c.filterValue) {
+        getters.set(this.getFieldString(c), c.filterValue);
+      } else if (c.type === 'date' && c.field) {
+        // Date columns filter by calendar day (ISO prefix), not by full timestamp.
+        const field = c.field;
+        getters.set(this.getFieldString(c), (o) => {
+          const v = (o as any)[field];
+          return v == null || v === '' ? null : String(v).slice(0, 10);
+        });
+      }
+    }
+    this.filterState.setValueGetters(getters);
+  }
+
+  get activeFilterCount(): number {
+    return this.filterState.activeCount;
+  }
+
+  // True when rows exist but the active search/column filters hide all of them.
+  get isFilteredEmpty(): boolean {
+    return this._data.length === 0 && (this._rawData.length > 0 || this.searchActive);
+  }
+
+  @ViewChild(TableTools) private tableTools?: TableTools;
+  protected searchActive = false;
+
+  protected clearAllFilters(): void {
+    this.filterState.clearAll();
+    this.applyClientFilters();
+    if (this.searchActive) this.tableTools?.clearSearch();
+  }
+
+  protected get openFilterMode(): 'select' | 'range' {
+    const t = this.openFilterColumn?.type;
+    return t === 'number' || t === 'date' ? 'range' : 'select';
+  }
+
+  protected get openFilterRange(): { min: string; max: string } {
+    return this.openFilterField ? this.filterState.getRange(this.openFilterField) : { min: '', max: '' };
+  }
+
+  protected setOpenFilterRange(r: { min: string; max: string }): void {
+    if (!this.openFilterField) return;
+    this.filterState.setRange(this.openFilterField, r.min, r.max);
+    this.applyClientFilters();
+  }
+
+  protected get openFilterColumn(): TableColumn<T> | undefined {
+    return this.openFilterField == null ? undefined : this._originalColumns.find((c) => this.getFieldString(c) === this.openFilterField);
   }
 
   private applyClientFilters(): void {
@@ -249,6 +298,7 @@ export class DataTable<T> {
   }
 
   searchHandler(value: string) {
+    this.searchActive = value.trim() !== '';
     if (this.clientFilter) {
       this.filterState.setSearchTerm(value);
       this.applyClientFilters();

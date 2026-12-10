@@ -4,6 +4,16 @@
       <app-table-tools class="shrink-0" [live]="clientFilter" [searchPlaceholder]="searchPlaceholder" (onSearch)="searchHandler($event)" [tableToolsButtons]="_tableToolsButtons" (onClick)="toolsHandler($event)"></app-table-tools>
     }
 
+    @if (activeFilterCount > 0) {
+      <div class="shrink-0 flex items-center gap-2 px-1 py-1 text-xs text-gray-600" role="status">
+        <span>{{ activeFilterCount }} {{ activeFilterCount === 1 ? 'filtro activo' : 'filtros activos' }}</span>
+        <button type="button" (click)="clearAllFilters()" title="Quitar todos los filtros de columna"
+            class="text-red-600 hover:text-red-800 font-medium cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-brand-600">
+            Limpiar todos
+        </button>
+      </div>
+    }
+
     <ng-template #cellContent let-col="col" let-row="row" let-i="i">
         @if(col.field && col.type != 'tableActionType' && col.type != 'template' && col.type != 'index'){
             @if(col.type == 'boolean'){
@@ -32,7 +42,7 @@
             @for (key of actionKeys; track key) {
                 @if (_actions[key].enabled) {
                 <app-ui-tooltip [message]="_actions[key].toolTip!">
-                    <button type="button" class="cursor-pointer" [attr.aria-label]="_actions[key].toolTip" (click)="actionHandler(row.obj,key)" [attr.title]="_actions[key].toolTip">
+                    <button type="button" class="cursor-pointer inline-flex size-6 items-center justify-center" [attr.aria-label]="_actions[key].toolTip" (click)="actionHandler(row.obj,key)" [attr.title]="_actions[key].toolTip">
                         <app-ui-icon [iconName]="_actions[key].iconName!" [class]="`h-5 w-5`" [appUiIconState]="false"></app-ui-icon>
                     </button>
                 </app-ui-tooltip>
@@ -42,15 +52,12 @@
     </ng-template>
 
     <ng-template #emptyState>
-        <div class="flex flex-col items-center justify-center min-h-36 gap-3 text-gray-300">
-            <app-ui-icon [iconName]="'magnifyingGlass'" class="h-12 w-12"></app-ui-icon>
-            <p class="text-sm text-slate-500 font-normal">No hay registros para mostrar</p>
-        </div>
+        <app-table-empty-state [filtered]="isFilteredEmpty" [clearable]="activeFilterCount > 0 || searchActive" (onClear)="clearAllFilters()"></app-table-empty-state>
     </ng-template>
 
     <div class="flex-1 overflow-auto min-h-0 hidden min-[1160px]:block">
 
-        <table class="w-full text-sm border-collapse">
+        <table class="w-full text-sm border-collapse" [class.h-full]="!_data.length">
 
             <thead class="bg-gray-200 text-gray-700 sticky top-0 z-20">
                 <tr>
@@ -63,7 +70,7 @@
                                 <button
                                     type="button"
                                     [attr.aria-label]="'Filtrar por ' + col.label" (click)="toggleFilterDropdown(getFieldString(col), $event)"
-                                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(col)) ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')" [attr.title]="'Filtrar por ' + col.label">
+                                    [class]="'inline-flex size-6 items-center justify-center rounded transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-600 ' + (isFilterActive(getFieldString(col)) ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')" [attr.title]="'Filtrar por ' + col.label">
                                     <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                                 </button>
                             </div>
@@ -93,8 +100,8 @@
                     }
                 </tr>
                 } @empty {
-                <tr>
-                    <td [attr.colspan]="visibleColumnCount">
+                <tr class="h-full">
+                    <td class="align-middle p-0" [attr.colspan]="visibleColumnCount">
                         <ng-container *ngTemplateOutlet="emptyState"></ng-container>
                     </td>
                 </tr>
@@ -131,7 +138,7 @@
                 <button
                     type="button"
                     [attr.aria-label]="'Filtrar por ' + primaryColumn.label" (click)="toggleFilterDropdown(getFieldString(primaryColumn), $event)"
-                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (isFilterActive(getFieldString(primaryColumn)) ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')" [attr.title]="'Filtrar por ' + primaryColumn.label">
+                    [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-brand-600 ' + (isFilterActive(getFieldString(primaryColumn)) ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')" [attr.title]="'Filtrar por ' + primaryColumn.label">
                     <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                 </button>
                 }
@@ -144,7 +151,7 @@
         </div>
         }
 
-        <div class="divide-y divide-gray-200 text-gray-600 font-medium">
+        <div class="divide-y divide-gray-200 text-gray-600 font-medium" [class.h-full]="!_data.length" [class.flex]="!_data.length" [class.flex-col]="!_data.length" [class.justify-center]="!_data.length">
             @for (row of _data; track row; let i = $index) {
             <details class="group">
                 <summary class="flex justify-between items-center gap-3 px-4 py-3 cursor-pointer list-none hover:bg-gray-50">
@@ -225,6 +232,11 @@
     <app-table-column-filter
         [values]="filterValues"
         [isValueChecked]="isOpenFieldValueChecked"
+        [mode]="openFilterMode"
+        [range]="openFilterRange"
+        (rangeChange)="setOpenFilterRange($event)"
+        [columnType]="openFilterColumn?.type"
+        [columnLabel]="openFilterColumn?.label ?? ''"
         [isActive]="!!openFilterField && isFilterActive(openFilterField)"
         (toggleValue)="openFilterField && toggleFilterValue(openFilterField, $event)"
         (clearFilter)="openFilterField && clearColumnFilter(openFilterField)"

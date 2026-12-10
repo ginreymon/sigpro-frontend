@@ -7,6 +7,7 @@ import { TableActionEvent } from '../../../../../common/interfaces/table-action-
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 import { UiTooltip } from '../../../../elements/ui-tooltip/ui-tooltip';
 import { TableColumnFilter } from '../../../table/table-column-filter/table-column-filter';
+import { TableEmptyState } from '../../../table/table-empty-state/table-empty-state';
 import { UiIconStateDirective } from '../../../../../directives/ui-icon-state-directive';
 import { buildColorSizeMatrix } from '../production-orders-table/color-size-matrix';
 import { calculateMeters, isProcessesOrder } from '../../../../../common/functions/processes-machine-type';
@@ -19,7 +20,7 @@ export interface OpColorRow {
 
 @Component({
   selector: 'app-order-sku-audit-table',
-  imports: [UiIcon, UiTooltip, TableColumnFilter, UiIconStateDirective, NgTemplateOutlet],
+  imports: [UiIcon, UiTooltip, TableColumnFilter, TableEmptyState, UiIconStateDirective, NgTemplateOutlet],
   templateUrl: './order-sku-audit-table.html',
 })
 export class OrderSkuAuditTable {
