@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, finalize, share } from 'rxjs';
+import { Observable, catchError, finalize, map, of, share, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { SatellitePriorities } from '../../models/satellite/satellite-priorities';
+import { SatellitePriorities, SatelliteSummary } from '../../models/satellite/satellite-priorities';
 
 @Injectable({ providedIn: 'root' })
 export class SatellitePrioritiesService {
@@ -17,5 +17,18 @@ export class SatellitePrioritiesService {
         finalize(() => (this.inFlight = undefined)),
         share(),
       ));
+  }
+
+  /**
+   * One satellite with its production orders, filtered by the backend through `?satellite=<uuid>`.
+   * Emits null when the backend answers 404 (unknown satellite); any other failure is an error.
+   * The returned satellite must carry the requested UUID, so a mismatched payload is never shown.
+   */
+  getSatellite(uuid: string): Observable<SatelliteSummary | null> {
+    const params = new HttpParams().set('satellite', uuid);
+    return this.http.get<SatellitePriorities>(`${environment.BASE_API_URL}/satellites/priorities/`, { params }).pipe(
+      map((data) => data.satellites.find((s) => s.public_id.toLowerCase() === uuid.toLowerCase()) ?? null),
+      catchError((err: unknown) => (err instanceof HttpErrorResponse && err.status === 404 ? of(null) : throwError(() => err))),
+    );
   }
 }

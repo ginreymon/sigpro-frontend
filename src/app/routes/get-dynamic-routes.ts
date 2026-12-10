@@ -5,10 +5,11 @@ import { Module } from '../models/core/module';
 import { componentMap } from './component-map';
 
 // Extra child routes of a module option, sharing that option's guard and optionId (same access control).
-// `satellites/priorities/:satelliteUuid` is the satellite detail; `:uuid/production-orders/:type/:number` the OP detail.
+// Paths are relative to the module (`satellites`): `priorities/:satelliteUuid` is the satellite detail and
+// `:uuid/production-orders/:type/:number` the OP detail.
 const EXTRA_ROUTES: Record<string, { path: string; componentKey: string }[]> = {
   'satellites/priorities': [
-    { path: ':satelliteUuid', componentKey: 'satellites/priorities-detail' },
+    { path: 'priorities/:satelliteUuid', componentKey: 'satellites/priorities-detail' },
     { path: ':uuid/production-orders/:type/:number', componentKey: 'satellites/order-detail' },
   ],
 };

@@ -13,7 +13,7 @@
             <h1 class="truncate text-xl font-semibold text-gray-800 sm:text-3xl" [title]="s.satellite.name">{{ s.satellite.name }}</h1>
             <p class="text-sm tabular-nums text-slate-600">
               @if (s.satellite.nit) { NIT {{ s.satellite.nit }} · }
-              {{ s.satellite.statistics.total | number: '1.0-0' }} OP asignadas
+              {{ s.satellite.production_orders.length | number: '1.0-0' }} OP asignadas
             </p>
           </div>
         }

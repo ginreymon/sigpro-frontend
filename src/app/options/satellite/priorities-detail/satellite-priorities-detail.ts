@@ -20,7 +20,7 @@ type DetailState =
 
 /**
  * Detail of one satellite at `/satellites/priorities/:satelliteUuid`. The UUID is the only input: the satellite is
- * found in the priorities response, so direct access and refresh work without navigation state.
+ * requested from the backend by UUID (`?satellite=`), so direct access and refresh work without navigation state.
  */
 @Component({
   selector: 'app-satellite-priorities-detail',
@@ -57,12 +57,8 @@ export class SatellitePrioritiesDetail {
 
   private resolve(uuid: string) {
     if (!UUID_RE.test(uuid)) return of<DetailState>({ kind: 'invalid' });
-    const target = uuid.toLowerCase();
-    return this.service.getPriorities().pipe(
-      map((data): DetailState => {
-        const satellite = data.satellites.find((s) => s.public_id.toLowerCase() === target);
-        return satellite ? { kind: 'ready', satellite } : { kind: 'not-found' };
-      }),
+    return this.service.getSatellite(uuid).pipe(
+      map((satellite): DetailState => (satellite ? { kind: 'ready', satellite } : { kind: 'not-found' })),
       catchError(() => of<DetailState>({ kind: 'error' })),
       startWith<DetailState>({ kind: 'loading' }),
     );

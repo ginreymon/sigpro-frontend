@@ -19,7 +19,7 @@ export interface SatellitePriorityOrder {
   reference_rowid: number;
   destination: string | null;
   destination_master_rowid: number | null;
-  destination_master_id: string | null;
+  destination_master_id: number | null;
   destination_note: string | null;
 }
 
