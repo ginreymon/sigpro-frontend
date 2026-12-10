@@ -12,7 +12,7 @@
     } @else {
         <div class="min-w-0">
             <h4 class="text-slate-500 text-xs leading-4">Inicio</h4>
-            <p class="text-sm leading-5 font-semibold text-gray-700 tabular-nums truncate">{{ startedAt() }}</p>
+            <p class="text-sm leading-5 font-semibold text-gray-700 tabular-nums truncate" [attr.title]="startedAt()">{{ startedAt() }}</p>
         </div>
         <div class="min-w-0">
             <h4 class="text-slate-500 text-xs leading-4">Área</h4>

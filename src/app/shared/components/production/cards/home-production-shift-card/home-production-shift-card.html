@@ -13,7 +13,7 @@
             </div>
             <div class="flex-1 min-w-0">
                 <h3 class="text-slate-500 text-xs">{{ card.title }}</h3>
-                <p class="text-sm font-semibold text-gray-700 truncate">
+                <p class="text-sm font-semibold text-gray-700 truncate" [attr.title]="card.data.toString() | uppercase">
                     {{ card.data.toString() | uppercase }}
                 </p>
             </div>

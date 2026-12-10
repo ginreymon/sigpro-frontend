@@ -17,7 +17,7 @@
           <p class="text-sm leading-5 font-semibold" [class]="selected ? 'text-brand-600' : 'text-gray-700'">Todos</p>
         } @else {
           <h3 class="text-xs leading-4 text-slate-500">{{ label }} {{ mod?.number }}</h3>
-          <p class="text-sm leading-5 font-semibold truncate" [class]="selected ? 'text-brand-600' : 'text-gray-700'">
+          <p class="text-sm leading-5 font-semibold truncate" [class]="selected ? 'text-brand-600' : 'text-gray-700'" [attr.title]="mod?.name ?? '' | titlecase | ellipsis:25">
             {{ mod?.name ?? '' | titlecase | ellipsis:25 }}
           </p>
         }
@@ -28,7 +28,7 @@
       <div class="flex flex-col gap-1 pt-2 border-t" [class]="selected ? 'border-brand-200' : 'border-slate-200'">
         <div class="flex items-baseline justify-between gap-2">
           <span class="text-xs leading-4 text-slate-500">Ubicación</span>
-          <span class="text-xs leading-4 font-semibold text-gray-700 truncate">{{ mod?.location?.name ?? '' | titlecase | ellipsis:25 }}</span>
+          <span class="text-xs leading-4 font-semibold text-gray-700 truncate" [attr.title]="mod?.location?.name ?? '' | titlecase | ellipsis:25">{{ mod?.location?.name ?? '' | titlecase | ellipsis:25 }}</span>
         </div>
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs leading-4 text-slate-500">Tiempo manual</span>

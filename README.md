@@ -57,3 +57,11 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Tooltips (`title`)
+
+- `title` supplements `aria-label` / labels; it never replaces them.
+- `app-ui-button` / `app-ui-table-button`: `[ariaLabel]` is also the tooltip; pass `[title]` for a different text.
+- Truncated text: `[attr.title]` with the same expression as the visible text (static text: plain `title`).
+- Do not add a title that repeats visible text, nor on elements already using `ui-tooltip` / `matTooltip`. Use `ui-tooltip` for rich content.
+- Exceptions: decorative `aria-hidden` svgs; auth links/inputs that already have visible text or placeholders; `data-table` collapsible-row span (renders a template).

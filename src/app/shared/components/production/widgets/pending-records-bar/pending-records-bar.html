@@ -15,7 +15,7 @@
               <span class="min-w-0">
                 <span class="font-medium text-slate-800">{{ group.key }}</span>
                 @if (orderLabels()[group.key]; as label) {
-                  <span class="block max-w-64 truncate text-xs text-slate-500">{{ label }}</span>
+                  <span class="block max-w-64 truncate text-xs text-slate-500" [attr.title]="label">{{ label }}</span>
                 }
               </span>
               <span class="shrink-0 text-xs text-slate-500">

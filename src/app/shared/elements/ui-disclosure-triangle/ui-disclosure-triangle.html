@@ -1,6 +1,6 @@
 <div>
 
-  <button type="button" (click)="toggle()" [disabled]="disabled()" [attr.aria-expanded]="expanded()"
+  <button type="button" (click)="toggle()" [disabled]="disabled()" [attr.aria-expanded]="expanded()" [attr.title]="expanded() ? 'Contraer' : 'Expandir'"
     class="w-full flex items-center gap-2 py-1 text-left cursor-pointer disabled:cursor-not-allowed">
 
     <app-ui-icon [iconName]="'chevronRight'"

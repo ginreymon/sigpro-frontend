@@ -10,8 +10,8 @@
     @let form = timeForm(item.op_rowid);
     <tr>
         <td class="max-w-0 w-full">
-            <p class="text-sm font-medium text-gray-700 truncate">{{ item.op_type }} {{ item.op_number }}</p>
-            <p class="text-xs text-slate-500 truncate">Referencia : {{ item.reference || '—' }}</p>
+            <p class="text-sm font-medium text-gray-700 truncate" [attr.title]="item.op_type + ' ' + item.op_number">{{ item.op_type }} {{ item.op_number }}</p>
+            <p class="text-xs text-slate-500 truncate" [attr.title]="'Referencia : ' + (item.reference || '—')">Referencia : {{ item.reference || '—' }}</p>
         </td>
         <td class="text-right text-green-600">{{ item.total_recorded }}</td>
         <td class="text-right">{{ formatSecondsAsHHmm(item.total_seconds) }}</td>

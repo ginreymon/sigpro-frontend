@@ -75,8 +75,8 @@
                     <span class="h-2 w-2 rounded-full shrink-0 bg-red-500"></span>
 
                     <div class="min-w-0 flex-1">
-                        <p class="text-sm font-medium text-red-700 truncate">Línea {{ message.line ?? '—' }} · {{ message.record_type ?? '—' }}</p>
-                        <p class="text-xs text-slate-500 truncate">{{ message.detail ?? '—' }}</p>
+                        <p class="text-sm font-medium text-red-700 truncate" [attr.title]="'Línea ' + (message.line ?? '—') + ' · ' + (message.record_type ?? '—')">Línea {{ message.line ?? '—' }} · {{ message.record_type ?? '—' }}</p>
+                        <p class="text-xs text-slate-500 truncate" [attr.title]="message.detail ?? '—'">{{ message.detail ?? '—' }}</p>
                     </div>
                 </ng-container>
 
@@ -105,8 +105,8 @@
                 <span class="h-2 w-2 rounded-full shrink-0" [class.bg-brand-500]="detail.operation_completed" [class.bg-gray-300]="!detail.operation_completed"></span>
 
                 <div class="min-w-0 flex-1">
-                    <p class="text-sm font-medium text-gray-700 truncate">{{ detail.op_document_type_id }} {{ detail.op_document_number }}</p>
-                    <p class="text-xs text-slate-500 truncate">Movimiento #{{ detail.record_number }} · Operación {{ detail.operation_number }}</p>
+                    <p class="text-sm font-medium text-gray-700 truncate" [attr.title]="detail.op_document_type_id + ' ' + detail.op_document_number">{{ detail.op_document_type_id }} {{ detail.op_document_number }}</p>
+                    <p class="text-xs text-slate-500 truncate" [attr.title]="'Movimiento #' + detail.record_number + ' · Operación ' + detail.operation_number">Movimiento #{{ detail.record_number }} · Operación {{ detail.operation_number }}</p>
                 </div>
 
                 @if (detail.operation_completed) {

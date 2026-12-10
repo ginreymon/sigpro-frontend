@@ -13,6 +13,8 @@ export abstract class ButtonBase {
   @Input() formId: string | null = null;
   /** Accessible name; required for icon-only buttons (no visible text). */
   @Input() ariaLabel: string | null = null;
+  /** Tooltip text; falls back to `ariaLabel` when unset. */
+  @Input() title: string | null = null;
   /** Shows a spinner, announces busy state and blocks clicks while an action runs. */
   @Input() loading: boolean = false;
   /** Toggle state for on/off buttons; null leaves aria-pressed unset. */

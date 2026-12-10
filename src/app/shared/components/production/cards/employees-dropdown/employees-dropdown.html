@@ -12,7 +12,7 @@
             [class]="badgeClass(e)">
               {{ initials(e) | uppercase }}
             </span>
-            <span class="truncate flex-1">
+            <span class="truncate flex-1" [attr.title]="displayName(e)">
               <span class="font-semibold" [class]="weightClass(e)">({{ weight(e) }})</span>
               {{ displayName(e) }}
             </span>

@@ -14,7 +14,7 @@
       </div>
       <div class="flex-1 min-w-0">
         <h3 class="text-xs leading-4 text-slate-500">Turno</h3>
-        <p class="text-sm leading-5 font-semibold truncate" [class]="selected ? 'text-brand-600' : 'text-gray-700'">
+        <p class="text-sm leading-5 font-semibold truncate" [class]="selected ? 'text-brand-600' : 'text-gray-700'" [attr.title]="shift.name | titlecase | ellipsis:20">
           {{ shift.name | titlecase | ellipsis:20 }}
         </p>
       </div>
@@ -28,7 +28,7 @@
       </div>
       <div class="flex items-baseline justify-between gap-2">
         <span class="text-xs leading-4 text-slate-500">Ubicación</span>
-        <span class="text-xs leading-4 font-semibold text-gray-700 truncate">{{ shift.location?.name ?? '' | titlecase | ellipsis:25 }}</span>
+        <span class="text-xs leading-4 font-semibold text-gray-700 truncate" [attr.title]="shift.location?.name ?? '' | titlecase | ellipsis:25">{{ shift.location?.name ?? '' | titlecase | ellipsis:25 }}</span>
       </div>
     </div>
   </div>

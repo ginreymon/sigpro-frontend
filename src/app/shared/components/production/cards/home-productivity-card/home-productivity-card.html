@@ -26,7 +26,7 @@
       <app-ui-icon [iconName]="'chartArea'" [class]="'w-6 h-6 text-brand-500'"></app-ui-icon>
     </div>
     <div class="flex-1 min-w-0">
-      <h3 class="text-slate-500 text-xs leading-4 font-semibold uppercase tracking-wide truncate">{{ label }}</h3>
+      <h3 class="text-slate-500 text-xs leading-4 font-semibold uppercase tracking-wide truncate" [attr.title]="label">{{ label }}</h3>
       <div class="flex items-center gap-2">
         <app-ui-badge [intent]="badgeIntent()" [label]="badgeLabel()"></app-ui-badge>
         @if (clickable) {

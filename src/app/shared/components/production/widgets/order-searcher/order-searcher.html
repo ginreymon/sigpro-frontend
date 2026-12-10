@@ -45,7 +45,7 @@
             @for(order of results(); track order.rowId){
             <app-ui-option-card [obj]="order" (onToggle)="selectResult($event)">
                 <div class="flex items-center justify-between gap-2">
-                    <p class="text-sm font-semibold text-gray-900 truncate">{{ order.documentType }} {{ order.documentNumber }}</p>
+                    <p class="text-sm font-semibold text-gray-900 truncate" [attr.title]="order.documentType + ' ' + order.documentNumber">{{ order.documentType }} {{ order.documentNumber }}</p>
                     <app-ui-badge
                         class="shrink-0"
                         [intent]="order.stampingAudit?.isAudited && order.stampingAudit?.quantitiesMatch ? 'active' : 'inactive'"

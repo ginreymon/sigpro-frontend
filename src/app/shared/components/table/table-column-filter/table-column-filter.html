@@ -21,7 +21,7 @@
                 [checked]="isValueChecked(val)"
                 (change)="toggleValue.emit(val)"
                 class="rounded border-gray-300 w-3.5 h-3.5 cursor-pointer accent-brand-600">
-            <span class="text-sm text-gray-700 truncate">{{ val }}</span>
+            <span class="text-sm text-gray-700 truncate" [attr.title]="val">{{ val }}</span>
         </label>
         }
         @if (values.length === 0) {

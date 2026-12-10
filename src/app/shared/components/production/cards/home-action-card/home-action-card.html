@@ -14,7 +14,7 @@
         </div>
         <div class="flex-1 min-w-0">
             <h3 class="text-brand-700 text-xs leading-4 font-semibold uppercase tracking-wide">Acciones</h3>
-            <p class="text-sm leading-5 font-semibold text-gray-700 truncate">
+            <p class="text-sm leading-5 font-semibold text-gray-700 truncate" [attr.title]="hasPending ? 'Continuar jornada' : 'Iniciar jornada'">
                 {{ hasPending ? 'Continuar jornada' : 'Iniciar jornada' }}
             </p>
         </div>

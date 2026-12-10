@@ -377,7 +377,7 @@
                 <ul class="divide-y divide-slate-100 max-h-56 overflow-y-auto">
                   @for (u of d.active_users; track u.user_id) {
                     <li class="flex items-center justify-between gap-3 py-2 text-sm">
-                      <span class="truncate text-gray-700">{{ u.username }}</span>
+                      <span class="truncate text-gray-700" [attr.title]="u.username">{{ u.username }}</span>
                       <span class="shrink-0 text-slate-500 tabular-nums">{{ ms(u.ts) | date: 'HH:mm:ss' }}</span>
                     </li>
                   }

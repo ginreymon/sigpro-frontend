@@ -191,7 +191,7 @@
                 <summary class="flex justify-between items-center gap-3 px-4 py-3 cursor-pointer list-none hover:bg-gray-50 font-semibold text-gray-700">
                     <span class="flex items-center gap-2 min-w-0">
                         <app-ui-icon [iconName]="'chevronRight'" [class]="'w-4 h-4 text-gray-400 shrink-0 transition-transform group-open:rotate-90'"></app-ui-icon>
-                        <span class="truncate">{{ footerLabel }}</span>
+                        <span class="truncate" [attr.title]="footerLabel">{{ footerLabel }}</span>
                     </span>
                     @if (footerSecondaryColumn) {
                     <span class="shrink-0">

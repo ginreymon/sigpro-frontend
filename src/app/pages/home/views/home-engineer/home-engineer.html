@@ -30,8 +30,8 @@
               <app-ui-icon [iconName]="area.iconName" [class]="'w-6 h-6 text-brand-500'"></app-ui-icon>
             </span>
             <span class="flex-1 min-w-0">
-              <span class="block text-sm leading-5 font-semibold text-gray-700 truncate">{{ area.name | titlecase }}</span>
-              <span class="block text-xs leading-4 text-slate-500 truncate">{{ area.optionName | titlecase }}</span>
+              <span class="block text-sm leading-5 font-semibold text-gray-700 truncate" [attr.title]="area.name | titlecase">{{ area.name | titlecase }}</span>
+              <span class="block text-xs leading-4 text-slate-500 truncate" [attr.title]="area.optionName | titlecase">{{ area.optionName | titlecase }}</span>
             </span>
             <app-ui-icon
               [iconName]="'chevronRight'"

@@ -87,7 +87,7 @@
                         [attr.aria-busy]="oauthProvider() === btn.key" [attr.aria-label]="btn.label"
                         class="w-full min-w-0 flex items-center justify-center gap-2 px-3 py-2.5 max-lg:py-3 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-50 disabled:cursor-not-allowed">
                         <app-ui-icon [iconName]="btn.icon" [class]="'w-5 h-5'" aria-hidden="true"></app-ui-icon>
-                        <span class="truncate">{{ oauthProvider() === btn.key ? 'Redirigiendo...' : (socialButtons().length === 1 ? btn.label : btn.label.replace('Continuar con ', '')) }}</span>
+                        <span class="truncate" [attr.title]="oauthProvider() === btn.key ? 'Redirigiendo...' : (socialButtons().length === 1 ? btn.label : btn.label.replace('Continuar con ', ''))">{{ oauthProvider() === btn.key ? 'Redirigiendo...' : (socialButtons().length === 1 ? btn.label : btn.label.replace('Continuar con ', '')) }}</span>
                     </button>
                 }
             </div>
