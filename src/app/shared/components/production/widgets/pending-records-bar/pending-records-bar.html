@@ -26,6 +26,8 @@
         </ul>
       }
 
+      <p class="sr-only" role="status">{{ hasRecords() ? pendingCount() + (pendingCount() === 1 ? ' registro pendiente sin guardar' : ' registros pendientes sin guardar') : '' }}</p>
+
       <div class="flex items-center">
       <div class="flex items-center space-x-4 px-3 text-sm text-gray-700">
         <div class="flex items-center">

@@ -8,14 +8,19 @@
       [value]="query()" (input)="onInput($any($event.target).value)" (keydown)="onInputKeydown($event)" />
     <ul id="quick-search-list" role="listbox" class="max-h-72 overflow-y-auto py-1">
       @if (!query() && results().length) {
-      <li role="presentation" class="px-4 py-1 text-xs font-medium text-slate-500">Recientes</li>
+      <li role="presentation" class="px-4 py-1 text-xs font-medium text-slate-500">Favoritos y recientes</li>
       }
       @for (item of results(); track item.url; let i = $index) {
       <li role="option" [id]="'quick-search-' + i" [attr.aria-selected]="i === active()"
         [class]="'flex cursor-pointer items-center justify-between gap-3 px-4 py-2 text-sm ' + (i === active() ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-gray-50')"
         (click)="go(item)" (mouseenter)="active.set(i)">
         <span>{{ item.label }}</span>
-        <span class="text-xs text-slate-500">{{ item.group }}</span>
+        <span class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">{{ item.group }}</span>
+          <button type="button" tabindex="-1" class="rounded p-1 text-base leading-none cursor-pointer hover:bg-gray-100" (click)="toggleFavorite(item, $event)"
+            [attr.aria-pressed]="isFavorite(item)" [attr.aria-label]="(isFavorite(item) ? 'Quitar de favoritos: ' : 'Marcar como favorito: ') + item.label"
+            [attr.title]="isFavorite(item) ? 'Quitar de favoritos' : 'Marcar como favorito'">{{ isFavorite(item) ? '★' : '☆' }}</button>
+        </span>
       </li>
       } @empty {
       <li class="px-4 py-6 text-center text-sm text-slate-500">

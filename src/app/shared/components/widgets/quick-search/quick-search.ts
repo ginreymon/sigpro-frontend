@@ -11,6 +11,7 @@ interface QuickSearchItem {
 
 const RECENT_KEY = 'sigpro.quickSearch.recent';
 const RECENT_MAX = 5;
+const FAVORITES_KEY = 'sigpro.quickSearch.favorites';
 
 /** Ctrl/Cmd+K palette: jump to any menu option the user can see. Remembers the last visited ones. */
 @Component({
@@ -26,6 +27,7 @@ export class QuickSearch {
   readonly query = signal('');
   readonly active = signal(0);
   private recentUrls = signal<string[]>(this.loadRecent());
+  readonly favoriteUrls = signal<string[]>(this.loadList(FAVORITES_KEY));
   private searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   /** Only options already visible in the side menu, so permissions are respected. */
@@ -47,7 +49,9 @@ export class QuickSearch {
     const all = this.items();
     if (!q) {
       const byUrl = new Map(all.map((i) => [i.url, i]));
-      return this.recentUrls().map((u) => byUrl.get(u)).filter((i): i is QuickSearchItem => !!i);
+      const favorites = this.favoriteUrls();
+      const urls = [...favorites, ...this.recentUrls().filter((u) => !favorites.includes(u))];
+      return urls.map((u) => byUrl.get(u)).filter((i): i is QuickSearchItem => !!i);
     }
     return all.filter((i) => this.normalize(`${i.label} ${i.group}`).includes(q)).slice(0, 20);
   });
@@ -91,21 +95,42 @@ export class QuickSearch {
     }
   }
 
+  isFavorite(item: QuickSearchItem): boolean {
+    return this.favoriteUrls().includes(item.url);
+  }
+
+  toggleFavorite(item: QuickSearchItem, event: Event): void {
+    event.stopPropagation();
+    const next = this.isFavorite(item)
+      ? this.favoriteUrls().filter((u) => u !== item.url)
+      : [...this.favoriteUrls(), item.url];
+    this.favoriteUrls.set(next);
+    this.saveList(FAVORITES_KEY, next);
+  }
+
   go(item: QuickSearchItem): void {
     const recent = [item.url, ...this.recentUrls().filter((u) => u !== item.url)].slice(0, RECENT_MAX);
     this.recentUrls.set(recent);
-    try {
-      localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
-    } catch {
-      // Storage unavailable (private mode): the palette still works without recents.
-    }
+    this.saveList(RECENT_KEY, recent);
     this.close();
     this.router.navigateByUrl(item.url);
   }
 
-  private loadRecent(): string[] {
+  private saveList(key: string, value: string[]): void {
     try {
-      const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Storage unavailable (private mode): the palette still works without persistence.
+    }
+  }
+
+  private loadRecent(): string[] {
+    return this.loadList(RECENT_KEY);
+  }
+
+  private loadList(key: string): string[] {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) ?? '[]');
       return Array.isArray(parsed) ? parsed.filter((u) => typeof u === 'string') : [];
     } catch {
       return [];
