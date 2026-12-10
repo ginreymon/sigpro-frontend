@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, UpperCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -6,6 +6,7 @@ import { PageHeader } from '../../../shared/components/layout/page-header/page-h
 import { CardGridState } from '../../../shared/components/layout/card-grid-state/card-grid-state';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
+import { UiBadge } from '../../../shared/elements/ui-badge/ui-badge';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 import { SatellitePriorityOrder, SatelliteStatistics, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
 import { SatellitePrioritiesService } from '../../../services/satellite/satellite-priorities-service';
@@ -32,7 +33,7 @@ function matchesOrder(o: SatellitePriorityOrder, q: string): boolean {
 /** Satellite cards, built from GET /satellites/priorities/. Each card links to `/satellites/priorities/:satelliteUuid`. */
 @Component({
   selector: 'app-priorities',
-  imports: [PanelLayout, PageHeader, CardGridState, Searcher, UiIcon, DecimalPipe, RouterLink],
+  imports: [PanelLayout, PageHeader, CardGridState, Searcher, UiIcon, UiBadge, DecimalPipe, UpperCasePipe, RouterLink],
   templateUrl: './priorities.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -42,6 +43,15 @@ export class Priorities {
   readonly loading = signal(true);
   readonly failed = signal(false);
   readonly query = signal('');
+
+  /** Header strip: overall totals from the response statistics. */
+  readonly summary = computed(() => [
+    { label: 'Satélites', value: this.satellites().length },
+    { label: 'Órdenes', value: this.stats().total },
+    { label: 'En confección', value: this.stats().in_confection },
+    { label: 'Por recoger', value: this.stats().to_pick_up },
+  ]);
+  private readonly stats = signal<SatelliteStatistics>({ to_send: 0, to_pick_up: 0, in_confection: 0, received: 0, total: 0 });
   readonly type = signal('');
 
   /** Distinct production order types across all satellites, for the type filter chips. */
@@ -76,6 +86,7 @@ export class Priorities {
       .subscribe({
         next: (data) => {
           this.satellites.set(data.satellites);
+          this.stats.set(data.statistics);
           this.loading.set(false);
         },
         error: () => {

@@ -1,7 +1,19 @@
 <app-panel-layout class="block h-full bg-white" [padded]="true">
 
   <app-page-header panel-header title="Satélites activos">
-    <div header-toolbar class="flex flex-col gap-2 lg:flex-row lg:items-center">
+    <div header-actions class="flex items-stretch border border-gray-200 rounded-lg overflow-hidden text-sm bg-white">
+      @for (cell of summary(); track cell.label; let first = $first) {
+        @if (!first) {
+          <div class="w-px bg-gray-200"></div>
+        }
+        <div class="flex-1 flex flex-col items-center justify-center px-1.5 py-1 gap-0 lg:px-4 lg:py-2 lg:gap-0.5">
+          <span class="text-[9px] font-semibold tracking-tight text-gray-400 uppercase lg:text-xs lg:tracking-widest">{{ cell.label }}</span>
+          <span class="text-sm font-bold tabular-nums text-gray-800 lg:text-xl">{{ cell.value | number: '1.0-0' }}</span>
+        </div>
+      }
+    </div>
+
+    <div header-toolbar class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 lg:flex-row lg:items-center">
       <div class="min-w-0 lg:w-full lg:max-w-xl">
         <app-searcher [live]="true" placeholder="Buscar por satélite, OP o referencia" (onSearch)="query.set($event)"></app-searcher>
       </div>
@@ -36,10 +48,13 @@
         <div role="listitem">
           <a
               [routerLink]="['/satellites/priorities', satellite.public_id]"
-              class="h-full min-h-56 bg-white border border-gray-200 rounded-xl p-5 flex flex-col gap-5 cursor-pointer transition-colors duration-200 hover:border-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200">
+              class="h-full bg-white border border-gray-200 rounded-xl p-5 flex flex-col justify-between gap-4 cursor-pointer transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-200">
               <div class="flex items-start justify-between gap-3">
-                <h3 class="min-w-0 text-lg font-semibold leading-snug text-gray-800 truncate" [title]="satellite.name">{{ satellite.name }}</h3>
-                <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium tabular-nums text-slate-600">{{ satellite.statistics.total | number: '1.0-0' }} OP</span>
+                <div class="min-w-0">
+                  <span class="text-xs font-semibold tracking-widest text-gray-400 uppercase block mb-1">SATÉLITE</span>
+                  <h3 class="text-base font-semibold truncate text-gray-800" [title]="satellite.name">{{ satellite.name | uppercase }}</h3>
+                </div>
+                <app-ui-badge intent="default" [label]="(satellite.statistics.total | number: '1.0-0') + ' OP'"></app-ui-badge>
               </div>
 
               <dl class="flex flex-col gap-3.5">
@@ -49,7 +64,7 @@
                       <app-ui-icon [iconName]="status.icon" [class]="'h-4 w-4'"></app-ui-icon>
                     </span>
                     <div class="flex-1 min-w-0">
-                      <dt [class]="'text-sm truncate ' + (satellite.statistics[status.key] === 0 ? 'text-slate-500' : 'text-slate-700')">{{ status.label }}</dt>
+                      <dt [class]="'text-sm truncate ' + (satellite.statistics[status.key] === 0 ? 'text-slate-500' : 'text-slate-700')" [attr.title]="status.label">{{ status.label }}</dt>
                       <div class="mt-1.5 h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
                         <div [class]="'h-full rounded-full ' + status.bar" [style.width.%]="share(satellite, status.key)"></div>
                       </div>
