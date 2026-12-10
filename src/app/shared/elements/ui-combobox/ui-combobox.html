@@ -31,6 +31,14 @@
         : 'border-gray-300 focus:border-brand-500 focus:ring-brand-200'}
       ${className}
     `"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="listboxId()"
+    [attr.aria-activedescendant]="isOpen() && filteredItems().length ? optionId(activeIndex()) : null"
+    [attr.aria-busy]="loading ? true : null"
+    [attr.aria-invalid]="invalid ? true : null"
     [placeholder]="placeholder"
     [value]="searchText()"
     [disabled]="disabled"
@@ -42,12 +50,22 @@
 
   <ul
     #dropdown
+    role="listbox"
+    [attr.id]="listboxId()"
     [style]="style()"
     [class.hidden]="!isOpen()"
     class="max-h-56 overflow-auto rounded border border-gray-300 bg-white text-sm shadow-lg"
   >
+    @if (loading) {
+    <li class="px-4 py-1.5 text-slate-500" role="status">Cargando...</li>
+    } @else if (error) {
+    <li class="px-4 py-1.5 text-red-600" role="alert">{{ error }}</li>
+    } @else {
     @for (item of filteredItems(); track item; let i = $index) {
     <li
+      role="option"
+      [attr.id]="optionId(i)"
+      [attr.aria-selected]="isSelected(item)"
       [attr.data-index]="i"
       [class]="`
         cursor-pointer
@@ -58,9 +76,13 @@
       (mousedown)="$event.preventDefault(); selectItem(item)"
     >
       {{ key ? item[key] : item }}
+      @if (description(item); as desc) {
+      <span class="block truncate text-xs text-slate-500">{{ desc }}</span>
+      }
     </li>
     } @empty {
-    <li class="px-4 py-1.5 text-slate-500">Sin resultados</li>
+    <li class="px-4 py-1.5 text-slate-500">{{ emptyText }}</li>
+    }
     }
   </ul>
 </div>

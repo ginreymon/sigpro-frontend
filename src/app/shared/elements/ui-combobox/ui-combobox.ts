@@ -39,12 +39,25 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
 
   @ViewChild('dropdown') private dropdownRef!: ElementRef<HTMLUListElement>;
 
-  protected _items: any[] = [];
+  // Signal so that `filteredItems` recomputes when the list arrives after the first render.
+  private readonly itemsSignal = signal<any[]>([]);
+
+  protected get _items(): any[] {
+    return this.itemsSignal();
+  }
 
   @Input() set items(arr: any[]) {
-    this._items = arr ?? [];
+    this.itemsSignal.set(arr ?? []);
     this.syncDisplay();
   }
+
+  /** Optional secondary field shown under the label; it is also matched by the search text. */
+  @Input() descriptionKey: string | null = null;
+  /** Shows a loading row instead of the list. */
+  @Input() loading = false;
+  /** Error message shown instead of the list (e.g. the items request failed). */
+  @Input() error: string | null = null;
+  @Input() emptyText = 'Sin resultados';
 
   @Input() key: string | null = null;
   readonly keyValue = input<string | null>(null);
@@ -73,10 +86,30 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
   }
 
   filteredItems = computed(() => {
+    // No selectable options while loading or after a failed request.
+    if (this.loading || this.error) return [];
     const text = this.searchText().trim().toLowerCase();
     if (!text) return this._items;
-    return this._items.filter((item) => this.label(item).toString().toLowerCase().includes(text));
+    return this._items.filter((item) =>
+      [this.label(item), this.description(item)].some((v) => v != null && v.toString().toLowerCase().includes(text)),
+    );
   });
+
+  protected description(item: any): string | null {
+    return this.descriptionKey ? (item?.[this.descriptionKey] ?? null) : null;
+  }
+
+  protected optionId(index: number): string | null {
+    return this.id ? `${this.id}-option-${index}` : null;
+  }
+
+  protected listboxId(): string | null {
+    return this.id ? `${this.id}-listbox` : null;
+  }
+
+  protected isSelected(item: any): boolean {
+    return this.value != null && this.itemValue(item) == this.value;
+  }
 
   override writeValue(value: any): void {
     this.value = value;

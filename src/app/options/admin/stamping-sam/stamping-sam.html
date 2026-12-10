@@ -5,7 +5,14 @@
             (onAction)="actionHandler($event)" [tableToolsButtons]="tableToolsButtons">
 
             <ng-template appTableTemplate="referenceTemplate" let-row>
-                {{ row.reference?.reference ?? '—' }}
+                <span class="inline-flex items-center gap-2">
+                    {{ row.reference?.reference ?? '—' }}
+                    @if (isAdminModule) {
+                    <button type="button" class="cursor-pointer inline-flex size-6 items-center justify-center" aria-label="Duplicar" title="Duplicar" (click)="duplicateRow(row)">
+                        <app-ui-icon [iconName]="'copy'" [class]="'h-4 w-4'" [appUiIconState]="false"></app-ui-icon>
+                    </button>
+                    }
+                </span>
             </ng-template>
 
             <ng-template appTableTemplate="tasksPerHourTemplate" let-row>
@@ -85,7 +92,7 @@
 
                     @if (noReference?.value) {
                     <app-ui-form-field [controlName]="'rowid_item'" [label]="'Referencia (Siesa)'">
-                        <app-ui-combobox [className]="'w-full'" formControlName="rowid_item" [id]="'rowid_item'" [control]="rowidItem" [items]="references()" [key]="'reference'" [keyValue]="'rowid_item'" [placeholder]="'Buscar referencia...'" (onSelect)="onReferenceSelect($event)"></app-ui-combobox>
+                        <app-ui-combobox [className]="'w-full'" formControlName="rowid_item" [id]="'rowid_item'" [control]="rowidItem" [items]="references()" [key]="'reference'" [keyValue]="'rowid_item'" [descriptionKey]="'description'" [loading]="referencesLoading()" [error]="referencesError()" [emptyText]="'Sin referencias'" [placeholder]="'Buscar por código o descripción...'" (onSelect)="onReferenceSelect($event)"></app-ui-combobox>
                     </app-ui-form-field>
                     }
                     <app-ui-form-field [controlName]="'reference_code'" [label]="'Código (Estampación)'">

@@ -16,6 +16,8 @@ import { UiInfoPanel } from '../../../shared/elements/ui-info-panel/ui-info-pane
 import { UiInput } from '../../../shared/elements/ui-input/ui-input';
 import { UiSelect } from '../../../shared/elements/ui-select/ui-select';
 import { UiCombobox } from '../../../shared/elements/ui-combobox/ui-combobox';
+import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
+import { UiIconStateDirective } from '../../../directives/ui-icon-state-directive';
 import { UiCheckbox } from '../../../shared/elements/ui-checkbox/ui-checkbox';
 import { TableTemplate } from '../../../directives/table-template';
 import { CharSquare } from '../../../shared/components/widgets/char-square/char-square';
@@ -26,6 +28,7 @@ import { SamTargetCalculator } from '../../../shared/components/production/widge
 import { SamTargetCalculatorPanel } from '../../../shared/components/production/widgets/sam-target-calculator/sam-target-calculator-panel';
 import { SamCalculatorStateService } from '../../../shared/components/production/widgets/sam-target-calculator/sam-calculator-state';
 import { calcSamTarget } from '../../../shared/components/production/widgets/sam-target-calculator/sam-target-formula';
+import { TableActions } from '../../../common/interfaces/table-actions';
 import { TableActionEvent } from '../../../common/interfaces/table-action-event';
 import { Reference } from '../../../models/stamping/reference';
 import { ReferencesService } from '../../../services/stamping/references-service';
@@ -58,6 +61,13 @@ const TAB_FIELDS: Record<string, string[]> = {
   sam: ['sam', 'is_active'],
 };
 
+// Configuration copied when duplicating a row (ids, audit, is_active and derived fields are excluded).
+const DUPLICATE_FIELDS: (keyof StampingReferenceSam)[] = [
+  'rowid_item', 'machine_type', 'task_people_count', 'piece', 'stamped_pieces', 'sam', 'location',
+  'stamp_type_description', 'technique', 'fabric_type', 'frames', 'inks', 'prints',
+  'pieces_per_board', 'layout_form', 'pre_dried',
+];
+
 @Component({
   selector: 'app-stamping-sam',
   imports: [
@@ -73,6 +83,8 @@ const TAB_FIELDS: Record<string, string[]> = {
     UiInfoPanel,
     UiInput,
     UiCheckbox,
+    UiIcon,
+    UiIconStateDirective,
     TableTemplate,
     CharSquare,
     UiTabs,
@@ -105,6 +117,8 @@ export class StampingSam extends AdminOnlyCrudPage<StampingReferenceSam> {
   tabs = TABS;
   activeTab = signal('identification');
   references = signal<Reference[]>([]);
+  referencesLoading = signal(false);
+  referencesError = signal<string | null>(null);
   machineTypes = signal<StampingMachineType[]>([]);
   pieces = signal<StampingPiece[]>([]);
   locations = signal<StampingLocation[]>([]);
@@ -112,6 +126,16 @@ export class StampingSam extends AdminOnlyCrudPage<StampingReferenceSam> {
   fabricTypes = signal<StampingFabricType[]>([]);
   techniques = signal<StampingTechnique[]>([]);
   layoutForms = signal<StampingLayoutForm[]>([]);
+
+  // Modal titles for this page: "Nuevo" (create and duplicate) / "Editar".
+  protected override get actions(): TableActions {
+    const base = super.actions;
+    return {
+      ...base,
+      create: { ...base.create, title: 'Nuevo' },
+      edit: { ...base.edit, title: 'Editar' },
+    };
+  }
 
   onTabChange(key: string): void {
     this.activeTab.set(key);
@@ -187,9 +211,25 @@ export class StampingSam extends AdminOnlyCrudPage<StampingReferenceSam> {
 
   ngOnInit(): void {
     this.wslService.start();
+    this.referencesLoading.set(true);
+    this.referencesError.set(null);
     this.referencesService.getAll()
-      .pipe(finalize(() => this.wslService.end()))
-      .subscribe((references) => this.references.set(references));
+      .pipe(finalize(() => {
+        this.referencesLoading.set(false);
+        this.wslService.end();
+      }))
+      .subscribe({
+        next: (references) => {
+          this.references.set(references);
+          this.referencesError.set(null);
+        },
+        error: (err) => {
+          this.references.set([]);
+          // The endpoint answers 404 when there are no references yet: that is an empty list, not a failure.
+          if (err?.status === 404) return;
+          this.referencesError.set('No se pudieron cargar las referencias.');
+        },
+      });
 
     this.loadList(this.stampingMachineTypeService, this.machineTypes);
     this.loadList(this.stampingPieceService, this.pieces);
@@ -202,6 +242,7 @@ export class StampingSam extends AdminOnlyCrudPage<StampingReferenceSam> {
 
   protected override actionHandler(event: TableActionEvent<StampingReferenceSam>): void {
     super.actionHandler(event);
+    this.autoFilledCode = null;
     if (event.type === 'edit') {
       this.modelForm.patchValue(
         {
@@ -212,21 +253,57 @@ export class StampingSam extends AdminOnlyCrudPage<StampingReferenceSam> {
       );
       this.syncRowidItemValidator();
       this.noReference?.disable({ emitEvent: false });
+      // `actionType` is only set after the form is built, so the edit-only validator is applied here.
+      this.isActive?.setValidators([Validators.required]);
+      this.isActive?.updateValueAndValidity({ emitEvent: false });
     }
   }
 
+  /**
+   * Opens the create modal pre-filled with the configuration of an existing row.
+   * The source record is never modified; `reference_code` is left empty because it must be unique.
+   */
+  protected duplicateRow(row: StampingReferenceSam): void {
+    this.actionHandler({ obj: {} as StampingReferenceSam, type: 'create', action: this.actions.create });
+    const values: Partial<Record<keyof StampingReferenceSam, unknown>> = {};
+    for (const field of DUPLICATE_FIELDS) values[field] = row[field] ?? null;
+    this.modelForm.patchValue(
+      { ...values, reference_code: null, no_reference: !!row.rowid_item },
+      { emitEvent: false },
+    );
+    this.syncRowidItemValidator();
+  }
+
+  // Last reference code written automatically from a SIESA selection (never a user-typed one).
+  private autoFilledCode: string | null = null;
+
   onReferenceSelect(event: { index: number; value: Reference }): void {
-    if (!event.value) return;
-    this.modelForm.patchValue({
-      rowid_item: event.value.rowid_item,
-      reference_code: event.value.reference,
-    });
+    const currentCode = this.referenceCode?.value;
+    const codeIsAuto = !currentCode || currentCode === this.autoFilledCode;
+    if (!event.value) {
+      // Selection cleared: drop rowid_item and the code we filled in ourselves.
+      this.rowidItem?.setValue(null);
+      if (codeIsAuto) this.referenceCode?.setValue(null);
+      this.autoFilledCode = null;
+      return;
+    }
+    this.rowidItem?.setValue(event.value.rowid_item);
+    if (codeIsAuto) {
+      this.referenceCode?.setValue(event.value.reference);
+      this.autoFilledCode = event.value.reference;
+    }
   }
 
   protected override get columns(): TableColumn<StampingReferenceSam>[] {
     return [
       { field: 'reference_code', label: 'Código' },
-      { type: 'template', label: 'Referencia', templateName: 'referenceTemplate' },
+      {
+        type: 'template',
+        label: 'Referencia',
+        templateName: 'referenceTemplate',
+        // Enables the column filter on the displayed SIESA reference.
+        filterValue: (row) => row.reference?.reference ?? '',
+      },
       { field: 'machine_type_name', label: 'Tipo de Máquina' },
       { field: 'stamped_pieces', label: 'Piezas Estampadas', align: 'center' },
       { field: 'task_people_count', label: 'Personas por Tarea', align: 'center' },
@@ -245,7 +322,7 @@ export class StampingSam extends AdminOnlyCrudPage<StampingReferenceSam> {
       piece: [null, [Validators.required]],
       stamped_pieces: [null, [Validators.required, Validators.min(1)]],
       sam: [null, [Validators.required, Validators.min(0.0001)]],
-      is_active: [null, this.actionType === 'edit' ? [Validators.required] : []],
+      is_active: [null],
       location: [null],
       stamp_type_description: [null],
       technique: [null],
@@ -289,6 +366,16 @@ export class StampingSam extends AdminOnlyCrudPage<StampingReferenceSam> {
       ...normalized,
       is_active: this.isActive?.value ?? true,
     };
-    super.submit(reference);
+    super.submit(reference, undefined, (err) => {
+      const hasFieldErrors = this.markServerFieldErrors(err);
+      this.errorMessage.set(
+        hasFieldErrors
+          ? 'Uno o varios campos tienen errores. Revisa los campos marcados.'
+          : 'Ocurrió un error. Intente nuevamente.',
+      );
+      // Surface the first tab holding a server error (e.g. duplicated reference_code).
+      const tab = this.tabs.find((t) => (TAB_FIELDS[t.key] ?? []).some((name) => this.modelForm.get(name)?.hasError('serverError')));
+      if (tab) this.activeTab.set(tab.key);
+    });
   }
 }
