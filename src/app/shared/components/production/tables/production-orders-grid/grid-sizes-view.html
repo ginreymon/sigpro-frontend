@@ -20,7 +20,7 @@
             </th>
             @for(skuColor of colors(); track skuColor){
             <th class="text-center align-bottom" [class]="headCell + ' ' + colorCls(skuColor.color)" title="Seleccionar color completo" (click)="rowToggle.emit(skuColor.color)">
-                <app-header-label [text]="skuColor.color" [plain]="true" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
+                <app-header-label [text]="skuColor.color" [side]="colorTooltipSide()" [plain]="true" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
             </th>
             }
             <th class="text-right" [class]="headCell">Total</th>

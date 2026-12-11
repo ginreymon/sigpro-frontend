@@ -32,7 +32,8 @@
           <div
             role="listitem"
             [attr.data-order-id]="item.documentId"
-            class="relative scroll-mt-2 will-change-transform"
+            class="relative scroll-mt-2"
+            [class.will-change-transform]="drag()?.id === item.documentId"
             [class.z-20]="drag()?.id === item.documentId"
             [style.transform]="drag()?.id === item.documentId ? 'translateY(' + offsetOf(item.documentId) + 'px)' : null">
             @if (!search() && indicator(i) === 'top') {
@@ -65,7 +66,7 @@
                   </div>
                 } @else if (details().get(item.documentId); as detail) {
                   <div class="max-h-[60vh] overflow-auto p-2">
-                    <app-production-orders-grid [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"></app-production-orders-grid>
+                    <app-production-orders-grid colorTooltipSide="right" [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"></app-production-orders-grid>
                   </div>
                 }
               </section>

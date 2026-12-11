@@ -28,6 +28,7 @@ export class GridColorsView {
   readonly customColumns = input<ProductionTableCustomColumn[]>([]);
   readonly colorColumnLabel = input('Color SKU');
   readonly sizeTooltipLabel = input('Talla');
+  readonly colorTooltipSide = input<'top' | 'bottom' | 'left' | 'right'>('top');
   readonly hideTotalColumn = input(false);
   readonly hideSizeColumns = input(false);
   readonly interactive = input(false);

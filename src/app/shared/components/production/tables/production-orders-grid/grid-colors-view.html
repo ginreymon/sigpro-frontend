@@ -45,7 +45,7 @@
         @for(skuColor of colors(); track skuColor){
         <tr class="hover:bg-gray-50">
             <th scope="row" class="font-medium text-left" [class]="firstCell + ' ' + rowCls(skuColor.color)" [attr.title]="interactive() ? 'Seleccionar fila completa' : null" (click)="rowToggle.emit(skuColor.color)">
-                <app-header-label [text]="skuColor.color" [plain]="true" align="left" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
+                <app-header-label [text]="skuColor.color" [side]="colorTooltipSide()" [plain]="true" align="left" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
             </th>
 
             @if(!hideSizeColumns()){

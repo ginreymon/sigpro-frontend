@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, Input, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TABLE_FRAME } from '../../../table/table-head-style';
 import { UiSkuCell } from '../../../../elements/ui-sku-cell/ui-sku-cell';
@@ -21,6 +21,8 @@ import { selectedUnits, summarizeSelection } from './grid-selection';
   templateUrl: './production-orders-grid.html',
 })
 export class ProductionOrdersGrid extends ProductionOrdersTable {
+  // Side where the color-header tooltips open.
+  @Input() colorTooltipSide: 'top' | 'bottom' | 'left' | 'right' = 'top';
   protected readonly frame = TABLE_FRAME;
   // Size filter of the sizes view; kept here so it survives the colors/sizes switch.
   protected readonly selectedSizes = signal<ReadonlySet<string>>(new Set());
