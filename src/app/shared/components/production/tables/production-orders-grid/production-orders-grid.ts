@@ -1,4 +1,6 @@
-import { Component, computed, Input, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, Input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AppSettingService } from '../../../../../services/core/app-setting-service';
 import { NgTemplateOutlet } from '@angular/common';
 import { TABLE_FRAME } from '../../../table/table-head-style';
 import { UiSkuCell } from '../../../../elements/ui-sku-cell/ui-sku-cell';
@@ -39,6 +41,37 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
     return summarizeSelection(selectedUnits(po, colors, this.selection()));
   });
   protected readonly skuState = skuProductionState;
+
+  private readonly appSettings = inject(AppSettingService);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly checkingSetting = signal(false); // blocks repeated clicks while the setting loads
+
+  // Enabled only when the selection resolves to at least one real cell (same rules as the selection summary).
+  protected readonly canSendPriorities = computed(() => this.selectionSummary().cells > 0 && !this.checkingSetting());
+
+  // TEMPORARY SIMULATION: confirming only shows the success toast. The priority submission, the in-app
+  // notification and the email are NOT implemented yet, so no API is called and no data is modified.
+  protected sendPriorities(): void {
+    if (!this.canSendPriorities()) return;
+    const po = this.productionOrder;
+    if (!po) return;
+    const op = `${po.documentType} ${po.documentNumber}`;
+    this.checkingSetting.set(true);
+    this.appSettings.getAllKeyedValues().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (values) => this.confirmPriorities(op, values.find((v) => v.key === 'SEND_PRIORITY_NOTIFICATION_EMAIL')?.typed_value === true),
+      error: () => this.confirmPriorities(op, false), // setting unavailable: fall back to in-app only
+    });
+  }
+
+  private confirmPriorities(op: string, withEmail: boolean): void {
+    this.checkingSetting.set(false);
+    const message = withEmail
+      ? `Se enviarán las prioridades de la ${op}. Se generará una notificación en la aplicación y un correo electrónico.`
+      : `Se enviarán las prioridades de la ${op}. Se generará solo una notificación en la aplicación, sin correo electrónico.`;
+    this.dialogService.openConfirm('Enviar prioridades', message, 'Confirmar', () =>
+      this.dialogService.openToast('Prioridades enviadas', 'Simulación temporal: aún no se envió ninguna prioridad ni notificación.', undefined, 3000),
+    );
+  }
 
   protected skuLabel(sku: SkuDetail): string {
     return `${CELL_STATE_LABELS[skuProductionState(sku)]} · producido ${this.getProducedQty(sku)} / ordenado ${sku.orderedQty}`;
