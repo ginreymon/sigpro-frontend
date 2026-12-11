@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TABLE_FRAME } from '../../../table/table-head-style';
 import { UiSkuCell } from '../../../../elements/ui-sku-cell/ui-sku-cell';
@@ -11,6 +11,7 @@ import { TableColumnFilter } from '../../../table/table-column-filter/table-colu
 import { ProductionOrdersTable } from '../production-orders-table/production-orders-table';
 import { GridColorsView } from './grid-colors-view';
 import { GridSizesView } from './grid-sizes-view';
+import { selectedUnits, summarizeSelection } from './grid-selection';
 
 // Shell of the production orders grid. Data, filter, totals, selection and the colors/sizes switch
 // are inherited from ProductionOrdersTable; the two views only render them (GridColorsView / GridSizesView).
@@ -23,6 +24,11 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
   protected readonly frame = TABLE_FRAME;
   // Size filter of the sizes view; kept here so it survives the colors/sizes switch.
   protected readonly selectedSizes = signal<ReadonlySet<string>>(new Set());
+  // Derived from the centralized selection set; survives the colors/sizes switch and is scoped to this grid's order.
+  protected readonly selectionSummary = computed(() => {
+    const { po, colors } = this.orderMatrix();
+    return summarizeSelection(selectedUnits(po, colors, this.selection()));
+  });
   protected readonly skuState = skuProductionState;
 
   protected skuLabel(sku: SkuDetail): string {

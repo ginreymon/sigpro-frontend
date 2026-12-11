@@ -250,6 +250,9 @@ export class ProductionOrdersTable {
     this.recomputeMatrix();
   }
 
+  // Signal mirror of the order and its color matrix, so derived selection data can be computed().
+  protected readonly orderMatrix = signal<{ po: ProductionOrder | null; colors: ColorRowDetail[] }>({ po: null, colors: [] });
+
   private recomputeMatrix(): void {
     const po = this._productionOrder;
 
@@ -258,6 +261,7 @@ export class ProductionOrdersTable {
       this.skuColors = [];
       this.totalBySizes = [];
       this.grandTotal = null;
+      this.orderMatrix.set({ po: null, colors: [] });
       this.updateFilteredTotals();
       return;
     }
@@ -267,6 +271,7 @@ export class ProductionOrdersTable {
     this.skuColors = matrix.skuColors;
     this.totalBySizes = matrix.totalBySizes;
     this.grandTotal = matrix.grandTotal;
+    this.orderMatrix.set({ po, colors: matrix.skuColors });
     this.updateFilteredTotals();
   }
 
