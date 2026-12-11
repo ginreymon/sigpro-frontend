@@ -65,7 +65,12 @@
                       @switch (sendResult()) {
                         @case ('ok') { Prioridades enviadas al satélite. }
                         @case ('error') { No se pudo enviar. Revisa tu conexión e intenta de nuevo. }
-                        @default { Selecciona columnas o filas y envía al satélite el orden de prioridades actual ({{ orders().length }} OP). }
+                        @default {
+                          @if (grid.selectedPriorities; as sel) {
+                            @if (sel.count > 0) { {{ sel.text }}. }
+                            @else { Selecciona colores o tallas para enviar sus prioridades. }
+                          }
+                        }
                       }
                     </p>
                     <app-ui-send-priorities-button

@@ -28,6 +28,17 @@ import { colorSelectionOrder, columnSelectionOrder, customKey, isCellSelected } 
 export class ProductionOrdersGrid extends ProductionOrdersTable {
   // false hides the tooltips of the size and color headers.
   @Input() headerTooltips = true;
+  // Selection about to be sent, worded for the footer: colors (row mode), sizes (column mode) or lone cells.
+  get selectedPriorities(): { count: number; text: string } {
+    const mode = this.selectionMode();
+    const count = mode === 'row' ? colorSelectionOrder(this.selection(), this.columnKeys).size
+      : mode === 'column' ? columnSelectionOrder(this.selection(), this.filteredSkuColors).size
+      : this.selectedCount;
+    const [one, many, oneSel] = mode === 'row' ? ['color', 'colores', 'seleccionado']
+      : mode === 'column' ? ['talla', 'tallas', 'seleccionada'] : ['celda', 'celdas', 'seleccionada'];
+    return { count, text: `${count} ${count === 1 ? one : many} ${count === 1 ? oneSel : oneSel + 's'}` };
+  }
+
   // Optional host action run when the user confirms "Send priorities"; without it the temporary simulation toast is shown.
   @Input() onSendConfirmed: (() => void) | null = null;
   // Host send state, mirrored on the grid's own send button so every send button looks the same.
