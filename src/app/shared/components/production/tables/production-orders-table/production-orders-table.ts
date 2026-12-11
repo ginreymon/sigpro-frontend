@@ -21,6 +21,8 @@ import { TableTemplate, TableTemplateContext } from '../../../../../directives/t
 import { ProductionTableCustomColumn } from './production-table-custom-column';
 import { ProductionRecord } from '../../../../../models/production/production-record';
 
+export type SelectionMode = 'none' | 'cell' | 'row' | 'column';
+
 @Component({
   selector: 'app-production-orders-table',
   imports: [UiTableButton, UiTooltipFixed, UiTooltip, UiIcon, TableColumnFilter, NgTemplateOutlet],
@@ -69,11 +71,31 @@ export class ProductionOrdersTable {
     return n;
   }
 
-  private toggleKeys(keys: string[]): void {
+  // Opt-in: only one selection mode at a time (rows, columns, or a single cell that may grow into
+  // its own row or column). Off by default so other tables keep free-form selection.
+  @Input() strictSelection = false;
+  protected readonly selectionMode = signal<SelectionMode>('none');
+
+  // Whether `kind` may act on `keys` given the current mode (always true when not strict).
+  private isSelectionAllowed(keys: string[], kind: Exclude<SelectionMode, 'none'>): boolean {
+    if (!this.strictSelection) return true;
+    const mode = this.selectionMode();
+    if (mode === 'none') return true;
+    if (mode !== 'cell') return kind === mode;
+    // Cell-first: only that cell (to deselect) or the row/column containing it.
+    const [cell] = this.selection();
+    return keys.includes(cell);
+  }
+
+  private toggleKeys(keys: string[], kind: Exclude<SelectionMode, 'none'>): void {
+    if (!this.isSelectionAllowed(keys, kind)) return;
     const next = new Set(this.selection());
     const allOn = keys.every((k) => next.has(k));
     keys.forEach((k) => (allOn ? next.delete(k) : next.add(k)));
     this.selection.set(next);
+    // Cell mode only upgrades to row/column; an emptied selection resets the mode.
+    if (next.size === 0) this.selectionMode.set('none');
+    else if (this.selectionMode() !== 'cell' || kind !== 'cell') this.selectionMode.set(kind);
   }
 
   protected toggleCell(event: Event, color: string, columnKey: string): void {
@@ -81,19 +103,20 @@ export class ProductionOrdersTable {
     // Let action buttons (selectSKU) handle their own click.
     if ((event.target as HTMLElement).closest('button')) return;
     event.preventDefault();
-    this.toggleKeys([this.cellKey(color, columnKey)]);
+    this.toggleKeys([this.cellKey(color, columnKey)], 'cell');
   }
 
   protected toggleRow(color: string): void {
-    if (this.allowTranspose) this.toggleKeys(this.columnKeys.map((k) => this.cellKey(color, k)));
+    if (this.allowTranspose) this.toggleKeys(this.columnKeys.map((k) => this.cellKey(color, k)), 'row');
   }
 
   protected toggleColumn(columnKey: string): void {
-    if (this.allowTranspose) this.toggleKeys(this.filteredSkuColors.map((c) => this.cellKey(c.color, columnKey)));
+    if (this.allowTranspose) this.toggleKeys(this.filteredSkuColors.map((c) => this.cellKey(c.color, columnKey)), 'column');
   }
 
   protected clearSelection(): void {
     this.selection.set(new Set());
+    this.selectionMode.set('none');
   }
 
   protected isCellSelected(color: string, columnKey: string): boolean {
@@ -233,7 +256,7 @@ export class ProductionOrdersTable {
   @Input()
   set productionOrder(po: ProductionOrder | null) {
     this._productionOrder = po;
-    this.selection.set(new Set());
+    this.clearSelection();
     this.recomputeMatrix();
   }
 

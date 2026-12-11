@@ -23,6 +23,11 @@ import { selectedUnits, summarizeSelection } from './grid-selection';
 export class ProductionOrdersGrid extends ProductionOrdersTable {
   // false hides the tooltips of the size and color headers.
   @Input() headerTooltips = true;
+  // The grid allows a single selection mode at a time (rows, columns, or a cell growing into its row/column).
+  constructor() {
+    super();
+    this.strictSelection = true;
+  }
   protected readonly frame = TABLE_FRAME;
   // Size filter of the sizes view; kept here so it survives the colors/sizes switch.
   protected readonly selectedSizes = signal<ReadonlySet<string>>(new Set());
