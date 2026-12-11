@@ -7,7 +7,7 @@ import { UiTooltipFixed } from '../../../../elements/ui-tooltip-fixed/ui-tooltip
   selector: 'app-header-label',
   imports: [UiTooltipFixed],
   template: `
-    <app-ui-tooltip-fixed [message]="tooltip() ?? text()" [tooltip]="side()">
+    <app-ui-tooltip-fixed [message]="showTooltip() ? (tooltip() ?? text()) : ''">
       <span
         tabindex="0"
         [attr.aria-label]="tooltip() ?? text()"
@@ -20,8 +20,8 @@ import { UiTooltipFixed } from '../../../../elements/ui-tooltip-fixed/ui-tooltip
 export class HeaderLabel {
   text = input.required<string>();
   tooltip = input<string | null>(null);
-  // Side of the label where the tooltip opens.
-  side = input<'top' | 'bottom' | 'left' | 'right'>('top');
+  // false hides the hover tooltip (aria-label is kept).
+  showTooltip = input(true);
   // plain: body-size text for row/color headers; otherwise the compact header-cell type of the matrix.
   plain = input(false);
   align = input<'left' | 'center'>('center');

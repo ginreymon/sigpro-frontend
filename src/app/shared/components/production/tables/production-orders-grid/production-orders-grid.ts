@@ -21,8 +21,8 @@ import { selectedUnits, summarizeSelection } from './grid-selection';
   templateUrl: './production-orders-grid.html',
 })
 export class ProductionOrdersGrid extends ProductionOrdersTable {
-  // Side where the color-header tooltips open.
-  @Input() colorTooltipSide: 'top' | 'bottom' | 'left' | 'right' = 'top';
+  // false hides the tooltips of the size and color headers.
+  @Input() headerTooltips = true;
   protected readonly frame = TABLE_FRAME;
   // Size filter of the sizes view; kept here so it survives the colors/sizes switch.
   protected readonly selectedSizes = signal<ReadonlySet<string>>(new Set());
