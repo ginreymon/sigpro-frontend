@@ -71,7 +71,8 @@ export function interactiveCellCls(interactive: boolean, selected: boolean): str
 export function interactiveHeaderCls(interactive: boolean, selected: boolean): string {
   if (!interactive) return '';
   return INTERACTIVE + (selected
-    ? '!bg-brand-100 !text-brand-700 dark:!bg-brand-800 dark:!text-brand-100'
+    // Same 1px brand outline as the selected cells, so a selected header and its cells read as one line.
+    ? '!bg-brand-100 !text-brand-700 shadow-[inset_0_0_0_1px_var(--color-brand-300)] dark:!bg-brand-800 dark:!text-brand-100'
     : 'hover:!bg-brand-50 dark:hover:!bg-brand-900/30');
 }
 
