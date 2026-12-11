@@ -67,16 +67,11 @@
                         @default { Envía al satélite el orden de prioridades actual ({{ orders().length }} OP). }
                       }
                     </p>
-                    <app-ui-button title="Enviar las prioridades de órdenes al satélite"
-                      class="shrink-0 max-sm:block"
-                      intent="accept"
-                      classNames="min-h-11 w-full sm:w-auto"
+                    <app-ui-send-priorities-button
                       [disabled]="!canSend()"
-                      [attr.aria-busy]="sending()"
-                      (onClick)="send()">
-                      <app-ui-icon iconName="upload" [class]="'h-5 w-5' + (sending() ? ' animate-pulse' : '')"></app-ui-icon>
-                      {{ sending() ? 'Enviando...' : sendResult() === 'error' ? 'Reintentar envío' : 'Enviar prioridades' }}
-                    </app-ui-button>
+                      [busy]="sending()"
+                      [status]="sendResult()"
+                      (activate)="send()"></app-ui-send-priorities-button>
                   </footer>
                 }
               </section>

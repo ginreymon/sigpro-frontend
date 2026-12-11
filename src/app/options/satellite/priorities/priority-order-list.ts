@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRend
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
-import { UiButton } from '../../../shared/elements/ui-button/ui-button';
-import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
+import { UiSendPrioritiesButton } from '../../../shared/elements/ui-send-priorities-button/ui-send-priorities-button';
 import { DialogService } from '../../../services/common/dialog-service';
 import { SatelliteOrder, SatelliteOrderService, matchesSatelliteOrder } from '../../../services/satellite/satellite-order-service';
 import { SatellitePriorityOrder, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
@@ -25,7 +24,7 @@ const SCROLL_STEP = 14;
 
 @Component({
   selector: 'app-priority-order-list',
-  imports: [Searcher, PriorityOrderCard, ProductionOrdersGrid, UiButton, UiIcon],
+  imports: [Searcher, PriorityOrderCard, ProductionOrdersGrid, UiSendPrioritiesButton],
   templateUrl: './priority-order-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex h-full min-h-0 flex-col' },

@@ -8,6 +8,7 @@ import { CELL_STATE_LABELS } from '../../../../elements/ui-sku-cell/sku-cell-sty
 import { skuProductionState } from '../../../../../common/functions/sku-state';
 import { SkuDetail } from '../../../../../models/production/sku-detail';
 import { UiTooltipFixed } from '../../../../elements/ui-tooltip-fixed/ui-tooltip-fixed';
+import { UiSendPrioritiesButton } from '../../../../elements/ui-send-priorities-button/ui-send-priorities-button';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 import { TableColumnFilter } from '../../../table/table-column-filter/table-column-filter';
 import { ProductionOrdersTable } from '../production-orders-table/production-orders-table';
@@ -21,7 +22,7 @@ import { colorSelectionOrder, columnSelectionOrder, customKey, isCellSelected } 
 // are inherited from ProductionOrdersTable; the two views only render them (GridColorsView / GridSizesView).
 @Component({
   selector: 'app-production-orders-grid',
-  imports: [UiSkuCell, UiTooltipFixed, UiIcon, TableColumnFilter, NgTemplateOutlet, GridColorsView, GridSizesView, GridReorderModal],
+  imports: [UiSkuCell, UiTooltipFixed, UiIcon, TableColumnFilter, NgTemplateOutlet, GridColorsView, GridSizesView, GridReorderModal, UiSendPrioritiesButton],
   templateUrl: './production-orders-grid.html',
 })
 export class ProductionOrdersGrid extends ProductionOrdersTable {
