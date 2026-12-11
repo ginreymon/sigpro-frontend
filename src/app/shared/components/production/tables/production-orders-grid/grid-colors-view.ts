@@ -7,7 +7,7 @@ import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 import { ProductionTableCustomColumn } from '../production-orders-table/production-table-custom-column';
 import { HeaderLabel } from './header-label';
 import {
-  DATA_CELL, FIRST_CELL, GridCellToggle, GridTemplateMap, TOTAL_CELL, customKey, gridLayout,
+  DATA_CELL, FIRST_CELL, GridCellToggle, GridTemplateMap, TOTAL_CELL, colorSelectionOrder, columnSelectionOrder, customKey, gridLayout,
   interactiveCellCls, interactiveHeaderCls, isCellSelected, isColumnSelected, isRowSelected, sizeKey,
 } from './grid-view';
 
@@ -60,6 +60,10 @@ export class GridColorsView {
   ]);
   protected readonly dataCols = computed(() => this.columnKeys().length);
   protected readonly minWidth = computed(() => gridLayout.minWidth(this.dataCols()));
+
+  // Selection sequence of the fully selected rows (colors) and columns (sizes / custom).
+  protected readonly rowOrder = computed(() => colorSelectionOrder(this.selection(), this.columnKeys()));
+  protected readonly columnOrder = computed(() => columnSelectionOrder(this.selection(), this.colors()));
 
   protected cellCls(color: string, key: string): string {
     return interactiveCellCls(this.interactive(), isCellSelected(this.selection(), color, key));

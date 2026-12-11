@@ -34,7 +34,30 @@ export const isRowSelected = (sel: ReadonlySet<string>, color: string, keys: str
 export const isColumnSelected = (sel: ReadonlySet<string>, colors: { color: string }[], key: string) =>
   colors.length > 0 && colors.every((c) => isCellSelected(sel, c.color, key));
 
-const INTERACTIVE = 'cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-300 ';
+// 1-based selection order of the fully selected lines. A Set keeps insertion order, so the first
+// appearance of a line among the cell keys is when the user picked it (re-selecting moves it last).
+function selectionOrder(sel: ReadonlySet<string>, part: 'color' | 'column', isFull: (line: string) => boolean): Map<string, number> {
+  const order = new Map<string, number>();
+  const seen = new Set<string>();
+  for (const key of sel) {
+    const sep = key.lastIndexOf('|');
+    const line = part === 'color' ? key.slice(0, sep) : key.slice(sep + 1);
+    if (seen.has(line)) continue;
+    seen.add(line);
+    if (isFull(line)) order.set(line, order.size + 1);
+  }
+  return order;
+}
+
+// Order of the fully selected colors (lines selected through a color header/row).
+export const colorSelectionOrder = (sel: ReadonlySet<string>, keys: string[]) =>
+  selectionOrder(sel, 'color', (color) => isRowSelected(sel, color, keys));
+
+// Order of the fully selected size/custom columns.
+export const columnSelectionOrder = (sel: ReadonlySet<string>, colors: { color: string }[]) =>
+  selectionOrder(sel, 'column', (key) => isColumnSelected(sel, colors, key));
+
+const INTERACTIVE ='cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-300 ';
 
 export function interactiveCellCls(interactive: boolean, selected: boolean): string {
   if (!interactive) return '';

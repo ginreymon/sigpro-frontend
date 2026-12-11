@@ -20,7 +20,7 @@
             </th>
             @for(skuColor of colors(); track skuColor){
             <th class="text-center align-bottom" [class]="headCell + ' ' + colorCls(skuColor.color)" title="Seleccionar color completo" (click)="rowToggle.emit(skuColor.color)">
-                <app-header-label [text]="skuColor.color" [showTooltip]="headerTooltips()" [plain]="true" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
+                <app-header-label [text]="skuColor.color" [order]="colorOrder().get(skuColor.color)" [showTooltip]="headerTooltips()" [plain]="true" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
             </th>
             }
             <th class="text-right" [class]="headCell">Total</th>
@@ -34,7 +34,7 @@
         @let i = row.i;
         <tr class="hover:bg-gray-50">
             <th scope="row" class="font-medium text-left" [class]="firstCell + ' ' + lineCls(sizeKey(size))" [attr.title]="interactive() ? 'Seleccionar ' + sizeTooltipLabel().toLowerCase() + ' completa' : null" (click)="columnToggle.emit(sizeKey(size))">
-                <app-header-label [text]="size" [showTooltip]="headerTooltips()" [tooltip]="sizeTooltipLabel() + ' ' + size" [plain]="true" align="left" (activate)="columnToggle.emit(sizeKey(size))"></app-header-label>
+                <app-header-label [text]="size" [order]="lineOrder().get(sizeKey(size))" [showTooltip]="headerTooltips()" [tooltip]="sizeTooltipLabel() + ' ' + size" [plain]="true" align="left" (activate)="columnToggle.emit(sizeKey(size))"></app-header-label>
             </th>
             @for(skuColor of colors(); track skuColor){
             <td [class]="dataCell + ' ' + cellCls(skuColor.color, sizeKey(size))" [attr.title]="interactive() ? 'Seleccionar celda' : null"
@@ -53,7 +53,7 @@
         @for(col of customColumns(); track col.templateName){
         <tr class="hover:bg-gray-50">
             <th scope="row" class="font-medium text-left" [class]="firstCell + ' ' + lineCls(customKey(col))" [attr.title]="interactive() ? 'Seleccionar fila completa' : null" (click)="columnToggle.emit(customKey(col))">
-                <app-header-label [text]="col.title" [tooltip]="col.tooltip ?? col.title" [plain]="true" align="left" (activate)="columnToggle.emit(customKey(col))"></app-header-label>
+                <app-header-label [text]="col.title" [order]="lineOrder().get(customKey(col))" [tooltip]="col.tooltip ?? col.title" [plain]="true" align="left" (activate)="columnToggle.emit(customKey(col))"></app-header-label>
             </th>
             @for(skuColor of colors(); track skuColor){
             <td [class]="dataCell + ' ' + cellCls(skuColor.color, customKey(col))" [attr.title]="interactive() ? 'Seleccionar celda' : null"

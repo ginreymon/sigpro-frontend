@@ -24,14 +24,14 @@
             @if(!hideSizeColumns()){
             @for(size of sizes(); track size){
             <th class="text-center align-bottom" [class]="headCell + ' ' + columnCls(sizeKey(size))" [attr.title]="interactive() ? 'Seleccionar columna completa' : null" (click)="columnToggle.emit(sizeKey(size))">
-                <app-header-label [text]="size" [showTooltip]="headerTooltips()" [tooltip]="sizeTooltipLabel() + ' ' + size" (activate)="columnToggle.emit(sizeKey(size))"></app-header-label>
+                <app-header-label [text]="size" [order]="columnOrder().get(sizeKey(size))" [showTooltip]="headerTooltips()" [tooltip]="sizeTooltipLabel() + ' ' + size" (activate)="columnToggle.emit(sizeKey(size))"></app-header-label>
             </th>
             }
             }
 
             @for(col of customColumns(); track col.templateName){
             <th class="text-center align-bottom" [class]="headCell + ' ' + columnCls(customKey(col))" [attr.title]="interactive() ? 'Seleccionar columna completa' : null" (click)="columnToggle.emit(customKey(col))">
-                <app-header-label [text]="col.title" [tooltip]="col.tooltip ?? col.title" (activate)="columnToggle.emit(customKey(col))"></app-header-label>
+                <app-header-label [text]="col.title" [order]="columnOrder().get(customKey(col))" [tooltip]="col.tooltip ?? col.title" (activate)="columnToggle.emit(customKey(col))"></app-header-label>
             </th>
             }
 
@@ -45,7 +45,7 @@
         @for(skuColor of colors(); track skuColor){
         <tr class="hover:bg-gray-50">
             <th scope="row" class="font-medium text-left" [class]="firstCell + ' ' + rowCls(skuColor.color)" [attr.title]="interactive() ? 'Seleccionar fila completa' : null" (click)="rowToggle.emit(skuColor.color)">
-                <app-header-label [text]="skuColor.color" [showTooltip]="headerTooltips()" [plain]="true" align="left" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
+                <app-header-label [text]="skuColor.color" [order]="rowOrder().get(skuColor.color)" [showTooltip]="headerTooltips()" [plain]="true" align="left" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
             </th>
 
             @if(!hideSizeColumns()){

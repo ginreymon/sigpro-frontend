@@ -10,10 +10,10 @@ import { UiTooltipFixed } from '../../../../elements/ui-tooltip-fixed/ui-tooltip
     <app-ui-tooltip-fixed [message]="showTooltip() ? (tooltip() ?? text()) : ''">
       <span
         tabindex="0"
-        [attr.aria-label]="tooltip() ?? text()"
+        [attr.aria-label]="order() ? order() + '. ' + (tooltip() ?? text()) : (tooltip() ?? text())"
         [class]="cls()"
         (keydown.enter)="activate.emit()"
-        (keydown.space)="$event.preventDefault(); activate.emit()">{{ text() }}</span>
+        (keydown.space)="$event.preventDefault(); activate.emit()">@if(order()){<span aria-hidden="true" class="mr-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1 align-middle text-[10px] font-bold leading-none tabular-nums text-white dark:bg-brand-300 dark:text-brand-900">{{ order() }}</span>}{{ text() }}</span>
     </app-ui-tooltip-fixed>
   `,
 })
@@ -25,6 +25,8 @@ export class HeaderLabel {
   // plain: body-size text for row/color headers; otherwise the compact header-cell type of the matrix.
   plain = input(false);
   align = input<'left' | 'center'>('center');
+  // Selection sequence number shown before the text; null/0 = not selected.
+  order = input<number | null | undefined>(null);
   // Enter / Space on the focused label (mouse clicks are handled by the parent header cell).
   activate = output<void>();
 

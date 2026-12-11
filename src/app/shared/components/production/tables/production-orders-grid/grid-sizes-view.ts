@@ -9,7 +9,7 @@ import { emptySize, sumInto } from '../production-orders-table/color-size-matrix
 import { ProductionTableCustomColumn } from '../production-orders-table/production-table-custom-column';
 import { HeaderLabel } from './header-label';
 import {
-  DATA_CELL, FIRST_CELL, GridCellToggle, GridTemplateMap, TOTAL_CELL, customKey, gridLayout,
+  DATA_CELL, FIRST_CELL, GridCellToggle, GridTemplateMap, TOTAL_CELL, colorSelectionOrder, columnSelectionOrder, customKey, gridLayout,
   interactiveCellCls, interactiveHeaderCls, isCellSelected, isColumnSelected, isRowSelected, sizeKey,
 } from './grid-view';
 
@@ -107,6 +107,10 @@ export class GridSizesView {
   }
 
   protected readonly minWidth = computed(() => gridLayout.minWidth(this.colors().length));
+
+  // Selection sequence of the fully selected color headers and size/custom rows.
+  protected readonly colorOrder = computed(() => colorSelectionOrder(this.selection(), this.columnKeys()));
+  protected readonly lineOrder = computed(() => columnSelectionOrder(this.selection(), this.colors()));
 
   protected cellCls(color: string, key: string): string {
     return interactiveCellCls(this.interactive(), isCellSelected(this.selection(), color, key));
