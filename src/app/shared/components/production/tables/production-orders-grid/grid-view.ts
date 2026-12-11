@@ -49,6 +49,8 @@ function selectionOrder(sel: ReadonlySet<string>, part: 'color' | 'column', isFu
   return order;
 }
 
+export const NO_ORDER: ReadonlyMap<string, number> = new Map();
+
 // Order of the fully selected colors (lines selected through a color header/row).
 export const colorSelectionOrder = (sel: ReadonlySet<string>, keys: string[]) =>
   selectionOrder(sel, 'color', (color) => isRowSelected(sel, color, keys));

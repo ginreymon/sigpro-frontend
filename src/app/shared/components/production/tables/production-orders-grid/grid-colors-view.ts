@@ -5,9 +5,10 @@ import { SkuDetail } from '../../../../../models/production/sku-detail';
 import { TABLE_HEAD, TABLE_HEAD_CELL, TABLE_HEAD_ROW } from '../../../table/table-head-style';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
 import { ProductionTableCustomColumn } from '../production-orders-table/production-table-custom-column';
+import type { SelectionMode } from '../production-orders-table/production-orders-table';
 import { HeaderLabel } from './header-label';
 import {
-  DATA_CELL, FIRST_CELL, GridCellToggle, GridTemplateMap, TOTAL_CELL, colorSelectionOrder, columnSelectionOrder, customKey, gridLayout,
+  DATA_CELL, FIRST_CELL, GridCellToggle, GridTemplateMap, NO_ORDER, TOTAL_CELL, colorSelectionOrder, columnSelectionOrder, customKey, gridLayout,
   interactiveCellCls, interactiveHeaderCls, isCellSelected, isColumnSelected, isRowSelected, sizeKey,
 } from './grid-view';
 
@@ -33,6 +34,7 @@ export class GridColorsView {
   readonly hideSizeColumns = input(false);
   readonly interactive = input(false);
   readonly selection = input<ReadonlySet<string>>(new Set());
+  readonly selectionMode = input<SelectionMode>('none');
   readonly filterActive = input(false);
   readonly sizeCell = input.required<TemplateRef<any>>();
   readonly customCell = input.required<TemplateRef<any>>();
@@ -62,8 +64,11 @@ export class GridColorsView {
   protected readonly minWidth = computed(() => gridLayout.minWidth(this.dataCols()));
 
   // Selection sequence of the fully selected rows (colors) and columns (sizes / custom).
-  protected readonly rowOrder = computed(() => colorSelectionOrder(this.selection(), this.columnKeys()));
-  protected readonly columnOrder = computed(() => columnSelectionOrder(this.selection(), this.colors()));
+  // Only the one matching the active selection mode is filled, so a full-table selection never shows both.
+  protected readonly rowOrder = computed(() =>
+    this.selectionMode() === 'row' ? colorSelectionOrder(this.selection(), this.columnKeys()) : NO_ORDER);
+  protected readonly columnOrder = computed(() =>
+    this.selectionMode() === 'column' ? columnSelectionOrder(this.selection(), this.colors()) : NO_ORDER);
 
   protected cellCls(color: string, key: string): string {
     return interactiveCellCls(this.interactive(), isCellSelected(this.selection(), color, key));
