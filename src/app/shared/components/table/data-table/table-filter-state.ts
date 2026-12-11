@@ -2,6 +2,7 @@ import { TableRow } from '../../../../common/interfaces/table-row';
 
 export class TableFilterState<T> {
   private activeFilters = new Map<string, Set<any>>();
+  private rangeFilters = new Map<string, { min: string; max: string }>();
   private currentSearchTerm = '';
   private getters = new Map<string, (obj: T) => any>();
 
@@ -14,7 +15,16 @@ export class TableFilterState<T> {
   }
 
   isFilterActive(field: string): boolean {
-    return (this.activeFilters.get(field)?.size ?? 0) > 0;
+    return (this.activeFilters.get(field)?.size ?? 0) > 0 || this.rangeFilters.has(field);
+  }
+
+  getRange(field: string): { min: string; max: string } {
+    return this.rangeFilters.get(field) ?? { min: '', max: '' };
+  }
+
+  setRange(field: string, min: string, max: string): void {
+    if (!min && !max) this.rangeFilters.delete(field);
+    else this.rangeFilters.set(field, { min, max });
   }
 
   isValueChecked(field: string, value: any): boolean {
@@ -33,6 +43,16 @@ export class TableFilterState<T> {
 
   clearFilter(field: string): void {
     this.activeFilters.delete(field);
+    this.rangeFilters.delete(field);
+  }
+
+  get activeCount(): number {
+    return new Set([...this.activeFilters.keys(), ...this.rangeFilters.keys()]).size;
+  }
+
+  clearAll(): void {
+    this.activeFilters.clear();
+    this.rangeFilters.clear();
   }
 
   setSearchTerm(term: string): void {
@@ -56,6 +76,16 @@ export class TableFilterState<T> {
     });
   }
 
+  // Compares numerically when both bounds/values are numbers, otherwise lexically (ISO dates sort correctly).
+  private inRange(value: any, min: string, max: string): boolean {
+    if (value == null || value === '') return false;
+    const numeric = !Number.isNaN(Number(value)) && (!min || !Number.isNaN(Number(min))) && (!max || !Number.isNaN(Number(max)));
+    const v = numeric ? Number(value) : String(value);
+    if (min && v < (numeric ? Number(min) : min)) return false;
+    if (max && v > (numeric ? Number(max) : max)) return false;
+    return true;
+  }
+
   apply(rows: TableRow<T>[], searchEnabled: boolean, columnFilterEnabled: boolean): TableRow<T>[] {
     let filtered = rows;
 
@@ -73,6 +103,9 @@ export class TableFilterState<T> {
         if (values.size > 0) {
           filtered = filtered.filter((row) => values.has(this.valueOf(field, row.obj)));
         }
+      }
+      for (const [field, { min, max }] of this.rangeFilters) {
+        filtered = filtered.filter((row) => this.inRange(this.valueOf(field, row.obj), min, max));
       }
     }
 

@@ -1,4 +1,4 @@
-<div #panel [ngStyle]="style()" [class.hidden]="!isOpen()"
+<div #panel [ngStyle]="style()" [class.hidden]="!isOpen()" role="dialog" [attr.aria-label]="'Filtrar por ' + columnLabel"
      class="bg-white border border-gray-200 rounded-lg shadow-xl">
 
     <div class="px-3 py-2 border-b border-gray-100 flex items-center justify-between gap-4">
@@ -7,26 +7,47 @@
         <button title="Limpiar el filtro de esta columna"
             type="button"
             (click)="clearFilter.emit()"
-            class="text-xs text-red-600 hover:text-red-800 font-medium cursor-pointer">
+            class="text-xs text-red-600 hover:text-red-800 font-medium cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-brand-600">
             Limpiar
         </button>
         }
     </div>
 
+    @if (mode === 'range') {
+    <div class="px-3 py-2 flex flex-col gap-2">
+        <label class="flex items-center justify-between gap-2 text-xs text-gray-500">Desde
+            <input [type]="columnType === 'date' ? 'date' : 'number'" [value]="range.min" (input)="onRange('min', $event)"
+                class="w-32 text-sm border border-gray-300 rounded px-2 py-1 text-gray-700 focus-visible:outline-2 focus-visible:outline-brand-600">
+        </label>
+        <label class="flex items-center justify-between gap-2 text-xs text-gray-500">Hasta
+            <input [type]="columnType === 'date' ? 'date' : 'number'" [value]="range.max" (input)="onRange('max', $event)"
+                class="w-32 text-sm border border-gray-300 rounded px-2 py-1 text-gray-700 focus-visible:outline-2 focus-visible:outline-brand-600">
+        </label>
+    </div>
+    } @else {
+    @if (showSearch) {
+    <div class="px-3 py-2 border-b border-gray-100">
+        <input type="search" [value]="query()" (input)="onQuery($event)" placeholder="Buscar valor"
+            [attr.aria-label]="'Buscar en valores de ' + columnLabel"
+            class="w-full text-sm border border-gray-300 rounded px-2 py-1 focus-visible:outline-2 focus-visible:outline-brand-600">
+    </div>
+    }
+
     <div class="overflow-y-auto overscroll-contain py-1" [style.max-height]="listMaxHeight()">
-        @for (val of values; track val) {
+        @for (val of visibleValues; track val) {
         <label class="flex items-center gap-2.5 px-3 py-1.5 hover:bg-gray-50 cursor-pointer select-none">
             <input
                 type="checkbox"
                 [checked]="isValueChecked(val)"
                 (change)="toggleValue.emit(val)"
-                class="rounded border-gray-300 w-3.5 h-3.5 cursor-pointer accent-brand-600">
-            <span class="text-sm text-gray-700 truncate" [attr.title]="val">{{ val }}</span>
+                class="rounded border-gray-300 w-3.5 h-3.5 cursor-pointer accent-brand-600 focus-visible:outline-2 focus-visible:outline-brand-600">
+            <span class="text-sm text-gray-700 truncate" [attr.title]="labelOf(val)">{{ labelOf(val) }}</span>
         </label>
         }
-        @if (values.length === 0) {
+        @if (visibleValues.length === 0) {
         <p class="px-3 py-2 text-sm text-slate-500 italic">Sin valores</p>
         }
     </div>
+    }
 
 </div>

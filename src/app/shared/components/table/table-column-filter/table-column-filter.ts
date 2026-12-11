@@ -36,6 +36,45 @@ export class TableColumnFilter implements AfterViewInit, OnDestroy {
   @Input() values: any[] = [];
   @Input() isValueChecked: (value: any) => boolean = () => false;
   @Input() isActive = false;
+  // Column data type: drives how values are labelled (boolean -> Sí/No, date -> dd/MM/yyyy).
+  @Input() columnType: string | undefined;
+  @Input() columnLabel = '';
+  // 'select' = checklist of unique values; 'range' = Desde/Hasta (number or date inputs).
+  @Input() mode: 'select' | 'range' = 'select';
+  @Input() range: { min: string; max: string } = { min: '', max: '' };
+  @Output() rangeChange = new EventEmitter<{ min: string; max: string }>();
+
+  onRange(edge: 'min' | 'max', event: Event): void {
+    this.rangeChange.emit({ ...this.range, [edge]: (event.target as HTMLInputElement).value });
+  }
+
+  // Text narrowing of the checklist (useful for long unique-value lists).
+  query = signal('');
+  private readonly SEARCH_MIN_VALUES = 8;
+
+  get showSearch(): boolean {
+    return this.values.length > this.SEARCH_MIN_VALUES;
+  }
+
+  get visibleValues(): any[] {
+    const q = this.query().trim().toLowerCase();
+    if (!q) return this.values;
+    return this.values.filter((v) => this.labelOf(v).toLowerCase().includes(q));
+  }
+
+  labelOf(value: any): string {
+    if (value == null || value === '') return '(Vacío)';
+    if (this.columnType === 'boolean') return value ? 'Sí' : 'No';
+    if (this.columnType === 'date') {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value));
+      if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+    }
+    return String(value);
+  }
+
+  onQuery(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
 
   @Output() toggleValue = new EventEmitter<any>();
   @Output() clearFilter = new EventEmitter<void>();
@@ -74,8 +113,17 @@ export class TableColumnFilter implements AfterViewInit, OnDestroy {
     this.close();
   }
 
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    if (!this.isOpen()) return;
+    const anchor = this.anchor;
+    this.close();
+    anchor?.focus();
+  }
+
   open(anchor: HTMLElement): void {
     this.anchor = anchor;
+    this.query.set('');
     this.reposition(anchor);
     this.isOpen.set(true);
     document.addEventListener('scroll', this.onDocumentScroll, true);
