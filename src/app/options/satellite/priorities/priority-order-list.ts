@@ -212,12 +212,14 @@ export class PriorityOrderList {
 
   // Submit the current sequence; success is announced only after the service confirms it.
   readonly sending = signal(false);
+  readonly sendResult = signal<'ok' | 'error' | null>(null); // inline feedback in the panel footer
   readonly canSend = computed(() => !this.sending() && !this.saving() && this.orders().length > 0);
   private sendSub?: Subscription;
 
   send(): void {
     if (!this.canSend()) return;
     this.sending.set(true);
+    this.sendResult.set(null);
     this.sendSub = this.service
       .sendPriorities(
         this.satelliteId(),
@@ -226,10 +228,12 @@ export class PriorityOrderList {
       .subscribe({
         next: () => {
           this.sending.set(false);
+          this.sendResult.set('ok');
           this.dialog.openToast('Prioridades enviadas', 'El orden de prioridades fue enviado al satélite.', undefined, 3000);
         },
         error: () => {
           this.sending.set(false);
+          this.sendResult.set('error');
           this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
         },
       });
@@ -269,6 +273,7 @@ export class PriorityOrderList {
       this.expandedId.set(null); // cached data stays for the next open
       return;
     }
+    this.sendResult.set(null);
     this.expandedId.set(id);
     if (!this.details().has(id)) this.loadDetail(order);
     afterNextRender(() => this.focusCard(id), { injector: this.injector }); // after the panel renders and the previous one collapses
