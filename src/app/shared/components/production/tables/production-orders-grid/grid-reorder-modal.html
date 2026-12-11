@@ -1,4 +1,4 @@
-<app-modal-layout [visible]="true" [title]="'Ordenar ' + kind()" [subtitle]="'Arrastra o usa las flechas. El número es el orden de selección.'"
+<app-modal-layout [visible]="true" [title]="'Ordenar ' + kind()" [subtitle]="'Arrastra o usa las flechas. El orden de la lista es la prioridad con la que se define cada ' + itemName() + '.'"
   [acceptLabel]="'Aplicar'" [classNames]="'max-w-md'" (onAccept)="apply()" (onCancel)="cancelled.emit()">
   <ol class="space-y-1.5">
     @for(item of list(); track item.key; let i = $index){

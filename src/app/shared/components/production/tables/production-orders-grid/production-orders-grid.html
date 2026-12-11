@@ -125,7 +125,7 @@
     </app-table-column-filter>
 
     @if(reorderItems(); as items){
-    <app-grid-reorder-modal [items]="items" [kind]="selectionMode() === 'row' ? 'colores' : 'columnas'"
+    <app-grid-reorder-modal [items]="items" [kind]="selectionMode() === 'row' ? 'colores' : 'tallas'" [itemName]="selectionMode() === 'row' ? 'color' : 'talla'"
         (applied)="applyReorder($event)" (cancelled)="reorderItems.set(null)" />
     }
 

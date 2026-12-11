@@ -17,6 +17,7 @@ export interface ReorderItem {
 export class GridReorderModal implements OnInit {
   readonly items = input.required<ReorderItem[]>();
   readonly kind = input('líneas');
+  readonly itemName = input('línea'); // singular of `kind`, used in the subtitle
   readonly applied = output<string[]>();
   readonly cancelled = output<void>();
 
