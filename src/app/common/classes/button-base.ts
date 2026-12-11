@@ -26,13 +26,13 @@ export abstract class ButtonBase {
 
   private _intents: Record<string, string> = {
     hover: 'border-0 text-gray-600 hover:bg-gray-100',
-    cancel: 'text-gray-600 hover:bg-gray-100',
-    accept: 'text-white bg-brand hover:bg-brand-hover',
-    action: 'text-gray-700 bg-gray-200 hover:bg-gray-300',
-    label: 'hover:bg-brand-200 hover:text-brand-900 text-brand-700 bg-brand-100',
-    black: 'text-white bg-black hover:bg-gray-700',
-    warning: 'text-warning bg-warning-soft hover:bg-amber-200',
-    danger: 'text-danger bg-danger-soft hover:bg-red-200',
+    cancel: 'border-gray-300 text-gray-600 hover:bg-gray-100',
+    accept: 'border-brand hover:border-brand-hover text-white bg-brand hover:bg-brand-hover',
+    action: 'border-gray-300 text-gray-700 bg-gray-200 hover:bg-gray-300',
+    label: 'border-brand-200 hover:border-brand-300 hover:bg-brand-200 hover:text-brand-900 text-brand-700 bg-brand-100',
+    black: 'border-black hover:border-gray-700 text-white bg-black hover:bg-gray-700',
+    warning: 'border-amber-300 text-warning bg-warning-soft hover:bg-amber-200',
+    danger: 'border-red-300 text-danger bg-danger-soft hover:bg-red-200',
   };
 
   get intents(): Record<string, string> {
