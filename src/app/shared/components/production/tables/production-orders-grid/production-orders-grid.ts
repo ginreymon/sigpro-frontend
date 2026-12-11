@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TABLE_FRAME } from '../../../table/table-head-style';
 import { UiSkuCell } from '../../../../elements/ui-sku-cell/ui-sku-cell';
@@ -21,6 +21,8 @@ import { GridSizesView } from './grid-sizes-view';
 })
 export class ProductionOrdersGrid extends ProductionOrdersTable {
   protected readonly frame = TABLE_FRAME;
+  // Size filter of the sizes view; kept here so it survives the colors/sizes switch.
+  protected readonly selectedSizes = signal<ReadonlySet<string>>(new Set());
   protected readonly skuState = skuProductionState;
 
   protected skuLabel(sku: SkuDetail): string {

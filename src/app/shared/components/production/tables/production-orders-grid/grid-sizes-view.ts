@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output, TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ColorRowDetail } from '../../../../../models/production/color-row-detail';
 import { SkuDetail } from '../../../../../models/production/sku-detail';
 import { TABLE_HEAD, TABLE_HEAD_CELL, TABLE_HEAD_ROW } from '../../../table/table-head-style';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
+import { TableColumnFilter } from '../../../table/table-column-filter/table-column-filter';
+import { emptySize, sumInto } from '../production-orders-table/color-size-matrix';
 import { ProductionTableCustomColumn } from '../production-orders-table/production-table-custom-column';
 import { HeaderLabel } from './header-label';
 import {
@@ -11,11 +13,11 @@ import {
   interactiveCellCls, interactiveHeaderCls, isCellSelected, isColumnSelected, isRowSelected, sizeKey,
 } from './grid-view';
 
-// Sizes view: one row per size (and custom column), colors as columns. Same data, filter and
-// selection as the colors view; presentational only.
+// Sizes view: one row per size (and custom column), colors as columns. It owns a size filter
+// (the colors view filters colors); the filter state lives in the shell so it survives the view switch.
 @Component({
   selector: 'app-grid-sizes-view',
-  imports: [NgTemplateOutlet, UiIcon, HeaderLabel],
+  imports: [NgTemplateOutlet, UiIcon, HeaderLabel, TableColumnFilter],
   templateUrl: './grid-sizes-view.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -24,14 +26,14 @@ export class GridSizesView {
   readonly sizes = input.required<string[]>();
   readonly totalBySizes = input.required<SkuDetail[]>();
   readonly grandTotal = input.required<SkuDetail>();
-  readonly colorsTotal = input.required<SkuDetail>();
   readonly customColumns = input<ProductionTableCustomColumn[]>([]);
   readonly sizeTooltipLabel = input('Talla');
   readonly hideTotalColumn = input(false);
   readonly hideSizeColumns = input(false);
   readonly interactive = input(false);
   readonly selection = input<ReadonlySet<string>>(new Set());
-  readonly filterActive = input(false);
+  // Sizes checked in the size filter; empty = all sizes.
+  readonly selectedSizes = model<ReadonlySet<string>>(new Set());
   readonly sizeCell = input.required<TemplateRef<any>>();
   readonly customCell = input.required<TemplateRef<any>>();
   readonly templateMap = input.required<GridTemplateMap>();
@@ -39,7 +41,6 @@ export class GridSizesView {
   readonly cellToggle = output<GridCellToggle>();
   readonly rowToggle = output<string>();
   readonly columnToggle = output<string>();
-  readonly filterClick = output<MouseEvent>();
 
   protected readonly headCell = TABLE_HEAD_CELL;
   protected readonly headRow = TABLE_HEAD_ROW;
@@ -57,6 +58,53 @@ export class GridSizesView {
     ...(this.hideSizeColumns() ? [] : this.sizes().map(sizeKey)),
     ...this.customColumns().map(customKey),
   ]);
+  private readonly filterPanel = viewChild.required(TableColumnFilter);
+  private filterOpen = false;
+
+  protected readonly filterActive = computed(() => this.selectedSizes().size > 0);
+  // Visible sizes with their index in the full size list (cells are looked up by that index).
+  protected readonly sizeRows = computed(() => {
+    const sel = this.selectedSizes();
+    return this.sizes().map((size, i) => ({ size, i })).filter((r) => sel.size === 0 || sel.has(r.size));
+  });
+  // Footer totals follow the size filter; unfiltered they keep the backend per-color totals.
+  protected readonly colorTotals = computed(() => this.colors().map((c) =>
+    this.filterActive() ? this.sizeRows().reduce((n, r) => n + (c.skus[r.i]?.orderedQty ?? 0), 0) : c.totals.orderedQty));
+  protected readonly footerTotal = computed(() =>
+    this.filterActive() ? this.colorTotals().reduce((a, b) => a + b, 0) : this.grandTotal().orderedQty);
+  protected readonly colorsTotal = computed(() => {
+    const total = emptySize('');
+    this.colors().forEach((c) => sumInto(total, c.totals));
+    return total;
+  });
+
+  protected readonly isSizeChecked = (value: any): boolean => this.selectedSizes().has(value);
+
+  protected toggleFilter(event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.filterOpen) {
+      this.filterPanel().close();
+      return;
+    }
+    this.filterOpen = true;
+    this.filterPanel().open(event.currentTarget as HTMLElement);
+  }
+
+  protected toggleSize(value: string): void {
+    const next = new Set(this.selectedSizes());
+    if (!next.delete(value)) next.add(value);
+    this.selectedSizes.set(next);
+  }
+
+  protected clearFilter(): void {
+    this.selectedSizes.set(new Set());
+    this.filterPanel().close();
+  }
+
+  protected onFilterClosed(): void {
+    this.filterOpen = false;
+  }
+
   protected readonly minWidth = computed(() => gridLayout.minWidth(this.colors().length));
 
   protected cellCls(color: string, key: string): string {

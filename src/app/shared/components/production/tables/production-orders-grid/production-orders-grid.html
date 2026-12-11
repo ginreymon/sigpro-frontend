@@ -56,25 +56,23 @@
             (filterClick)="toggleColorFilterDropdown($event)" />
         } @else {
         <app-grid-sizes-view
-            [colors]="filteredSkuColors"
+            [colors]="skuColors"
             [sizes]="sizes"
-            [totalBySizes]="filteredTotalBySizes"
-            [grandTotal]="filteredGrandTotal"
-            [colorsTotal]="filteredColorsTotal"
+            [totalBySizes]="totalBySizes"
+            [grandTotal]="grandTotal!"
             [customColumns]="customColumns"
             [sizeTooltipLabel]="sizeTooltipLabel"
             [hideTotalColumn]="hideTotalColumn"
             [hideSizeColumns]="hideSizeColumns"
             [interactive]="allowTranspose"
             [selection]="selection()"
-            [filterActive]="isColorFilterActive"
+            [(selectedSizes)]="selectedSizes"
             [sizeCell]="sizeCell"
             [customCell]="customCell"
             [templateMap]="templateMap"
             (cellToggle)="toggleCell($event.event, $event.color, $event.key)"
             (rowToggle)="toggleRow($event)"
-            (columnToggle)="toggleColumn($event)"
-            (filterClick)="toggleColorFilterDropdown($event)" />
+            (columnToggle)="toggleColumn($event)" />
         }
     </div>
 

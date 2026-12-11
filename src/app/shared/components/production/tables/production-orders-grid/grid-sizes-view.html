@@ -12,7 +12,7 @@
             <th class="sticky left-0 z-30" [class]="headCell + ' ' + headBg">
                 <div class="inline-flex items-center gap-1">
                     <span>{{ sizeTooltipLabel() }}</span>
-                    <button type="button" aria-label="Filtrar por color" title="Filtrar por color" (click)="filterClick.emit($event)"
+                    <button type="button" aria-label="Filtrar por talla" title="Filtrar por talla" (click)="toggleFilter($event)"
                         [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (filterActive() ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')">
                         <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
                     </button>
@@ -29,7 +29,9 @@
 
     <tbody class="divide-y divide-gray-200">
         @if(!hideSizeColumns()){
-        @for(size of sizes(); track size; let i = $index){
+        @for(row of sizeRows(); track row.size){
+        @let size = row.size;
+        @let i = row.i;
         <tr class="hover:bg-gray-50">
             <th scope="row" class="font-medium text-left" [class]="firstCell + ' ' + lineCls(sizeKey(size))" [attr.title]="interactive() ? 'Seleccionar ' + sizeTooltipLabel().toLowerCase() + ' completa' : null" (click)="columnToggle.emit(sizeKey(size))">
                 <app-header-label [text]="size" [tooltip]="sizeTooltipLabel() + ' ' + size" [plain]="true" align="left" (activate)="columnToggle.emit(sizeKey(size))"></app-header-label>
@@ -73,11 +75,21 @@
     <tfoot class="font-semibold text-gray-700 border-t border-gray-300">
         <tr>
             <td class="sticky left-0 z-10 bg-white px-3 py-2 dark:bg-slate-900">TOTAL</td>
-            @for(skuColor of colors(); track skuColor){
-            <td class="px-2 py-2 text-center text-gray-900">{{ skuColor.totals.orderedQty }}</td>
+            @for(total of colorTotals(); track $index){
+            <td class="px-2 py-2 text-center text-gray-900">{{ total }}</td>
             }
-            <td class="px-3 py-2 text-right font-bold text-gray-900">{{ grandTotal().orderedQty }}</td>
+            <td class="px-3 py-2 text-right font-bold text-gray-900">{{ footerTotal() }}</td>
         </tr>
     </tfoot>
     }
 </table>
+
+<app-table-column-filter
+    [values]="sizes()"
+    columnLabel="talla"
+    [isValueChecked]="isSizeChecked"
+    [isActive]="filterActive()"
+    (toggleValue)="toggleSize($event)"
+    (clearFilter)="clearFilter()"
+    (closed)="onFilterClosed()">
+</app-table-column-filter>
