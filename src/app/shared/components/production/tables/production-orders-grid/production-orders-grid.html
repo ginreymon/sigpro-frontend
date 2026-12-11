@@ -121,6 +121,11 @@
         (closed)="onColorFilterClosed()">
     </app-table-column-filter>
 
+    @if(reorderItems(); as items){
+    <app-grid-reorder-modal [items]="items" [kind]="selectionMode() === 'row' ? 'colores' : 'columnas'"
+        (applied)="applyReorder($event)" (cancelled)="reorderItems.set(null)" />
+    }
+
     <ng-template #sizeCell let-size>
         @if(hasRealSku(size)){
         <app-ui-sku-cell [state]="skuState(size)" [top]="getProducedQty(size)" [ordered]="size.orderedQty" [label]="skuLabel(size)"

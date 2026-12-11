@@ -57,7 +57,7 @@ export class ProductionOrdersTable {
   protected customKey = (col: ProductionTableCustomColumn) => `c:${col.templateName}`;
   private cellKey = (color: string, columnKey: string) => `${color}|${columnKey}`;
 
-  private get columnKeys(): string[] {
+  protected get columnKeys(): string[] {
     return [
       ...(this.hideSizeColumns ? [] : this.sizes.map(this.sizeKey)),
       ...this.customColumns.map(this.customKey),

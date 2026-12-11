@@ -68,3 +68,16 @@ export function summarizeSelection(units: SelectedUnit[]): SelectionSummary {
     byOrder: group(units, (u) => `${u.documentType} ${u.documentNumber}`),
   };
 }
+
+// Rebuilds the selection so its lines (colors or columns) appear in `lines` order. A Set keeps insertion
+// order, which is the selection sequence, so only the order changes: the selected keys stay identical.
+export function reorderSelection(sel: ReadonlySet<string>, part: 'color' | 'column', lines: string[]): Set<string> {
+  const lineOf = (key: string) => {
+    const sep = key.lastIndexOf('|');
+    return part === 'color' ? key.slice(0, sep) : key.slice(sep + 1);
+  };
+  const next = new Set<string>();
+  for (const line of lines) for (const key of sel) if (lineOf(key) === line) next.add(key);
+  for (const key of sel) next.add(key);
+  return next;
+}

@@ -11,13 +11,15 @@ import { TableColumnFilter } from '../../../table/table-column-filter/table-colu
 import { ProductionOrdersTable } from '../production-orders-table/production-orders-table';
 import { GridColorsView } from './grid-colors-view';
 import { GridSizesView } from './grid-sizes-view';
-import { selectedUnits, summarizeSelection } from './grid-selection';
+import { selectedUnits, summarizeSelection, reorderSelection } from './grid-selection';
+import { GridReorderModal, ReorderItem } from './grid-reorder-modal';
+import { colorSelectionOrder, columnSelectionOrder, customKey, isCellSelected } from './grid-view';
 
 // Shell of the production orders grid. Data, filter, totals, selection and the colors/sizes switch
 // are inherited from ProductionOrdersTable; the two views only render them (GridColorsView / GridSizesView).
 @Component({
   selector: 'app-production-orders-grid',
-  imports: [UiSkuCell, UiTooltipFixed, UiIcon, TableColumnFilter, NgTemplateOutlet, GridColorsView, GridSizesView],
+  imports: [UiSkuCell, UiTooltipFixed, UiIcon, TableColumnFilter, NgTemplateOutlet, GridColorsView, GridSizesView, GridReorderModal],
   templateUrl: './production-orders-grid.html',
 })
 export class ProductionOrdersGrid extends ProductionOrdersTable {
@@ -40,5 +42,32 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
 
   protected skuLabel(sku: SkuDetail): string {
     return `${CELL_STATE_LABELS[skuProductionState(sku)]} · producido ${this.getProducedQty(sku)} / ordenado ${sku.orderedQty}`;
+  }
+
+  // Lines being reordered (colors in row mode, columns in column mode); null = modal closed.
+  protected readonly reorderItems = signal<ReorderItem[] | null>(null);
+
+  // Clicking a cell of an already selected set of 2+ lines opens the reorder modal instead of toggling.
+  protected override toggleCell(event: Event, color: string, columnKey: string): void {
+    const mode = this.selectionMode();
+    if (mode !== 'row' && mode !== 'column') return super.toggleCell(event, color, columnKey);
+    if ((event.target as HTMLElement).closest('button')) return;
+    event.preventDefault();
+    if (!isCellSelected(this.selection(), color, columnKey)) return;
+    const keys = [...(mode === 'row'
+      ? colorSelectionOrder(this.selection(), this.columnKeys)
+      : columnSelectionOrder(this.selection(), this.filteredSkuColors)).keys()];
+    if (keys.length < 2) return;
+    this.reorderItems.set(keys.map((key) => ({ key, label: mode === 'row' ? key : this.columnLabel(key) })));
+  }
+
+  private columnLabel(key: string): string {
+    const custom = this.customColumns.find((c) => customKey(c) === key);
+    return custom ? custom.title : `${this.sizeTooltipLabel} ${key.slice(2)}`;
+  }
+
+  protected applyReorder(lines: string[]): void {
+    this.selection.set(reorderSelection(this.selection(), this.selectionMode() === 'row' ? 'color' : 'column', lines));
+    this.reorderItems.set(null);
   }
 }

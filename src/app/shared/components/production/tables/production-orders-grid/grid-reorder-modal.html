@@ -1,0 +1,23 @@
+<app-modal-layout [visible]="true" [title]="'Ordenar ' + kind()" [subtitle]="'Arrastra o usa las flechas. El número es el orden de selección.'"
+  [acceptLabel]="'Aplicar'" [classNames]="'max-w-md'" (onAccept)="apply()" (onCancel)="cancelled.emit()">
+  <ol class="space-y-1.5">
+    @for(item of list(); track item.key; let i = $index){
+    <li draggable="true"
+      class="flex cursor-grab items-center gap-2 rounded-lg border border-gray-200 bg-white px-2 py-1.5 transition-colors active:cursor-grabbing dark:border-slate-700 dark:bg-slate-800"
+      [class.opacity-50]="dragIndex() === i"
+      (dragstart)="dragIndex.set(i)" (dragend)="dragIndex.set(null)"
+      (dragover)="$event.preventDefault()" (drop)="onDrop($event, i)">
+      <span class="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded px-1 text-xs font-semibold tabular-nums bg-brand-600 text-white dark:bg-brand-300 dark:text-brand-900">{{ i + 1 }}</span>
+      <span class="min-w-0 flex-1 truncate text-sm font-medium text-gray-700 dark:text-slate-200" [title]="item.label">{{ item.label }}</span>
+      <button type="button" [disabled]="i === 0" [attr.aria-label]="'Subir ' + item.label" title="Subir" (click)="move(i, i - 1)"
+        class="rounded p-1 text-gray-500 outline-none cursor-pointer hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-default disabled:opacity-30 dark:text-slate-300 dark:hover:bg-brand-900/30">
+        <app-ui-icon [iconName]="'angleUp'" [class]="'w-4 h-4'"></app-ui-icon>
+      </button>
+      <button type="button" [disabled]="i === list().length - 1" [attr.aria-label]="'Bajar ' + item.label" title="Bajar" (click)="move(i, i + 1)"
+        class="rounded p-1 text-gray-500 outline-none cursor-pointer hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-default disabled:opacity-30 dark:text-slate-300 dark:hover:bg-brand-900/30">
+        <app-ui-icon [iconName]="'angleDown'" [class]="'w-4 h-4'"></app-ui-icon>
+      </button>
+    </li>
+    }
+  </ol>
+</app-modal-layout>
