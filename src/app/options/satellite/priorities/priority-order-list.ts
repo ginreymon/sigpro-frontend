@@ -215,6 +215,9 @@ export class PriorityOrderList {
   readonly canSend = computed(() => !this.sending() && !this.saving() && this.orders().length > 0);
   private sendSub?: Subscription;
 
+  // Run by the grid once the user confirms its "Send priorities" dialog (same flow for the toolbar and footer buttons).
+  readonly sendConfirmed = (): void => this.send();
+
   send(): void {
     if (!this.canSend()) return;
     this.sending.set(true);

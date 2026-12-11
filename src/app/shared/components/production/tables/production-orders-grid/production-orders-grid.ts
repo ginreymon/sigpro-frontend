@@ -28,6 +28,12 @@ import { colorSelectionOrder, columnSelectionOrder, customKey, isCellSelected } 
 export class ProductionOrdersGrid extends ProductionOrdersTable {
   // false hides the tooltips of the size and color headers.
   @Input() headerTooltips = true;
+  // Optional host action run when the user confirms "Send priorities"; without it the temporary simulation toast is shown.
+  @Input() onSendConfirmed: (() => void) | null = null;
+  // Host send state, mirrored on the grid's own send button so every send button looks the same.
+  @Input() sendBusy = false;
+  @Input() sendBlocked = false; // host says nothing can be sent right now
+  @Input() sendStatus: 'ok' | 'error' | null = null;
   // The grid allows a single selection mode at a time (rows, columns, or a cell growing into its row/column).
   constructor() {
     super();
@@ -45,14 +51,14 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
 
   private readonly appSettings = inject(AppSettingService);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly checkingSetting = signal(false); // blocks repeated clicks while the setting loads
+  readonly checkingSetting = signal(false); // blocks repeated clicks while the setting loads
 
   // Enabled only when the selection resolves to at least one real cell (same rules as the selection summary).
-  protected readonly canSendPriorities = computed(() => this.selectionSummary().cells > 0 && !this.checkingSetting());
+  readonly canSendPriorities = computed(() => this.selectionSummary().cells > 0 && !this.checkingSetting());
 
   // TEMPORARY SIMULATION: confirming only shows the success toast. The priority submission, the in-app
   // notification and the email are NOT implemented yet, so no API is called and no data is modified.
-  protected sendPriorities(): void {
+  sendPriorities(): void {
     if (!this.canSendPriorities()) return;
     const po = this.productionOrder;
     if (!po) return;
@@ -70,7 +76,7 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
       ? `Se enviarán las prioridades de la ${op}. Se generará una notificación en la aplicación y un correo electrónico.`
       : `Se enviarán las prioridades de la ${op}. Se generará solo una notificación en la aplicación, sin correo electrónico.`;
     this.dialogService.openConfirm('Enviar prioridades', message, 'Confirmar', () =>
-      this.dialogService.openToast('Prioridades enviadas', 'Simulación temporal: aún no se envió ninguna prioridad ni notificación.', undefined, 3000),
+      this.onSendConfirmed ? this.onSendConfirmed() : this.dialogService.openToast('Prioridades enviadas', 'Simulación temporal: aún no se envió ninguna prioridad ni notificación.', undefined, 3000),
     );
   }
 

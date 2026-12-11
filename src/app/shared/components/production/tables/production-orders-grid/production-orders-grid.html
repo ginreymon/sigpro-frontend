@@ -132,7 +132,7 @@
     <!-- Rendered in the toolbar and in the summary so both share state and handler. -->
     <ng-template #sendBtn>
         <app-ui-send-priorities-button [compact]="true" title="Enviar las prioridades de las columnas seleccionadas" busyLabel="Verificando…"
-            [disabled]="!canSendPriorities()" [busy]="checkingSetting()" (activate)="sendPriorities()" />
+            [disabled]="!canSendPriorities() || sendBlocked" [busy]="checkingSetting() || sendBusy" [status]="sendStatus" (activate)="sendPriorities()" />
     </ng-template>
 
     <ng-template #sizeCell let-size>
