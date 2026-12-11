@@ -1,0 +1,83 @@
+<table class="w-full table-fixed text-sm text-left border-collapse" [style.min-width.rem]="minWidth()">
+    <colgroup>
+        <col [style.width.rem]="firstColRem">
+        @for(skuColor of colors(); track skuColor){
+        <col>
+        }
+        <col [style.width.rem]="totalColRem">
+    </colgroup>
+
+    <thead class="sticky top-0 z-20" [class]="headRow">
+        <tr>
+            <th class="sticky left-0 z-30" [class]="headCell + ' ' + headBg">
+                <div class="inline-flex items-center gap-1">
+                    <span>{{ sizeTooltipLabel() }}</span>
+                    <button type="button" aria-label="Filtrar por color" title="Filtrar por color" (click)="filterClick.emit($event)"
+                        [class]="'p-0.5 rounded transition-colors shrink-0 cursor-pointer ' + (filterActive() ? 'text-brand-600 hover:text-brand-800' : 'text-slate-500 hover:text-gray-600')">
+                        <app-ui-icon [iconName]="'filter'" [class]="'w-3.5 h-3.5'"></app-ui-icon>
+                    </button>
+                </div>
+            </th>
+            @for(skuColor of colors(); track skuColor){
+            <th class="text-center align-bottom" [class]="headCell + ' ' + colorCls(skuColor.color)" title="Seleccionar color completo" (click)="rowToggle.emit(skuColor.color)">
+                <app-header-label [text]="skuColor.color" [plain]="true" (activate)="rowToggle.emit(skuColor.color)"></app-header-label>
+            </th>
+            }
+            <th class="text-right" [class]="headCell">Total</th>
+        </tr>
+    </thead>
+
+    <tbody class="divide-y divide-gray-200">
+        @if(!hideSizeColumns()){
+        @for(size of sizes(); track size; let i = $index){
+        <tr class="hover:bg-gray-50">
+            <th scope="row" class="font-medium text-left" [class]="firstCell + ' ' + lineCls(sizeKey(size))" [attr.title]="interactive() ? 'Seleccionar ' + sizeTooltipLabel().toLowerCase() + ' completa' : null" (click)="columnToggle.emit(sizeKey(size))">
+                <app-header-label [text]="size" [tooltip]="sizeTooltipLabel() + ' ' + size" [plain]="true" align="left" (activate)="columnToggle.emit(sizeKey(size))"></app-header-label>
+            </th>
+            @for(skuColor of colors(); track skuColor){
+            <td [class]="dataCell + ' ' + cellCls(skuColor.color, sizeKey(size))" [attr.title]="interactive() ? 'Seleccionar celda' : null"
+                [attr.tabindex]="interactive() ? 0 : null"
+                (click)="cellToggle.emit({ event: $event, color: skuColor.color, key: sizeKey(size) })"
+                (keydown.enter)="cellToggle.emit({ event: $event, color: skuColor.color, key: sizeKey(size) })"
+                (keydown.space)="$event.preventDefault(); cellToggle.emit({ event: $event, color: skuColor.color, key: sizeKey(size) })">
+                <ng-container *ngTemplateOutlet="sizeCell(); context: { $implicit: skuColor.skus[i] }"></ng-container>
+            </td>
+            }
+            <td [class]="totalCell">{{ totalBySizes()[i]?.orderedQty }}</td>
+        </tr>
+        }
+        }
+
+        @for(col of customColumns(); track col.templateName){
+        <tr class="hover:bg-gray-50">
+            <th scope="row" class="font-medium text-left" [class]="firstCell + ' ' + lineCls(customKey(col))" [attr.title]="interactive() ? 'Seleccionar fila completa' : null" (click)="columnToggle.emit(customKey(col))">
+                <app-header-label [text]="col.title" [tooltip]="col.tooltip ?? col.title" [plain]="true" align="left" (activate)="columnToggle.emit(customKey(col))"></app-header-label>
+            </th>
+            @for(skuColor of colors(); track skuColor){
+            <td [class]="dataCell + ' ' + cellCls(skuColor.color, customKey(col))" [attr.title]="interactive() ? 'Seleccionar celda' : null"
+                [attr.tabindex]="interactive() ? 0 : null"
+                (click)="cellToggle.emit({ event: $event, color: skuColor.color, key: customKey(col) })"
+                (keydown.enter)="cellToggle.emit({ event: $event, color: skuColor.color, key: customKey(col) })"
+                (keydown.space)="$event.preventDefault(); cellToggle.emit({ event: $event, color: skuColor.color, key: customKey(col) })">
+                <ng-container *ngTemplateOutlet="customCell(); context: { $implicit: skuColor, col: col }"></ng-container>
+            </td>
+            }
+            <td [class]="totalCell">
+                <ng-container *ngTemplateOutlet="templateMap().get(col.templateName) ?? null; context: { $implicit: grandTotal(), colorsTotal: colorsTotal(), colors: colors() }"></ng-container>
+            </td>
+        </tr>
+        }
+    </tbody>
+
+    @if(!hideTotalColumn()){
+    <tfoot class="font-semibold text-gray-700 border-t border-gray-300">
+        <tr>
+            <td class="sticky left-0 z-10 bg-white px-3 py-2 dark:bg-slate-900">TOTAL</td>
+            @for(skuColor of colors(); track skuColor){
+            <td class="px-2 py-2 text-center text-gray-900">{{ skuColor.totals.orderedQty }}</td>
+            }
+            <td class="px-3 py-2 text-right font-bold text-gray-900">{{ grandTotal().orderedQty }}</td>
+        </tr>
+    </tfoot>
+    }
+</table>

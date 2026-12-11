@@ -133,17 +133,21 @@ export class ProductionOrdersTable {
   private selectedColors = new Set<string>();
   protected colorFilterOpen = false;
 
+  // Memoized so signal inputs of child views receive a stable reference; reset in updateFilteredTotals.
+  private filteredColorsCache: ColorRowDetail[] | null = null;
+
   protected get filteredSkuColors(): ColorRowDetail[] {
     if (this.selectedColors.size === 0) return this.skuColors;
-    return this.skuColors.filter((c) => this.selectedColors.has(c.color));
+    return (this.filteredColorsCache ??= this.skuColors.filter((c) => this.selectedColors.has(c.color)));
   }
-  
+
   protected filteredTotalBySizes: SkuDetail[] = [];
   protected filteredGrandTotal: SkuDetail = emptySize('');
   // Sum of the per-color totals of the visible colors (same unit as the row totals).
   protected filteredColorsTotal: SkuDetail = emptySize('');
 
   private updateFilteredTotals(): void {
+    this.filteredColorsCache = null;
     const colorsTotal = emptySize('');
     this.filteredSkuColors.forEach((c) => sumInto(colorsTotal, c.totals as Totals));
     this.filteredColorsTotal = colorsTotal;
