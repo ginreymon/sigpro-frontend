@@ -13,7 +13,7 @@ import { UiTooltipFixed } from '../../../../elements/ui-tooltip-fixed/ui-tooltip
         [attr.aria-label]="order() ? order() + '. ' + (tooltip() ?? text()) : (tooltip() ?? text())"
         [class]="cls()"
         (keydown.enter)="activate.emit()"
-        (keydown.space)="$event.preventDefault(); activate.emit()"><span class="block min-w-0 line-clamp-2 [overflow-wrap:anywhere] leading-tight">{{ text() }}</span>@if(order()){<span aria-hidden="true" class="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded px-1 text-[10px] font-semibold leading-none tabular-nums bg-brand-600 text-white dark:bg-brand-300 dark:text-brand-900">{{ order() }}</span>}</span>
+        (keydown.space)="$event.preventDefault(); activate.emit()">@if(order()){<span aria-hidden="true" class="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded px-1 text-[10px] font-semibold leading-none tabular-nums bg-brand-600 text-white dark:bg-brand-300 dark:text-brand-900">{{ order() }}</span>}<span class="block min-w-0 line-clamp-2 [overflow-wrap:anywhere] leading-tight">{{ text() }}</span></span>
     </app-ui-tooltip-fixed>
   `,
 })
@@ -25,7 +25,7 @@ export class HeaderLabel {
   // plain: body-size text for row/color headers; otherwise the compact header-cell type of the matrix.
   plain = input(false);
   align = input<'left' | 'center'>('center');
-  // Selection sequence chip after the text (outside the line clamp, so it is never cut); null/0 = not selected.
+  // Selection sequence chip before the text (outside the line clamp, so it is never cut); null/0 = not selected.
   order = input<number | null | undefined>(null);
   // Enter / Space on the focused label (mouse clicks are handled by the parent header cell).
   activate = output<void>();
