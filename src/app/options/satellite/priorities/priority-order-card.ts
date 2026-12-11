@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, ElementRef, effect, input, output, 
 import { DatePipe } from '@angular/common';
 import { SatelliteOrder } from '../../../services/satellite/satellite-order-service';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
+import { UiTooltipFixed } from '../../../shared/elements/ui-tooltip-fixed/ui-tooltip-fixed';
 
 @Component({
   selector: 'app-priority-order-card',
-  imports: [DatePipe, UiIcon],
+  imports: [DatePipe, UiIcon, UiTooltipFixed],
   templateUrl: './priority-order-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },

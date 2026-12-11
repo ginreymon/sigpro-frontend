@@ -19,7 +19,9 @@
     </svg>
   </button>
 
-  <span #badge [class]="'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold tabular-nums text-white transition-colors duration-200 ' + (dragging() ? 'bg-emerald-600' : 'bg-brand')" [attr.aria-label]="'Prioridad ' + rank()">{{ rank() }}</span>
+  <app-ui-tooltip-fixed class="shrink-0" [message]="'Prioridad número ' + rank()">
+    <span #badge tabindex="0" [class]="'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold tabular-nums text-white transition-colors duration-200 ' + (dragging() ? 'bg-emerald-600' : 'bg-brand')" [attr.aria-label]="'Prioridad ' + rank()">{{ rank() }}</span>
+  </app-ui-tooltip-fixed>
 
   <div
     class="min-w-0 flex-1 cursor-pointer rounded-lg py-1 outline-none transition-colors duration-150 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand-200 dark:hover:bg-slate-800 dark:focus-visible:ring-brand-400"
