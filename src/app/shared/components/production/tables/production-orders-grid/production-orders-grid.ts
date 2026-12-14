@@ -39,6 +39,13 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
     return { count, text: `${count} ${count === 1 ? one : many} ${count === 1 ? oneSel : oneSel + 's'}` };
   }
 
+  // Cell tooltip: with 2+ lines selected, clicking a selected cell opens the reorder modal.
+  get cellTitle(): string {
+    const mode = this.selectionMode();
+    return (mode === 'row' || mode === 'column') && this.selectedPriorities.count >= 2
+      ? 'Clic para cambiar o reordenar prioridades' : 'Seleccionar celda';
+  }
+
   // Optional host action run when the user confirms "Send priorities"; without it the temporary simulation toast is shown.
   @Input() onSendConfirmed: (() => void) | null = null;
   // Host send state, mirrored on the grid's own send button so every send button looks the same.

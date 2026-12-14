@@ -33,6 +33,8 @@ export class GridColorsView {
   readonly hideTotalColumn = input(false);
   readonly hideSizeColumns = input(false);
   readonly interactive = input(false);
+  // Tooltip of the data cells; the grid switches it while the reorder modal can be opened.
+  readonly cellTitle = input('Seleccionar celda');
   readonly selection = input<ReadonlySet<string>>(new Set());
   readonly selectionMode = input<SelectionMode>('none');
   readonly filterActive = input(false);

@@ -50,7 +50,7 @@
 
             @if(!hideSizeColumns()){
             @for(sku of skuColor.skus; track sku){
-            <td [class]="dataCell + ' ' + cellCls(skuColor.color, sizeKey(sku.size))" [attr.title]="interactive() ? 'Seleccionar celda' : null"
+            <td [class]="dataCell + ' ' + cellCls(skuColor.color, sizeKey(sku.size))" [attr.title]="interactive() ? cellTitle() : null"
                 [attr.tabindex]="interactive() ? 0 : null"
                 (click)="cellToggle.emit({ event: $event, color: skuColor.color, key: sizeKey(sku.size) })"
                 (keydown.enter)="cellToggle.emit({ event: $event, color: skuColor.color, key: sizeKey(sku.size) })"
@@ -61,7 +61,7 @@
             }
 
             @for(col of customColumns(); track col.templateName){
-            <td [class]="dataCell + ' ' + cellCls(skuColor.color, customKey(col))" [attr.title]="interactive() ? 'Seleccionar celda' : null"
+            <td [class]="dataCell + ' ' + cellCls(skuColor.color, customKey(col))" [attr.title]="interactive() ? cellTitle() : null"
                 [attr.tabindex]="interactive() ? 0 : null"
                 (click)="cellToggle.emit({ event: $event, color: skuColor.color, key: customKey(col) })"
                 (keydown.enter)="cellToggle.emit({ event: $event, color: skuColor.color, key: customKey(col) })"
