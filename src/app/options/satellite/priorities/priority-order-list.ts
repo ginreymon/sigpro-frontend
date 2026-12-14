@@ -256,7 +256,7 @@ export class PriorityOrderList {
       .subscribe({
         next: (versions) => {
           this.version = versions.priority_version;
-          this.orders.update((list) => list.map((o) => (o.documentId === orderId ? { ...o, inputsSent: true } : o)));
+          this.orders.update((list) => list.map((o) => (o.documentId === orderId ? { ...o, inputsSent: true, inputsSentAt: new Date().toISOString() } : o)));
           this.setSuppliesSending(orderId, false);
           this.saving.set(false);
           this.dialog.openToast('Insumos enviados', 'Los insumos fueron enviados al satélite.', undefined, 3000);

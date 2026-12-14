@@ -21,7 +21,8 @@ export interface SatellitePriorityOrder {
   destination_master_rowid: number | null;
   destination_master_id: number | null;
   destination_note: string | null;
-  priority: { position: number; inputs_sent: boolean } | null; // null until the OP is in the saved sequence
+  // null until the OP is in the saved sequence; inputs_sent_at is UTC ISO, absent when never sent (or flagged earlier)
+  priority: { position: number; inputs_sent: boolean; inputs_sent_at?: string } | null;
 }
 
 export interface SatelliteSummary {
