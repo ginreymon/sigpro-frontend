@@ -46,15 +46,27 @@
 
   <app-ui-icon iconName="chevronRight" [class]="'h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200 motion-reduce:transition-none dark:text-slate-400 ' + (expanded() ? 'rotate-90 text-brand-700' : '')" aria-hidden="true"></app-ui-icon>
 
-  <app-ui-button
-    intent="label"
-    classNames="min-h-11 shrink-0 gap-1.5 max-sm:w-11 max-sm:!px-0 sm:w-36"
-    title="Enviar insumos al satélite"
-    [ariaLabel]="'Enviar insumos al satélite de ' + item().documentType + ' ' + item().documentNumber"
-    [disabled]="sendingSupplies()"
-    [attr.aria-busy]="sendingSupplies()"
-    (onClick)="sendSupplies.emit()">
-    <app-ui-icon iconName="truck" [class]="'h-4 w-4 shrink-0' + (sendingSupplies() ? ' animate-pulse' : '')"></app-ui-icon>
-    <span class="max-sm:sr-only">{{ sendingSupplies() ? 'Enviando…' : 'Enviar insumos' }}</span>
-  </app-ui-button>
+  @if (item().inputsSent) {
+    <!-- Already sent: a status chip (not a disabled button), same footprint so the row does not shift. -->
+    <span
+      role="status"
+      class="flex min-h-11 shrink-0 select-none items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-sm font-medium text-emerald-700 max-sm:w-11 sm:w-36 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+      [attr.title]="'Insumos ya enviados al satélite'"
+      [attr.aria-label]="'Insumos ya enviados al satélite de ' + item().documentType + ' ' + item().documentNumber">
+      <app-ui-icon iconName="circleCheck" class="h-4 w-4 shrink-0" aria-hidden="true"></app-ui-icon>
+      <span class="max-sm:sr-only">Insumos enviados</span>
+    </span>
+  } @else {
+    <app-ui-button
+      intent="label"
+      classNames="min-h-11 shrink-0 gap-1.5 max-sm:w-11 max-sm:!px-0 sm:w-36"
+      title="Enviar insumos al satélite"
+      [ariaLabel]="'Enviar insumos al satélite de ' + item().documentType + ' ' + item().documentNumber"
+      [disabled]="sendingSupplies()"
+      [attr.aria-busy]="sendingSupplies()"
+      (onClick)="sendSupplies.emit()">
+      <app-ui-icon iconName="truck" [class]="'h-4 w-4 shrink-0' + (sendingSupplies() ? ' animate-pulse' : '')"></app-ui-icon>
+      <span class="max-sm:sr-only">{{ sendingSupplies() ? 'Enviando…' : 'Enviar insumos' }}</span>
+    </app-ui-button>
+  }
 </article>

@@ -240,22 +240,35 @@ export class PriorityOrderList {
       });
   }
 
-  // Per-order send of supplies to the satellite; the id stays in the set while the request runs, blocking repeats.
+  // Per-order send of supplies: saves the sequence and flags the order's inputs as sent (one backend call).
+  // The id stays in the set while the request runs; any in-flight save blocks repeats (double click) and
+  // concurrent sends, which would reuse the same draft version.
   readonly suppliesSending = signal<ReadonlySet<string>>(new Set());
 
   sendSupplies(orderId: string): void {
-    if (this.suppliesSending().has(orderId)) return;
+    const order = this.orders().find((o) => o.documentId === orderId);
+    if (!order || order.inputsSent || this.saving() || this.suppliesSending().size > 0) return;
     this.setSuppliesSending(orderId, true);
+    this.saving.set(true);
     this.service
-      .sendSupplies(this.satelliteId(), orderId)
+      .savePriorities(this.satelliteId(), this.version, this.orders().map((o) => o.documentId), orderId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (versions) => {
+          this.version = versions.priority_version;
+          this.orders.update((list) => list.map((o) => (o.documentId === orderId ? { ...o, inputsSent: true } : o)));
           this.setSuppliesSending(orderId, false);
+          this.saving.set(false);
           this.dialog.openToast('Insumos enviados', 'Los insumos fueron enviados al satélite.', undefined, 3000);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.setSuppliesSending(orderId, false);
+          this.saving.set(false);
+          if (err instanceof HttpErrorResponse && err.status === 409) {
+            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.');
+            this.stale.emit();
+            return;
+          }
           this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
         },
       });

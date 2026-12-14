@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { delay, map, Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PriorityVersions, SatellitePriorityOrder } from '../../models/satellite/satellite-priorities';
 
@@ -11,6 +11,7 @@ export interface SatelliteOrder {
   reference: string;
   destination: string | null;
   createdAt: string;
+  inputsSent: boolean; // supplies already sent to the satellite: the send button stays disabled
 }
 
 /** Every token must match reference, OP (number or "OP number") or destination. */
@@ -24,7 +25,7 @@ export function matchesSatelliteOrder(order: SatelliteOrder, query: string): boo
 /**
  * Priority sequence of a satellite's open production orders (first = highest priority).
  * The orders come from GET /satellites/priorities/, already sorted by the saved sequence. Saving and sending the
- * sequence use the backend; sending supplies has no endpoint yet and stays a mock.
+ * sequence use the backend; sending an order's supplies is a save that also sets its `inputs_sent` flag.
  */
 @Injectable({ providedIn: 'root' })
 export class SatelliteOrderService {
@@ -44,6 +45,7 @@ export class SatelliteOrderService {
         reference: o.reference,
         destination: o.destination,
         createdAt: o.created_at,
+        inputsSent: o.priority?.inputs_sent ?? false,
       }),
     );
   }
@@ -53,21 +55,18 @@ export class SatelliteOrderService {
     return this.http.get<any>(`${environment.BASE_API_URL}/satellites/${publicId}/production-orders/${docType}/${docNumber}/`);
   }
 
-  /** Saves the sequence;`version` is the draft version the client loaded (409 when it is stale). */
-  savePriorities(publicId: string, version: number, orderedIds: string[]): Observable<PriorityVersions> {
-    return this.http.put<PriorityVersions>(this.url(publicId, 'orders'), { version, order: orderedIds.map(Number) });
+  /**
+   * Saves the sequence; `version` is the draft version the client loaded (409 when it is stale).
+   * `inputsSentId` also marks that order's supplies as sent, in the same backend transaction.
+   */
+  savePriorities(publicId: string, version: number, orderedIds: string[], inputsSentId?: string): Observable<PriorityVersions> {
+    const body: { version: number; order: number[]; inputs_sent_op_rowid?: number } = { version, order: orderedIds.map(Number) };
+    if (inputsSentId !== undefined) body.inputs_sent_op_rowid = Number(inputsSentId);
+    return this.http.put<PriorityVersions>(this.url(publicId, 'orders'), body);
   }
 
   /** Sends the saved sequence to the satellite. */
   sendPriorities(publicId: string): Observable<PriorityVersions> {
     return this.http.post<PriorityVersions>(this.url(publicId, 'publish'), {});
-  }
-
-  // Mock of the "send supplies to satellite" endpoint: replace with the backend call when it exists.
-  sendSupplies(publicId: string, orderId: string): Observable<void> {
-    return of(null).pipe(
-      delay(900),
-      map(() => undefined),
-    );
   }
 }
