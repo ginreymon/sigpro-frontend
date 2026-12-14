@@ -30,6 +30,7 @@ type DetailState =
 })
 export class SatellitePrioritiesDetail {
   readonly state = signal<DetailState>({ kind: 'loading' });
+  readonly collapsed = signal(false); // hides the title block and the search to give the list more room
 
   private reload = new BehaviorSubject<void>(undefined);
   private route = inject(ActivatedRoute);
@@ -49,6 +50,10 @@ export class SatellitePrioritiesDetail {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((state) => this.state.set(state));
+  }
+
+  toggleCollapsed(): void {
+    this.collapsed.update((c) => !c);
   }
 
   retry(): void {

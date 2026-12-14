@@ -41,6 +41,7 @@ export class PriorityOrderList {
   private injector = inject(Injector);
 
   satellite = input.required<SatelliteSummary>(); // already loaded by the page; its orders seed the sequence
+  searchVisible = input(true); // the page collapses the search to give the list more room
   readonly stale = output<void>(); // the backend rejected a save (409): the page must reload the satellite
   private version = 0; // draft version of the saved sequence, sent back on save (optimistic lock)
   private satelliteId = computed(() => this.satellite().public_id); // external UUID

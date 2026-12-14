@@ -1,6 +1,7 @@
 <div class="flex min-h-0 flex-1 flex-col rounded-xl bg-white">
-  <div class="shrink-0 border-b border-slate-100 bg-white pb-3">
-    <div class="flex min-w-0 flex-col gap-2">
+  <!-- Hidden (not destroyed) while collapsed so the typed search and its filter survive; the result count stays. -->
+  <div class="shrink-0 border-b border-slate-100 bg-white pb-3" [class.hidden]="!searchVisible() && !search()">
+    <div class="flex min-w-0 flex-col gap-2" [class.hidden]="!searchVisible()">
       <div class="min-w-0 flex-1 sm:max-w-xl">
         <app-searcher [live]="true" placeholder="Buscar por referencia, OP o destino" (onSearch)="onSearch($event)"></app-searcher>
       </div>
