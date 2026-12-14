@@ -42,7 +42,7 @@
       }
       @case ('ready') {
         @if (readySatellite(); as satellite) {
-          <app-priority-order-list [satellite]="satellite"></app-priority-order-list>
+          <app-priority-order-list [satellite]="satellite" (stale)="retry()"></app-priority-order-list>
         }
       }
     }

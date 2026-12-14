@@ -29,7 +29,15 @@ export interface SatelliteSummary {
   nit: string | null;
   is_active: boolean;
   statistics: SatelliteStatistics;
-  production_orders: SatellitePriorityOrder[];
+  priority_version: number; // draft version, sent back on save (optimistic lock)
+  published_version: number | null; // last version sent to the satellite; null = never sent
+  production_orders: SatellitePriorityOrder[]; // already sorted by the saved priority
+}
+
+/** Response of the save and publish endpoints. */
+export interface PriorityVersions {
+  priority_version: number;
+  published_version: number | null;
 }
 
 export interface SatellitePriorities {

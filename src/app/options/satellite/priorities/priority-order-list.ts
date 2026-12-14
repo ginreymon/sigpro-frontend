@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, ElementRef, computed, effect, inject, input, signal, untracked, viewChild, WritableSignal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, ElementRef, computed, effect, inject, input, output, signal, untracked, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subscription } from 'rxjs';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
@@ -42,6 +43,8 @@ export class PriorityOrderList {
   private orderService = inject(ProductionOrderService);
 
   satellite = input.required<SatelliteSummary>(); // already loaded by the page; its orders seed the sequence
+  readonly stale = output<void>(); // the backend rejected a save (409): the page must reload the satellite
+  private version = 0; // draft version of the saved sequence, sent back on save (optimistic lock)
   private satelliteId = computed(() => this.satellite().public_id); // external UUID
 
   readonly orders = signal<SatelliteOrder[]>([]); // full priority sequence, index 0 = priority 1
@@ -82,8 +85,8 @@ export class PriorityOrderList {
 
   constructor() {
     effect(() => {
-      const { public_id, production_orders } = this.satellite();
-      untracked(() => this.reset(public_id, production_orders));
+      const { priority_version, production_orders } = this.satellite();
+      untracked(() => this.reset(priority_version, production_orders));
     });
     inject(DestroyRef).onDestroy(() => {
       this.saveSub?.unsubscribe();
@@ -93,8 +96,9 @@ export class PriorityOrderList {
     });
   }
 
-  private reset(publicId: string, apiOrders: SatellitePriorityOrder[]): void {
-    this.orders.set(this.service.sequence(publicId, apiOrders));
+  private reset(version: number, apiOrders: SatellitePriorityOrder[]): void {
+    this.version = version;
+    this.orders.set(this.service.sequence(apiOrders));
     this.search.set('');
     this.resetAccordion();
   }
@@ -223,10 +227,7 @@ export class PriorityOrderList {
     this.sending.set(true);
     this.sendResult.set(null);
     this.sendSub = this.service
-      .sendPriorities(
-        this.satelliteId(),
-        this.orders().map((o) => o.documentId),
-      )
+      .sendPriorities(this.satelliteId())
       .subscribe({
         next: () => {
           this.sending.set(false);
@@ -345,16 +346,23 @@ export class PriorityOrderList {
     this.saveSub = this.service
       .savePriorities(
         this.satelliteId(),
+        this.version,
         next.map((o) => o.documentId),
       )
       .subscribe({
-        next: () => {
+        next: (versions) => {
+          this.version = versions.priority_version;
           this.saving.set(false);
           this.dialog.openToast('Prioridades guardadas', 'El nuevo orden quedó registrado.', undefined, 2500);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.orders.set(previous);
           this.saving.set(false);
+          if (err instanceof HttpErrorResponse && err.status === 409) {
+            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.');
+            this.stale.emit();
+            return;
+          }
           this.dialog.openToast('No se pudo guardar', 'Se restauró el orden anterior. Intenta de nuevo.');
         },
       });
