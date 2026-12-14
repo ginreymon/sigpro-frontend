@@ -301,7 +301,7 @@ export class PriorityOrderList {
     this.setFlag(this.detailLoading, id, true);
     this.setFlag(this.detailFailed, id, false);
     const sub = this.orderService
-      .getOrder({ documentType: order.documentType, documentNumber: order.documentNumber }, true)
+      .getSatelliteOrderDetail(this.satelliteId(), order.documentType, order.documentNumber)
       .subscribe({
         next: (detail) => {
           this.detailSubs.delete(id);
