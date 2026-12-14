@@ -49,13 +49,21 @@
   @if (item().inputsSent) {
     <!-- Already sent: a status chip (not a disabled button), same footprint so the row does not shift.
          The date is an ISO UTC string; DatePipe renders it in the user's local time zone. -->
+    <!-- Quiet confirmation, deliberately not boxed so it cannot be mistaken for the button it replaces:
+         an emerald check, the date and the time underneath. -->
     <span
       role="status"
-      class="flex min-h-11 shrink-0 select-none items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-sm font-medium text-emerald-700 max-sm:w-11 sm:w-36 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+      class="flex min-h-11 shrink-0 cursor-default select-none items-center gap-2 max-sm:w-11 max-sm:justify-center sm:w-36"
+      [attr.title]="item().inputsSentAt ? 'Insumos enviados el ' + (item().inputsSentAt | date: 'dd/MM/yyyy HH:mm') : 'Insumos enviados'"
       [attr.aria-label]="'Insumos ya enviados al satélite de ' + item().documentType + ' ' + item().documentNumber + (item().inputsSentAt ? ', el ' + (item().inputsSentAt | date: 'dd/MM/yyyy HH:mm') : '')">
-      <app-ui-icon iconName="circleCheck" class="h-4 w-4 shrink-0" aria-hidden="true"></app-ui-icon>
+      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
+        <app-ui-icon iconName="check" class="h-4 w-4" aria-hidden="true"></app-ui-icon>
+      </span>
       @if (item().inputsSentAt) {
-        <span class="tabular-nums max-sm:sr-only">{{ item().inputsSentAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+        <span class="flex flex-col leading-tight tabular-nums max-sm:sr-only">
+          <span class="text-sm font-medium text-slate-900 dark:text-slate-100">{{ item().inputsSentAt | date: 'dd/MM/yyyy' }}</span>
+          <span class="text-xs text-slate-600 dark:text-slate-400">{{ item().inputsSentAt | date: 'HH:mm' }}</span>
+        </span>
       }
     </span>
   } @else {
