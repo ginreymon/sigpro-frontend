@@ -7,7 +7,7 @@ import { OrderHeader } from '../../../shared/components/production/cards/order-h
 import { ProductionOrdersTable } from '../../../shared/components/production/tables/production-orders-table/production-orders-table';
 import { UiButton } from '../../../shared/elements/ui-button/ui-button';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
-import { ProductionOrderService } from '../../../services/production/production-order-service';
+import { SatelliteOrderService } from '../../../services/satellite/satellite-order-service';
 
 /**
  * Read-only OP detail for a satellite, at `/satellites/:uuid/production-orders/:type/:number`.
@@ -22,12 +22,12 @@ import { ProductionOrderService } from '../../../services/production/production-
 export class SatelliteOrderDetail extends BaseProductionOrderPage {
   protected override loadExtras = false;
 
-  private orderService = inject(ProductionOrderService);
+  private orderService = inject(SatelliteOrderService);
   private satelliteId = '';
 
   protected override orderLoader = (docType: string, docNumber: number): Observable<ProductionOrder | null> =>
     this.orderService
-      .getSatelliteOrderDetail(this.satelliteId, docType, docNumber)
+      .getOrderDetail(this.satelliteId, docType, docNumber)
       .pipe(map((order) => (Array.isArray(order) ? null : (order as ProductionOrder))));
 
   protected override loadDocumentFromRoute(): void {

@@ -9,7 +9,6 @@ import { SatelliteOrder, SatelliteOrderService, matchesSatelliteOrder } from '..
 import { SatellitePriorityOrder, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
 import { ProductionOrder } from '../../../models/production/production-order';
 import { ProductionOrdersGrid } from '../../../shared/components/production/tables/production-orders-grid/production-orders-grid';
-import { ProductionOrderService } from '../../../services/production/production-order-service';
 import { PriorityOrderCard } from './priority-order-card';
 
 interface DragState {
@@ -40,7 +39,6 @@ export class PriorityOrderList {
   private dialog = inject(DialogService);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
-  private orderService = inject(ProductionOrderService);
 
   satellite = input.required<SatelliteSummary>(); // already loaded by the page; its orders seed the sequence
   readonly stale = output<void>(); // the backend rejected a save (409): the page must reload the satellite
@@ -300,8 +298,8 @@ export class PriorityOrderList {
     if (this.detailSubs.has(id)) return;
     this.setFlag(this.detailLoading, id, true);
     this.setFlag(this.detailFailed, id, false);
-    const sub = this.orderService
-      .getSatelliteOrderDetail(this.satelliteId(), order.documentType, order.documentNumber)
+    const sub = this.service
+      .getOrderDetail(this.satelliteId(), order.documentType, order.documentNumber)
       .subscribe({
         next: (detail) => {
           this.detailSubs.delete(id);

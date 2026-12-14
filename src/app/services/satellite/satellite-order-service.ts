@@ -48,7 +48,12 @@ export class SatelliteOrderService {
     );
   }
 
-  /** Saves the sequence; `version` is the draft version the client loaded (409 when it is stale). */
+  /** OP detail with the satellite's own quantities (same shape as the production OP detail). */
+  getOrderDetail(publicId: string, docType: string, docNumber: number): Observable<any> {
+    return this.http.get<any>(`${environment.BASE_API_URL}/satellites/${publicId}/production-orders/${docType}/${docNumber}/`);
+  }
+
+  /** Saves the sequence;`version` is the draft version the client loaded (409 when it is stale). */
   savePriorities(publicId: string, version: number, orderedIds: string[]): Observable<PriorityVersions> {
     return this.http.put<PriorityVersions>(this.url(publicId, 'orders'), { version, order: orderedIds.map(Number) });
   }
