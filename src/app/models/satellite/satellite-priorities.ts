@@ -45,7 +45,7 @@ export interface PrioritySkuPosition {
 /** SKUs picked in the grid of one OP; the mode says how they were picked. */
 export interface PrioritySkuSelection {
   op_rowid: number;
-  selection_mode: 'COLOR' | 'SIZE' | 'SKU';
+  selection_mode?: 'COLOR' | 'SIZE' | 'SKU' | null;
   items: PrioritySkuPosition[];
 }
 
