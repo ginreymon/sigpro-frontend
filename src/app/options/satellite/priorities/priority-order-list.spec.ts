@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SatelliteSummary } from '../../../models/satellite/satellite-priorities';
 import { PriorityOrderList } from './priority-order-list';
@@ -79,6 +81,54 @@ describe('PriorityOrderList renders the production orders of the satellite', () 
     const first = SATELLITE.production_orders[0];
     expect(root.textContent).toContain(`${first.document_type.trim()} ${first.document_number}`);
     expect(root.textContent).toContain(first.reference);
+  });
+
+  it('updates the priority badge when the order detail comes back with a selectionMode', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(PriorityOrderList);
+    fixture.componentRef.setInput('satellite', SATELLITE);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('[data-testid="priority-sent"]')).toBeNull();
+
+    // Opening the card loads GET .../production-orders/PS/11452/ (the same call that follows publish).
+    root.querySelectorAll<HTMLElement>('app-priority-order-card [role="button"]')[1].click();
+    http.expectOne((r) => r.url.endsWith('/production-orders/PS/11452/')).flush({ selectionMode: 'COLOR', colorRows: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(root.querySelectorAll('[data-testid="priority-sent"]').length).toBe(1);
+  });
+
+  it('send runs PUT orders, POST publish, then GET detail and the badge shows the envelope', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(PriorityOrderList);
+    fixture.componentRef.setInput('satellite', SATELLITE);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+
+    // Open PS 11452 (not sent yet: selectionMode null, no envelope).
+    root.querySelectorAll<HTMLElement>('app-priority-order-card [role="button"]')[1].click();
+    http.expectOne((r) => r.url.endsWith('/production-orders/PS/11452/')).flush({ selectionMode: null, colorRows: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('[data-testid="priority-sent"]')).toBeNull();
+
+    // Send with a COLOR selection: PUT orders/ -> POST publish/ -> GET detail.
+    fixture.componentInstance.send({ selection_mode: 'COLOR', items: [{ sku_rowid: 1, position: 1 }] } as never);
+    http.expectOne((r) => r.method === 'PUT' && r.url.endsWith('/orders/')).flush({ priority_version: 1, published_version: null });
+    http.expectOne((r) => r.method === 'POST' && r.url.endsWith('/publish/')).flush({ priority_version: 1, published_version: 1 });
+    http.expectOne((r) => r.method === 'GET' && r.url.endsWith('/production-orders/PS/11452/')).flush({ selectionMode: 'COLOR', colorRows: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(root.querySelectorAll('[data-testid="priority-sent"]').length).toBe(1);
+    http.verify();
   });
 
   it('shows the empty message when the satellite has no orders', async () => {

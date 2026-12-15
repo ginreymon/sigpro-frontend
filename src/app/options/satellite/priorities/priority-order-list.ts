@@ -335,7 +335,11 @@ export class PriorityOrderList {
       .subscribe({
         next: (detail) => {
           this.detailSubs.delete(id);
-          this.details.update((m) => new Map(m).set(id, detail as ProductionOrder));
+          const loaded = detail as ProductionOrder;
+          this.details.update((m) => new Map(m).set(id, loaded));
+          // Keep the priority badge in step with the grid: the detail carries the saved selection mode.
+          const mode = loaded.selectionMode;
+          if (mode !== undefined) this.orders.update((list) => list.map((o) => (o.documentId === id && o.selectionMode !== mode ? { ...o, selectionMode: mode } : o)));
           this.setFlag(this.detailLoading, id, false);
         },
         error: () => {
