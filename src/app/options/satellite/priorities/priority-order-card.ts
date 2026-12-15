@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { SatelliteOrder } from '../../../services/satellite/satellite-order-service';
 import { UiButton } from '../../../shared/elements/ui-button/ui-button';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
+import { UiPriorityBadge } from '../../../shared/elements/ui-priority-badge/ui-priority-badge';
 import { UiTooltipFixed } from '../../../shared/elements/ui-tooltip-fixed/ui-tooltip-fixed';
 
 @Component({
   selector: 'app-priority-order-card',
-  imports: [DatePipe, UiButton, UiIcon, UiTooltipFixed],
+  imports: [DatePipe, UiButton, UiIcon, UiPriorityBadge, UiTooltipFixed],
   templateUrl: './priority-order-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -28,14 +29,14 @@ export class PriorityOrderCard {
   handleUp = output<PointerEvent>();
   handleKey = output<KeyboardEvent>();
 
-  private badge = viewChild.required<ElementRef<HTMLElement>>('badge');
+  private badge = viewChild.required<UiPriorityBadge>('badge');
   private lastRank: number | null = null;
 
   constructor() {
     // Small pop whenever the priority number changes (skipped on first render and for reduced motion).
     effect(() => {
       const rank = this.rank();
-      const el = this.badge().nativeElement;
+      const el = this.badge().circle().nativeElement;
       const changed = this.lastRank !== null && this.lastRank !== rank;
       this.lastRank = rank;
       if (changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

@@ -13,6 +13,7 @@ export interface SatelliteOrder {
   createdAt: string;
   inputsSent: boolean; // supplies already sent to the satellite: the card shows a status chip instead of the button
   inputsSentAt: string | null; // UTC ISO of the first send; null when unknown
+  selectionMode?: 'COLOR' | 'SIZE' | 'SKU' | null; // not null = the priority was sent (envelope on the badge)
 }
 
 /** Every token must match reference, OP (number or "OP number") or destination. */
@@ -48,6 +49,7 @@ export class SatelliteOrderService {
         createdAt: o.created_at,
         inputsSent: o.priority?.inputs_sent ?? false,
         inputsSentAt: o.priority?.inputs_sent_at ?? null,
+        selectionMode: o.selectionMode ?? null,
       }),
     );
   }

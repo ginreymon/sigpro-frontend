@@ -20,7 +20,7 @@
   </button>
 
   <app-ui-tooltip-fixed class="shrink-0" [message]="'Prioridad número ' + rank()">
-    <span #badge tabindex="0" [class]="'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold tabular-nums text-white transition-colors duration-200 ' + (dragging() ? 'bg-emerald-600' : 'bg-brand')" [attr.aria-label]="'Prioridad ' + rank()">{{ rank() }}</span>
+    <app-ui-priority-badge #badge [rank]="rank()" [sent]="item().selectionMode != null" [dragging]="dragging()"></app-ui-priority-badge>
   </app-ui-tooltip-fixed>
 
   <div

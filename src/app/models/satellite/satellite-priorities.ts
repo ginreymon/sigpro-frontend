@@ -21,6 +21,8 @@ export interface SatellitePriorityOrder {
   destination_master_rowid: number | null;
   destination_master_id: number | null;
   destination_note: string | null;
+  // How the SKUs were picked in the saved priority (camelCase, as the backend returns it); null when none were picked
+  selectionMode?: 'COLOR' | 'SIZE' | 'SKU' | null;
   // null until the OP is in the saved sequence; inputs_sent_at is UTC ISO, absent when never sent (or flagged earlier)
   priority: { position: number; inputs_sent: boolean; inputs_sent_at?: string } | null;
 }
