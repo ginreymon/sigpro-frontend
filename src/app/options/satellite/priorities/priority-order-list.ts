@@ -242,6 +242,7 @@ export class PriorityOrderList {
         next: () => {
           this.sending.set(false);
           this.sendResult.set('ok');
+          if (withSkus) this.refreshDetail(String(withSkus.op_rowid)); // the cached detail predates the saved SKU selection
           this.dialog.openToast('Prioridades enviadas', 'El orden de prioridades fue enviado al satélite.', undefined, 3000);
         },
         error: (err: unknown) => {
@@ -343,6 +344,18 @@ export class PriorityOrderList {
         },
       });
     this.detailSubs.set(id, sub);
+  }
+
+  // Drops the cached detail of an order and reloads it, so the grid shows the saved SKU ranks and selection mode.
+  private refreshDetail(id: string): void {
+    const order = this.orders().find((o) => o.documentId === id);
+    if (!order) return;
+    this.details.update((m) => {
+      const next = new Map(m);
+      next.delete(id);
+      return next;
+    });
+    this.loadDetail(order);
   }
 
   private resetAccordion(): void {

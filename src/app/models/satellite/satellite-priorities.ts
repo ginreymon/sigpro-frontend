@@ -53,6 +53,8 @@ export interface PrioritySkuSelection {
 export interface PriorityVersions {
   priority_version: number;
   published_version: number | null;
+  /** Final saved SKU state of the OPs rewritten by the save; present only when the save carried `skus`. */
+  orders?: { op_rowid: number; selection_mode: string | null; skus: { position: number; sku_rowid: number }[] }[];
 }
 
 export interface SatellitePriorities {
