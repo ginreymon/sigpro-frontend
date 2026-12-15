@@ -268,9 +268,10 @@ export class PriorityOrderList {
     if (!order || order.inputsSent || this.saving() || this.suppliesSending().size > 0) return;
     this.setSuppliesSending(orderId, true);
     this.saving.set(true);
+    this.loader.showLoader(); // blocks editing while the PUT runs
     this.service
       .savePriorities(this.satelliteId(), this.version, this.orders().map((o) => o.documentId), orderId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loader.hideLoader()))
       .subscribe({
         next: (versions) => {
           this.version = versions.priority_version;
@@ -384,12 +385,14 @@ export class PriorityOrderList {
   private persist(previous: SatelliteOrder[], next: SatelliteOrder[]): void {
     this.saveSub?.unsubscribe();
     this.saving.set(true);
+    this.loader.showLoader(); // blocks editing while the PUT runs
     this.saveSub = this.service
       .savePriorities(
         this.satelliteId(),
         this.version,
         next.map((o) => o.documentId),
       )
+      .pipe(finalize(() => this.loader.hideLoader()))
       .subscribe({
         next: (versions) => {
           this.version = versions.priority_version;
