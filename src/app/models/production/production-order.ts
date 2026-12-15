@@ -9,6 +9,9 @@ import { StampingReferenceSam } from '../stamping/stamping-reference-sam';
 export interface ProductionOrder extends BaseDocument, BaseProduct, AuditInfo {
   planId: string;
   sam?: number;
+  // Only present when resolved via satellites/<uuid>/production-orders: selection mode code of the
+  // OP's priority order; null when none is assigned.
+  selectionMode?: 'COLOR' | 'SIZE' | 'SKU' | null;
   docStatus?: number;
   docStatusName?: string;
   classification: ProductClassification;
