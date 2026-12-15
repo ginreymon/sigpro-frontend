@@ -87,12 +87,24 @@
     @if(allowTranspose){
     @let sum = selectionSummary();
     <section aria-label="Resumen de selección" class="shrink-0 pt-3">
-        @if(sum.total === 0){
+        <button type="button" (click)="summaryOpen.set(!summaryOpen())" [attr.aria-expanded]="summaryOpen()" aria-controls="grid-selection-summary"
+            [title]="summaryOpen() ? 'Ocultar el resumen de selección' : 'Mostrar el resumen de selección'"
+            class="mb-2 flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 text-xs font-medium text-gray-600 outline-none transition-colors hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-brand-300 dark:text-slate-300 dark:hover:bg-slate-800">
+            <span class="inline-flex items-center gap-2">
+                Resumen de selección
+                @if(sum.total > 0){
+                <span class="rounded-full bg-brand-50 px-2 py-0.5 tabular-nums text-brand-700 dark:bg-brand-900/40 dark:text-brand-100">{{ sum.total }} {{ sum.total === 1 ? 'unidad' : 'unidades' }}</span>
+                }
+            </span>
+            <app-ui-icon [iconName]="'angleDown'" [class]="'w-3 h-3 transition-transform ' + (summaryOpen() ? 'rotate-180' : '')"></app-ui-icon>
+        </button>
+        @if(!summaryOpen()){
+        } @else if(sum.total === 0){
         <p class="rounded-lg border border-dashed border-gray-200 px-3 py-2 text-center text-xs text-gray-500 dark:border-slate-700 dark:text-slate-400">
             Sin selección. Haz clic en celdas, colores o tallas para ver el resumen.
         </p>
         } @else {
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+        <div id="grid-selection-summary" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
             <div class="rounded-lg bg-brand-50 p-3 dark:bg-brand-900/40">
                 <p class="text-xs text-brand-700 dark:text-brand-100">Unidades seleccionadas</p>
                 <p class="text-2xl font-semibold tabular-nums text-brand-700 dark:text-brand-100">{{ sum.total }}</p>

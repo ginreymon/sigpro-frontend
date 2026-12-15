@@ -65,6 +65,8 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
     return summarizeSelection(selectedUnits(po, colors, this.selection()));
   });
   protected readonly skuState = skuProductionState;
+  // Selection summary panel; collapsing it gives the table more room.
+  protected readonly summaryOpen = signal(true);
 
   private readonly appSettings = inject(AppSettingService);
   private readonly destroyRef = inject(DestroyRef);
