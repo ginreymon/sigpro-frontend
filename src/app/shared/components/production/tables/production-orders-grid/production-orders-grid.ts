@@ -1,7 +1,8 @@
 import { Component, computed, DestroyRef, inject, Input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
-import { AppSettingService } from '../../../../../services/core/app-setting-service';
+import { AppConfigService } from '../../../../../services/core/app-config-service';
+import { AppSettingKey } from '../../../../../services/core/app-setting-keys';
 import { LoaderService } from '../../../../../services/common/loader-service';
 import { NgTemplateOutlet } from '@angular/common';
 import { TABLE_FRAME } from '../../../table/table-head-style';
@@ -75,7 +76,7 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
   // Selection summary panel; collapsing it gives the table more room.
   protected readonly summaryOpen = signal(true);
 
-  private readonly appSettings = inject(AppSettingService);
+  private readonly appConfig = inject(AppConfigService);
   private readonly loader = inject(LoaderService);
   private readonly destroyRef = inject(DestroyRef);
   readonly checkingSetting = signal(false); // blocks repeated clicks while the setting loads
@@ -92,9 +93,10 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
     const op = `${po.documentType} ${po.documentNumber}`;
     this.checkingSetting.set(true);
     this.loader.showLoader();
-    this.appSettings.getAllKeyedValues().pipe(finalize(() => this.loader.hideLoader()), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (values) => this.confirmPriorities(op, values.find((v) => v.key === 'SEND_PRIORITY_NOTIFICATION_EMAIL')?.typed_value === true),
-      error: () => this.confirmPriorities(op, false), // setting unavailable: fall back to in-app only
+    // Settings are loaded once and kept in memory: once cached this resolves at once, with no request. A failed
+    // load leaves the cache empty, so the email flag reads false (in-app only).
+    this.appConfig.load().pipe(finalize(() => this.loader.hideLoader()), takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => this.confirmPriorities(op, this.appConfig.getBoolean(AppSettingKey.SEND_PRIORITY_NOTIFICATION_EMAIL)),
     });
   }
 
