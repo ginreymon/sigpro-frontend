@@ -17,6 +17,8 @@ export class UiSkuCell {
   readonly selectable = input(false);
   // Clickable without being selectable (e.g. opens the SKU detail); `selectable` implies it.
   readonly actionable = input(false);
+  // Saved priority position shown as a badge; null = no badge (0 is a valid position).
+  readonly priority = input<number | null>(null);
   readonly activate = output<void>();
 
   protected readonly interactive = computed(() => this.selectable() || this.actionable());

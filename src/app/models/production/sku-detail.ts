@@ -32,4 +32,8 @@ export interface SkuDetail extends Totals {
   // totalTepProcessed AND recordsQuantityComplete.
   tepProcessedAndComplete?: boolean;
   records?: SkuRecord[];
+  // Only present when resolved via satellites/<uuid>/production-orders: saved priority of the SKU.
+  // selectionMode is the mode id (0 = not prioritized); position is the saved order number (0 is valid).
+  position?: number;
+  selectionMode?: number;
 }
