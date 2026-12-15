@@ -243,17 +243,17 @@ export class PriorityOrderList {
           this.sending.set(false);
           this.sendResult.set('ok');
           if (withSkus) this.refreshDetail(String(withSkus.op_rowid)); // the cached detail predates the saved SKU selection
-          this.dialog.openToast('Prioridades enviadas', 'El orden de prioridades fue enviado al satélite.', undefined, 3000);
+          this.dialog.openToast('Prioridades enviadas', 'El orden de prioridades fue enviado al satélite.', 'envelope', 3000);
         },
         error: (err: unknown) => {
           this.sending.set(false);
           this.sendResult.set('error');
           if (err instanceof HttpErrorResponse && err.status === 409) {
-            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.');
+            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.', 'fail');
             this.stale.emit();
             return;
           }
-          this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
+          this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.', 'fail');
         },
       });
   }
@@ -278,17 +278,17 @@ export class PriorityOrderList {
           this.orders.update((list) => list.map((o) => (o.documentId === orderId ? { ...o, inputsSent: true, inputsSentAt: new Date().toISOString() } : o)));
           this.setSuppliesSending(orderId, false);
           this.saving.set(false);
-          this.dialog.openToast('Insumos enviados', 'Los insumos fueron enviados al satélite.', undefined, 3000);
+          this.dialog.openToast('Insumos enviados', 'Los insumos fueron enviados al satélite.', 'envelope', 3000);
         },
         error: (err: unknown) => {
           this.setSuppliesSending(orderId, false);
           this.saving.set(false);
           if (err instanceof HttpErrorResponse && err.status === 409) {
-            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.');
+            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.', 'fail');
             this.stale.emit();
             return;
           }
-          this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
+          this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.', 'fail');
         },
       });
   }
@@ -397,17 +397,17 @@ export class PriorityOrderList {
         next: (versions) => {
           this.version = versions.priority_version;
           this.saving.set(false);
-          this.dialog.openToast('Prioridades guardadas', 'El nuevo orden quedó registrado.', undefined, 2500);
+          this.dialog.openToast('Prioridades guardadas', 'El nuevo orden quedó registrado.', 'check', 2500);
         },
         error: (err: unknown) => {
           this.orders.set(previous);
           this.saving.set(false);
           if (err instanceof HttpErrorResponse && err.status === 409) {
-            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.');
+            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.', 'fail');
             this.stale.emit();
             return;
           }
-          this.dialog.openToast('No se pudo guardar', 'Se restauró el orden anterior. Intenta de nuevo.');
+          this.dialog.openToast('No se pudo guardar', 'Se restauró el orden anterior. Intenta de nuevo.', 'fail');
         },
       });
   }
