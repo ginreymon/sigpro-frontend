@@ -1,6 +1,8 @@
 import { Component, computed, DestroyRef, inject, Input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { AppSettingService } from '../../../../../services/core/app-setting-service';
+import { LoaderService } from '../../../../../services/common/loader-service';
 import { NgTemplateOutlet } from '@angular/common';
 import { TABLE_FRAME } from '../../../table/table-head-style';
 import { UiSkuCell } from '../../../../elements/ui-sku-cell/ui-sku-cell';
@@ -74,6 +76,7 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
   protected readonly summaryOpen = signal(true);
 
   private readonly appSettings = inject(AppSettingService);
+  private readonly loader = inject(LoaderService);
   private readonly destroyRef = inject(DestroyRef);
   readonly checkingSetting = signal(false); // blocks repeated clicks while the setting loads
 
@@ -88,7 +91,8 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
     if (!po) return;
     const op = `${po.documentType} ${po.documentNumber}`;
     this.checkingSetting.set(true);
-    this.appSettings.getAllKeyedValues().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.loader.showLoader();
+    this.appSettings.getAllKeyedValues().pipe(finalize(() => this.loader.hideLoader()), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (values) => this.confirmPriorities(op, values.find((v) => v.key === 'SEND_PRIORITY_NOTIFICATION_EMAIL')?.typed_value === true),
       error: () => this.confirmPriorities(op, false), // setting unavailable: fall back to in-app only
     });
@@ -99,9 +103,11 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
     const message = withEmail
       ? `Se enviarán las prioridades de la ${op}. Se generará una notificación en la aplicación y un correo electrónico.`
       : `Se enviarán las prioridades de la ${op}. Se generará solo una notificación en la aplicación, sin correo electrónico.`;
-    this.dialogService.openConfirm('Enviar prioridades', message, 'Confirmar', () =>
-      this.onSendConfirmed ? this.onSendConfirmed(this.skuPrioritySelection()) : this.dialogService.openToast('Prioridades enviadas', 'Simulación temporal: aún no se envió ninguna prioridad ni notificación.', undefined, 3000),
-    );
+    this.dialogService.openConfirm('Enviar prioridades', message, 'Confirmar', () => {
+      this.dialogService.closeConfirm(); // close at once; the host shows the loader while it sends
+      if (this.onSendConfirmed) this.onSendConfirmed(this.skuPrioritySelection());
+      else this.dialogService.openToast('Prioridades enviadas', 'Simulación temporal: aún no se envió ninguna prioridad ni notificación.', undefined, 3000);
+    });
   }
 
   // Selected SKUs, each with the order number of its column (sizes view: the size column; colors view: the color

@@ -2,7 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, ElementRef, computed, effect, inject, input, output, signal, untracked, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, of, Subscription } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
+import { finalize, switchMap, tap } from 'rxjs/operators';
+import { LoaderService } from '../../../services/common/loader-service';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
 import { UiSendPrioritiesButton } from '../../../shared/elements/ui-send-priorities-button/ui-send-priorities-button';
 import { DialogService } from '../../../services/common/dialog-service';
@@ -38,6 +39,7 @@ const SCROLL_STEP = 14;
 export class PriorityOrderList {
   private service = inject(SatelliteOrderService);
   private dialog = inject(DialogService);
+  private loader = inject(LoaderService);
   private destroyRef = inject(DestroyRef);
   private injector = inject(Injector);
 
@@ -229,12 +231,13 @@ export class PriorityOrderList {
     const withSkus = skus && skus.items.length > 0 && opRowid ? { ...skus, op_rowid: opRowid } : undefined;
     this.sending.set(true);
     this.sendResult.set(null);
+    this.loader.showLoader();
     const save$: Observable<unknown> = withSkus
       ? this.service.savePriorities(this.satelliteId(), this.version, this.orders().map((o) => o.documentId), undefined, withSkus)
           .pipe(tap((v) => (this.version = v.priority_version)))
       : of(null);
     this.sendSub = save$
-      .pipe(switchMap(() => this.service.sendPriorities(this.satelliteId())))
+      .pipe(switchMap(() => this.service.sendPriorities(this.satelliteId())), finalize(() => this.loader.hideLoader()))
       .subscribe({
         next: () => {
           this.sending.set(false);
