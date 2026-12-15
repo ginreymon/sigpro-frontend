@@ -387,10 +387,12 @@ export class StampingAuditory extends BaseProductionOrderPage {
       'Eliminar',
       () => {
         this.dialogService.closeConfirm();
+        if (this.checkInFlight) return;
+        this.checkInFlight = true;
         this.loaderService.showLoader();
         this.auditRecordService
           .deleteBulk(row.op_number!, row.op_rowid!, row.op_type!)
-          .pipe(finalize(() => this.loaderService.hideLoader()))
+          .pipe(finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }))
           .subscribe({
             next: () => {
               this.refreshAuditedOps();
@@ -500,10 +502,12 @@ export class StampingAuditory extends BaseProductionOrderPage {
       'Eliminar',
       () => {
         this.dialogService.closeConfirm();
+        if (this.checkInFlight) return;
+        this.checkInFlight = true;
         this.loaderService.showLoader();
         this.auditRecordService
           .deleteBulk(order.documentNumber, order.rowId, order.documentType)
-          .pipe(finalize(() => this.loaderService.hideLoader()))
+          .pipe(finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }))
           .subscribe({
             next: () => {
               this.auditRecordsAll.set([]);
@@ -523,10 +527,12 @@ export class StampingAuditory extends BaseProductionOrderPage {
     const order = this.productionOrder();
     if (!order) return;
 
+    if (this.checkInFlight) return;
+    this.checkInFlight = true;
     this.loaderService.showLoader();
     this.auditRecordService
       .confirmBulk(order.documentNumber, order.rowId, order.documentType)
-      .pipe(finalize(() => this.loaderService.hideLoader()))
+      .pipe(finalize(() => { this.checkInFlight = false; this.loaderService.hideLoader(); }))
       .subscribe({
         next: (records) => {
           this.auditRecordsAll.set(records);
