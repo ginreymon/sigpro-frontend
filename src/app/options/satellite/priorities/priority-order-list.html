@@ -69,7 +69,8 @@
                     <button title="Reintentar la carga del detalle de la orden" type="button" class="btn-link" (click)="loadDetail(item)">Reintentar</button>
                   </div>
                 } @else if (details().get(item.documentId); as detail) {
-                  <div class="min-h-0 flex-1 overflow-auto p-2">
+                  <!-- inert while a save runs: no SKU selection can change under the request -->
+                  <div class="min-h-0 flex-1 overflow-auto p-2" [attr.inert]="saving() ? '' : null">
                     <app-production-orders-grid #grid [headerTooltips]="false" [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"
                       [onSendConfirmed]="sendConfirmed" [sendBusy]="sending()" [sendBlocked]="!canSend()" [sendStatus]="sendResult()"></app-production-orders-grid>
                   </div>
