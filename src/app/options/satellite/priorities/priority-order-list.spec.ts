@@ -8,6 +8,8 @@ const SATELLITE: SatelliteSummary = {
   "name": "PESTANA NUBIA RUTH",
   "nit": "51930334",
   "is_active": true,
+  "priority_version": 0,
+  "published_version": null,
   "statistics": {
     "to_send": 17,
     "to_pick_up": 18,
@@ -28,7 +30,8 @@ const SATELLITE: SatelliteSummary = {
       "destination": "NUBIA PESTANA",
       "destination_master_rowid": 1343,
       "destination_master_id": 62,
-      "destination_note": "51930334"
+      "destination_note": "51930334",
+      "priority": null
     },
     {
       "op_rowid": 86477,
@@ -42,7 +45,8 @@ const SATELLITE: SatelliteSummary = {
       "destination": "NUBIA PESTANA",
       "destination_master_rowid": 1343,
       "destination_master_id": 62,
-      "destination_note": "51930334"
+      "destination_note": "51930334",
+      "priority": null
     },
     {
       "op_rowid": 87536,
@@ -56,7 +60,8 @@ const SATELLITE: SatelliteSummary = {
       "destination": "NUBIA PESTANA",
       "destination_master_rowid": 1343,
       "destination_master_id": 62,
-      "destination_note": "51930334"
+      "destination_note": "51930334",
+      "priority": null
     }
   ]
 };

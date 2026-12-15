@@ -9,7 +9,7 @@ import { SatellitePrioritiesDetail } from './satellite-priorities-detail';
 const UUID = '6b19541b-533c-43e8-ba22-5dc1fed9e570';
 const STATS = { to_send: 0, to_pick_up: 0, in_confection: 1, received: 0, total: 1 };
 const OTHER = '0d3f8c7a-2e41-4b9e-9a57-1c6d2f8b3e10';
-const sat = (id: string, name: string): SatelliteSummary => ({ public_id: id, name, nit: null, is_active: true, statistics: STATS, production_orders: [] });
+const sat = (id: string, name: string): SatelliteSummary => ({ public_id: id, name, nit: null, is_active: true, priority_version: 0, published_version: null,  statistics: STATS, production_orders: [] });
 const BY_UUID: Record<string, SatelliteSummary> = { [UUID]: sat(UUID, 'Andina'), [OTHER]: sat(OTHER, 'Otro') };
 
 describe('SatellitePrioritiesDetail (satellite found by UUID in the response)', () => {

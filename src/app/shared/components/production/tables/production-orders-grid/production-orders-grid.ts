@@ -6,6 +6,7 @@ import { TABLE_FRAME } from '../../../table/table-head-style';
 import { UiSkuCell } from '../../../../elements/ui-sku-cell/ui-sku-cell';
 import { CELL_STATE_LABELS } from '../../../../elements/ui-sku-cell/sku-cell-style';
 import { skuProductionState } from '../../../../../common/functions/sku-state';
+import { PrioritySkuSelection } from '../../../../../models/satellite/satellite-priorities';
 import { SkuDetail } from '../../../../../models/production/sku-detail';
 import { UiTooltipFixed } from '../../../../elements/ui-tooltip-fixed/ui-tooltip-fixed';
 import { UiIcon } from '../../../../elements/ui-icon/ui-icon';
@@ -15,7 +16,10 @@ import { GridColorsView } from './grid-colors-view';
 import { GridSizesView } from './grid-sizes-view';
 import { selectedUnits, summarizeSelection, reorderSelection } from './grid-selection';
 import { GridReorderModal, ReorderItem } from './grid-reorder-modal';
-import { colorSelectionOrder, columnSelectionOrder, customKey, isCellSelected } from './grid-view';
+import { colorSelectionOrder, columnSelectionOrder, customKey, isCellSelected, sizeKey } from './grid-view';
+
+// What the grid reports when sending: SKU ids ranked by selection order (the host adds the OP).
+export type SkuPrioritySelection = Omit<PrioritySkuSelection, 'op_rowid'>;
 
 // Shell of the production orders grid. Data, filter, totals, selection and the colors/sizes switch
 // are inherited from ProductionOrdersTable; the two views only render them (GridColorsView / GridSizesView).
@@ -45,8 +49,9 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
       ? 'Clic para cambiar o reordenar prioridades' : 'Seleccionar celda';
   }
 
-  // Optional host action run when the user confirms "Send priorities"; without it the temporary simulation toast is shown.
-  @Input() onSendConfirmed: (() => void) | null = null;
+  // Optional host action run when the user confirms "Send priorities" (receives the selected SKUs, ranked);
+  // without it the temporary simulation toast is shown.
+  @Input() onSendConfirmed: ((skus: SkuPrioritySelection) => void) | null = null;
   // Host send state, mirrored on the grid's own send button so every send button looks the same.
   @Input() sendBusy = false;
   @Input() sendBlocked = false; // host says nothing can be sent right now
@@ -95,8 +100,24 @@ export class ProductionOrdersGrid extends ProductionOrdersTable {
       ? `Se enviarán las prioridades de la ${op}. Se generará una notificación en la aplicación y un correo electrónico.`
       : `Se enviarán las prioridades de la ${op}. Se generará solo una notificación en la aplicación, sin correo electrónico.`;
     this.dialogService.openConfirm('Enviar prioridades', message, 'Confirmar', () =>
-      this.onSendConfirmed ? this.onSendConfirmed() : this.dialogService.openToast('Prioridades enviadas', 'Simulación temporal: aún no se envió ninguna prioridad ni notificación.', undefined, 3000),
+      this.onSendConfirmed ? this.onSendConfirmed(this.skuPrioritySelection()) : this.dialogService.openToast('Prioridades enviadas', 'Simulación temporal: aún no se envió ninguna prioridad ni notificación.', undefined, 3000),
     );
+  }
+
+  // Selected SKUs, each with the order number of its column (sizes view: the size column; colors view: the color
+  // row), so SKUs of the same line share it. Cells selected one by one are numbered in selection order.
+  private skuPrioritySelection(): SkuPrioritySelection {
+    const { po, colors } = this.orderMatrix();
+    const mode = this.selectionMode();
+    const lineOrder = mode === 'row' ? colorSelectionOrder(this.selection(), this.columnKeys)
+      : mode === 'column' ? columnSelectionOrder(this.selection(), this.filteredSkuColors) : null;
+    const items = selectedUnits(po, colors, this.selection())
+      .filter((u) => u.skuRowId > 0)
+      .map((u, i) => ({
+        sku_rowid: u.skuRowId,
+        position: (mode === 'row' ? lineOrder?.get(u.color) : mode === 'column' ? lineOrder?.get(sizeKey(u.size)) : undefined) ?? i + 1,
+      }));
+    return { selection_mode: mode === 'row' ? 'COLOR' : mode === 'column' ? 'SIZE' : 'SKU', items };
   }
 
   protected skuLabel(sku: SkuDetail): string {

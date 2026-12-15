@@ -1,14 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, ElementRef, computed, effect, inject, input, output, signal, untracked, viewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subscription } from 'rxjs';
+import { Observable, of, Subscription } from 'rxjs';
+import { switchMap, tap } from 'rxjs/operators';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
 import { UiSendPrioritiesButton } from '../../../shared/elements/ui-send-priorities-button/ui-send-priorities-button';
 import { DialogService } from '../../../services/common/dialog-service';
 import { SatelliteOrder, SatelliteOrderService, matchesSatelliteOrder } from '../../../services/satellite/satellite-order-service';
 import { SatellitePriorityOrder, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
 import { ProductionOrder } from '../../../models/production/production-order';
-import { ProductionOrdersGrid } from '../../../shared/components/production/tables/production-orders-grid/production-orders-grid';
+import { ProductionOrdersGrid, SkuPrioritySelection } from '../../../shared/components/production/tables/production-orders-grid/production-orders-grid';
 import { PriorityOrderCard } from './priority-order-card';
 
 interface DragState {
@@ -219,23 +220,35 @@ export class PriorityOrderList {
   private sendSub?: Subscription;
 
   // Run by the grid once the user confirms its "Send priorities" dialog (same flow for the toolbar and footer buttons).
-  readonly sendConfirmed = (): void => this.send();
+  readonly sendConfirmed = (skus?: SkuPrioritySelection): void => this.send(skus);
 
-  send(): void {
+  // With a SKU selection the sequence is saved first (OP order + SKU ranks of the open card, one transaction), then published.
+  send(skus?: SkuPrioritySelection): void {
     if (!this.canSend()) return;
+    const opRowid = Number(this.expandedId());
+    const withSkus = skus && skus.items.length > 0 && opRowid ? { ...skus, op_rowid: opRowid } : undefined;
     this.sending.set(true);
     this.sendResult.set(null);
-    this.sendSub = this.service
-      .sendPriorities(this.satelliteId())
+    const save$: Observable<unknown> = withSkus
+      ? this.service.savePriorities(this.satelliteId(), this.version, this.orders().map((o) => o.documentId), undefined, withSkus)
+          .pipe(tap((v) => (this.version = v.priority_version)))
+      : of(null);
+    this.sendSub = save$
+      .pipe(switchMap(() => this.service.sendPriorities(this.satelliteId())))
       .subscribe({
         next: () => {
           this.sending.set(false);
           this.sendResult.set('ok');
           this.dialog.openToast('Prioridades enviadas', 'El orden de prioridades fue enviado al satélite.', undefined, 3000);
         },
-        error: () => {
+        error: (err: unknown) => {
           this.sending.set(false);
           this.sendResult.set('error');
+          if (err instanceof HttpErrorResponse && err.status === 409) {
+            this.dialog.openToast('Prioridades desactualizadas', 'Otro usuario las modificó. Se cargará la última versión.');
+            this.stale.emit();
+            return;
+          }
           this.dialog.openToast('No se pudo enviar', 'Revisa tu conexión e intenta de nuevo.');
         },
       });

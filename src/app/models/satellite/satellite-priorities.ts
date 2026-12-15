@@ -36,6 +36,19 @@ export interface SatelliteSummary {
   production_orders: SatellitePriorityOrder[]; // already sorted by the saved priority
 }
 
+/** A SKU and the order number of the grid column that holds it (SKUs of one column share the number). */
+export interface PrioritySkuPosition {
+  sku_rowid: number;
+  position: number;
+}
+
+/** SKUs picked in the grid of one OP; the mode says how they were picked. */
+export interface PrioritySkuSelection {
+  op_rowid: number;
+  selection_mode: 'COLOR' | 'SIZE' | 'SKU';
+  items: PrioritySkuPosition[];
+}
+
 /** Response of the save and publish endpoints. */
 export interface PriorityVersions {
   priority_version: number;

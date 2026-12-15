@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { PriorityVersions, SatellitePriorityOrder } from '../../models/satellite/satellite-priorities';
+import { PriorityVersions, PrioritySkuSelection, SatellitePriorityOrder } from '../../models/satellite/satellite-priorities';
 
 export interface SatelliteOrder {
   documentId: string;
@@ -60,10 +60,12 @@ export class SatelliteOrderService {
   /**
    * Saves the sequence; `version` is the draft version the client loaded (409 when it is stale).
    * `inputsSentId` also marks that order's supplies as sent, in the same backend transaction.
+   * `skus` also stores the SKU ranks of one OP, in the same transaction.
    */
-  savePriorities(publicId: string, version: number, orderedIds: string[], inputsSentId?: string): Observable<PriorityVersions> {
-    const body: { version: number; order: number[]; inputs_sent_op_rowid?: number } = { version, order: orderedIds.map(Number) };
+  savePriorities(publicId: string, version: number, orderedIds: string[], inputsSentId?: string, skus?: PrioritySkuSelection): Observable<PriorityVersions> {
+    const body: { version: number; order: number[]; inputs_sent_op_rowid?: number; skus?: PrioritySkuSelection[] } = { version, order: orderedIds.map(Number) };
     if (inputsSentId !== undefined) body.inputs_sent_op_rowid = Number(inputsSentId);
+    if (skus) body.skus = [skus];
     return this.http.put<PriorityVersions>(this.url(publicId, 'orders'), body);
   }
 

@@ -8,8 +8,8 @@ const STATS = { to_send: 1, to_pick_up: 2, in_confection: 3, received: 4, total:
 const DATA: SatellitePriorities = {
   statistics: STATS,
   satellites: [
-    { public_id: '6b19541b-533c-43e8-ba22-5dc1fed9e570', name: 'Andina', nit: null, is_active: true, statistics: STATS, production_orders: [] },
-    { public_id: '0d3f8c7a-2e41-4b9e-9a57-1c6d2f8b3e10', name: 'San José', nit: '1', is_active: true, statistics: { ...STATS, total: 0 }, production_orders: [] },
+    { public_id: '6b19541b-533c-43e8-ba22-5dc1fed9e570', name: 'Andina', nit: null, is_active: true, priority_version: 0, published_version: null,  statistics: STATS, production_orders: [] },
+    { public_id: '0d3f8c7a-2e41-4b9e-9a57-1c6d2f8b3e10', name: 'San José', nit: '1', is_active: true, priority_version: 0, published_version: null,  statistics: { ...STATS, total: 0 }, production_orders: [] },
   ],
 };
 
