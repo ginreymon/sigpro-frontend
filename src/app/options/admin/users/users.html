@@ -87,12 +87,12 @@
                     <app-ui-input formControlName="username" [id]="'username'" [placeholder]="'Nombre de usuario'" [control]="username"></app-ui-input>
                 </app-ui-form-field>
 
-                <app-ui-form-field [controlName]="'email'" [label]="'Correo electrónico (opcional)'">
+                <app-ui-form-field [controlName]="'email'" [label]="emailRequired ? 'Correo electrónico' : 'Correo electrónico (opcional)'">
                     <app-ui-input formControlName="email" [id]="'email'" [placeholder]="'Correo electrónico'" [control]="email"></app-ui-input>
                 </app-ui-form-field>
 
                 <div class="sm:col-span-2">
-                    <app-ui-form-field [controlName]="'employee_local_id'" [label]="employeeRequired ? 'Empleado' : 'Empleado (opcional)'">
+                    <app-ui-form-field [controlName]="'employee_local_id'" [label]="employeeLabel">
                         <app-ui-combobox [className]="'w-full'" formControlName="employee_local_id" [id]="'employee_local_id'" [control]="employeeId" [items]="employees()" [key]="'label'" [keyValue]="'id'" [placeholder]="employeeRequired ? 'Buscar por nombre o cédula' : 'Sin empleado - buscar por nombre o cédula'"></app-ui-combobox>
                     </app-ui-form-field>
                 </div>
@@ -122,6 +122,7 @@
             </app-ui-form-section>
             }
 
+            @if(roleVisible){
             <app-ui-form-section [title]="'Rol'" [description]="'Selecciona el rol que define los accesos del usuario.'">
                 <app-ui-form-field [label]="'Rol'" [controlName]="'role'" [hideLabel]="true">
 
@@ -149,6 +150,7 @@
 
                 </app-ui-form-field>
             </app-ui-form-section>
+            }
 
             @if(errorMessage()){
             <app-ui-error-message>{{ errorMessage() }}</app-ui-error-message>

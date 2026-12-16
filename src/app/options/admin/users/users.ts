@@ -27,6 +27,7 @@ import { CharSquare } from "../../../shared/components/widgets/char-square/char-
 import { UiCombobox } from '../../../shared/elements/ui-combobox/ui-combobox';
 import { TableColumn } from '../../../common/interfaces/table-column';
 import { TitleCasePipe } from '@angular/common';
+import { apiNonFieldErrors } from '../../../common/functions/api-error';
 
 
 /** Shared by `Users` and the pages that reuse its template (e.g. satellite accounts). */
@@ -61,7 +62,7 @@ export class Users extends BaseCrudPage<User> {
   protected override entityName: string = 'Usuario';  
   roles = signal<Role[]>([]);
   showPassword = signal<boolean>(false);
-  employees = signal<{ id: number; label: string }[]>([]);
+  employees = signal<{ id: number; label: string; email?: string | null; company_name?: string | null }[]>([]);
 
   constructor(
     private employeeDirectoryService: EmployeeDirectoryService,
@@ -76,6 +77,19 @@ export class Users extends BaseCrudPage<User> {
   /** Extra query params for the `available` employees request; subclasses scope the list. */
   protected employeeScope(): Record<string, string | number | boolean> {
     return {};
+  }
+
+  /** Page variations; the defaults are the admin/users behavior. */
+  protected get employeeLabel(): string {
+    return this.employeeRequired ? 'Empleado' : 'Empleado (opcional)';
+  }
+
+  protected get emailRequired(): boolean {
+    return false;
+  }
+
+  protected get roleVisible(): boolean {
+    return true;
   }
 
   /** Whether the account must be linked to an employee. */
@@ -110,11 +124,11 @@ export class Users extends BaseCrudPage<User> {
         '',
         [Validators.required, Validators.minLength(8), Validators.pattern(/^[A-Za-z0-9._]+$/)],
       ],
-      email: ['', [Validators.email]],
+      email: ['', this.emailRequired ? [Validators.required, Validators.email] : [Validators.email]],
       employee_local_id: [null, this.employeeRequired ? [Validators.required] : []],
       password: [null, passwordValidators],
       confirmPassword: [null, passwordValidators],
-      role: [null, Validators.required],
+      role: [null, this.roleVisible ? Validators.required : []],
     });
   }
 
@@ -171,6 +185,8 @@ export class Users extends BaseCrudPage<User> {
         list.map((e) => ({
           id: e.id,
           label: `${e.first_name} ${e.last_name1} - ${e.id_number}${e.is_satellite ? ' - SATELITE' : ''}`,
+          email: e.email,
+          company_name: e.company_name,
         })),
       ),
     );
@@ -186,13 +202,9 @@ export class Users extends BaseCrudPage<User> {
 
     this.loaderService.showLoader();
 
-    const { username, email, password, employee_local_id, role } = this.modelForm.value;
-    const base = { username, email: email || null, employee_local_id: employee_local_id ?? null, group_id: role };
-
+    const payload = this.buildPayload();
     const request$ =
-      this.actionType == 'create'
-        ? this.authService.registerRequest({ ...base, password } as RegisterRequest)
-        : this.userService.update(this.rowObject.id!, { ...base, ...(password ? { password } : {}) });
+      this.actionType == 'create' ? this.createRequest(payload) : this.updateRequest(this.rowObject.id!, payload);
 
     request$.subscribe({
       next: () => {
@@ -207,10 +219,29 @@ export class Users extends BaseCrudPage<User> {
         this.errorMessage.set(
           hasFieldErrors
             ? 'Uno o varios campos tienen errores. Revisa los campos marcados.'
-            : 'Ocurrió un error. Intente nuevamente.',
+            : (apiNonFieldErrors(err)[0] ?? 'Ocurrió un error. Intente nuevamente.'),
         )
       },
     });
+  }
+
+  protected buildPayload(): Record<string, any> {
+    const { username, email, password, employee_local_id, role } = this.modelForm.value;
+    return {
+      username,
+      email: email || null,
+      employee_local_id: employee_local_id ?? null,
+      group_id: role,
+      ...(password ? { password } : {}),
+    };
+  }
+
+  protected createRequest(payload: Record<string, any>) {
+    return this.authService.registerRequest(payload as RegisterRequest);
+  }
+
+  protected updateRequest(id: number, payload: Record<string, any>) {
+    return this.userService.update(id, payload);
   }
 
   activateAccount(obj: User) {
