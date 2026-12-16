@@ -73,7 +73,12 @@
             {{isLoading()?'Ingresando...':'Ingresar'}}
         </app-ui-form-action-btn>
 
-        @if (socialButtons().length) {
+        @if (providersLoading()) {
+            <div class="flex items-center justify-center gap-2 mt-5 h-[2.75rem] text-xs text-slate-500 dark:text-slate-400" role="status" aria-live="polite">
+                <span class="h-4 w-4 rounded-full border-2 border-slate-300 dark:border-slate-600 border-t-brand-500 motion-safe:animate-spin" aria-hidden="true"></span>
+                Cargando opciones de acceso…
+            </div>
+        } @else if (socialButtons().length) {
             <div class="flex items-center gap-3 mt-5 mb-4 text-xs text-slate-500 dark:text-slate-400" role="separator">
                 <span class="h-px flex-1 bg-slate-200 dark:bg-slate-700"></span>
                 O continuar con
