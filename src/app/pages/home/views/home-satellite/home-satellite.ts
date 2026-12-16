@@ -5,9 +5,8 @@ import { Router } from '@angular/router';
 import { EMPTY, Subject, catchError, combineLatest, distinctUntilChanged, exhaustMap, filter, fromEvent, map, merge, of, startWith, switchMap, take, tap, timer } from 'rxjs';
 import { SatelliteSummary } from '../../../../models/satellite/satellite-priorities';
 import { SatellitePrioritiesService } from '../../../../services/satellite/satellite-priorities-service';
-import { DialogService } from '../../../../services/common/dialog-service';
 import { SatelliteOrder, SatelliteOrderService } from '../../../../services/satellite/satellite-order-service';
-import { PriorityOrderCard } from '../../../../options/satellite/priorities/priority-order-card';
+import { SatelliteOrderCard } from '../../../../options/satellite/priorities/satellite-order-card';
 import { UiScrollTopButton } from '../../../../shared/elements/ui-scroll-top-button/ui-scroll-top-button';
 import { UiBadge } from '../../../../shared/elements/ui-badge/ui-badge';
 import { Searcher } from '../../../../shared/components/form-controls/searcher/searcher';
@@ -27,7 +26,7 @@ const sameState = (a: HomeState, b: HomeState): boolean =>
 /** Inicio of a satellite: its real production orders in priority order (GET /satellites/priorities/?satellite=<uuid>, or ?mine=true without UUID in the route). */
 @Component({
   selector: 'app-home-satellite',
-  imports: [FormsModule, SatelliteShell, UiSelect, PriorityOrderCard, Searcher, UiBadge, UiScrollTopButton],
+  imports: [FormsModule, SatelliteShell, UiSelect, SatelliteOrderCard, Searcher, UiBadge, UiScrollTopButton],
   templateUrl: './home-satellite.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -37,7 +36,6 @@ export class HomeSatellite {
   private reload = new Subject<void>();
   private service = inject(SatellitePrioritiesService);
   private orderService = inject(SatelliteOrderService);
-  private dialog = inject(DialogService);
   private router = inject(Router);
 
   readonly state = signal<HomeState>({ kind: 'idle' }, { equal: sameState });
@@ -106,11 +104,6 @@ export class HomeSatellite {
     const all = this.sequence();
     return all.map((item, i) => ({ item, rank: i + 1 })).filter(({ item }) => !q || String(item.documentNumber).includes(q) || item.reference.toLowerCase().includes(q));
   });
-
-  /** Placeholder for actions without logic yet. */
-  clicked(): void {
-    this.dialog.openToast('Clicked!', 'Esta acción aún no está disponible.', 'check', 2000);
-  }
 
   retry(): void {
     this.state.set({ kind: 'loading' });

@@ -60,12 +60,7 @@
           <div class="flex flex-col gap-3" role="list">
             @for (o of orders(); track o.item.documentId) {
               <div role="listitem">
-                <app-priority-order-card
-                  [item]="o.item"
-                  [rank]="o.rank"
-                  [showHandle]="false"
-                  (toggle)="clicked()"
-                  (sendSupplies)="clicked()"></app-priority-order-card>
+                <app-satellite-order-card [item]="o.item" [rank]="o.rank" [satelliteUuid]="satelliteUuid()"></app-satellite-order-card>
               </div>
             }
           </div>
