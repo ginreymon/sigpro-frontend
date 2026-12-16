@@ -157,8 +157,9 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
+    this.loaderService.showLoader();
     this.auth.verifyLogin({ challenge, code: this.code!.value })
-    .pipe(finalize(() => this.isLoading.set(false)))
+    .pipe(finalize(() => { this.isLoading.set(false); this.loaderService.hideLoader(); }))
     .subscribe({
       next: () => this.enterApp(),
       error: (error) => {
@@ -175,8 +176,9 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
 
     this.isLoading.set(true);
     this.errorMessage.set(null);
+    this.loaderService.showLoader();
     this.auth.resendLoginCode(challenge)
-    .pipe(finalize(() => this.isLoading.set(false)))
+    .pipe(finalize(() => { this.isLoading.set(false); this.loaderService.hideLoader(); }))
     .subscribe({
       next: (res) => {
         this.codeForm.reset();
