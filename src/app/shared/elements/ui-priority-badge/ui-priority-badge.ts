@@ -14,6 +14,10 @@ export class UiPriorityBadge {
   /** True when the item was sent as a priority (selectionMode !== null). */
   readonly sent = input(false);
   readonly dragging = input(false);
+  /** Icon shown in the corner badge when `sent` is true. */
+  readonly sentIcon = input('envelope');
+  /** Text for the corner badge title/aria-label; keep it matched to `sentIcon`. */
+  readonly sentLabel = input('Enviada como prioridad');
 
   /** The number circle, exposed so the parent can animate it. */
   readonly circle = viewChild.required<ElementRef<HTMLElement>>('circle');

@@ -3,15 +3,15 @@
     #circle
     tabindex="0"
     [class]="'flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-bold tabular-nums text-white transition-colors duration-200 ' + (dragging() ? 'bg-emerald-600' : 'bg-brand')"
-    [attr.aria-label]="'Prioridad ' + rank() + (sent() ? ', enviada como prioridad' : '')">{{ rank() }}</span>
+    [attr.aria-label]="'Prioridad ' + rank() + (sent() ? ', ' + sentLabel().toLowerCase() : '')">{{ rank() }}</span>
   @if (sent()) {
     <span
       data-testid="priority-sent"
       role="img"
       class="absolute -right-1.5 -top-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white text-brand shadow ring-2 ring-brand"
-      title="Enviada como prioridad"
-      aria-label="Enviada como prioridad">
-      <app-ui-icon iconName="envelope" [class]="'block h-3 w-3'" aria-hidden="true"></app-ui-icon>
+      [attr.title]="sentLabel()"
+      [attr.aria-label]="sentLabel()">
+      <app-ui-icon [iconName]="sentIcon()" [class]="'block h-3 w-3'" aria-hidden="true"></app-ui-icon>
     </span>
   }
 </div>
