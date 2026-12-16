@@ -5,7 +5,7 @@
         @if (eyebrow()) {
           <p [class]="'font-normal text-slate-600 ' + (compact() ? 'text-base' : 'text-base sm:text-xl')">{{ eyebrow() }}</p>
         }
-        <h1 [class]="'break-words font-semibold leading-tight ' + (compact() ? 'text-lg sm:text-xl' : 'text-xl sm:text-3xl') + (tone() === 'brand' ? ' text-brand-700' : ' text-gray-800')">{{ title() }}</h1>
+        <h1 [class]="'break-words font-semibold leading-tight ' + (compact() ? 'text-lg sm:text-xl' : 'text-xl sm:text-3xl') + (tone() === 'brand' ? ' text-brand-500' : ' text-gray-800')">{{ title() }}</h1>
       </div>
       @if (subtitle()) {
         <p class="mt-1 text-sm text-slate-600">{{ subtitle() }}</p>
