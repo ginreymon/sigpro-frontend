@@ -83,6 +83,18 @@
         <fieldset [disabled]="showLoader()" class="space-y-2">
 
             <app-ui-form-section [title]="'Cuenta'" [cols]="2">
+                <ng-template #employeeField>
+                    <div class="sm:col-span-2">
+                        <app-ui-form-field [controlName]="'employee_local_id'" [label]="employeeLabel">
+                            <app-ui-combobox [className]="'w-full'" formControlName="employee_local_id" [id]="'employee_local_id'" [control]="employeeId" [items]="employees()" [key]="'label'" [keyValue]="'id'" [placeholder]="employeePlaceholder"></app-ui-combobox>
+                        </app-ui-form-field>
+                    </div>
+                </ng-template>
+
+                @if (employeeFirst) {
+                    <ng-container *ngTemplateOutlet="employeeField"></ng-container>
+                }
+
                 <app-ui-form-field [controlName]="'username'" [label]="'Nombre de usuario'">
                     <app-ui-input formControlName="username" [id]="'username'" [placeholder]="'Nombre de usuario'" [control]="username"></app-ui-input>
                 </app-ui-form-field>
@@ -91,11 +103,9 @@
                     <app-ui-input formControlName="email" [id]="'email'" [placeholder]="'Correo electrónico'" [control]="email"></app-ui-input>
                 </app-ui-form-field>
 
-                <div class="sm:col-span-2">
-                    <app-ui-form-field [controlName]="'employee_local_id'" [label]="employeeLabel">
-                        <app-ui-combobox [className]="'w-full'" formControlName="employee_local_id" [id]="'employee_local_id'" [control]="employeeId" [items]="employees()" [key]="'label'" [keyValue]="'id'" [placeholder]="employeeRequired ? 'Buscar por nombre o cédula' : 'Sin empleado - buscar por nombre o cédula'"></app-ui-combobox>
-                    </app-ui-form-field>
-                </div>
+                @if (!employeeFirst) {
+                    <ng-container *ngTemplateOutlet="employeeField"></ng-container>
+                }
             </app-ui-form-section>
 
             @if(actionType == 'create' || actionType == 'edit'){

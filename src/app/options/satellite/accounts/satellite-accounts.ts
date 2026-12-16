@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Users, USERS_PAGE_IMPORTS } from '../../admin/users/users';
 import { SatelliteAccountService } from '../../../services/user/satellite-account-service';
+import { Employee } from '../../../models/production/employee';
 import { satelliteUsername } from '../../../common/functions/satellite-username';
 
 /** Same page as admin/users, restricted to satellite accounts; the backend assigns their role. */
@@ -19,6 +20,19 @@ export class SatelliteAccounts extends Users {
 
   protected override get employeeLabel() {
     return 'Satélite';
+  }
+
+  protected override get employeeFirst() {
+    return true;
+  }
+
+  protected override get employeePlaceholder() {
+    return 'Buscar por nombre o NIT, CC, etc.';
+  }
+
+  /** Document number first, then company name and the contact name. */
+  protected override employeeOptionLabel(e: Employee) {
+    return [e.id_number, e.company_name, `${e.first_name} ${e.last_name1}`.trim()].filter(Boolean).join(' - ');
   }
 
   protected override get emailRequired() {

@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { WorkSpaceLayout } from '../../../layouts/work-space-layout/work-space-layout';
 import { DataTable } from '../../../shared/components/table/data-table/data-table';
 import { EmployeeDirectoryService } from '../../../services/user/employee-directory-service';
+import { Employee } from '../../../models/production/employee';
 import { SideModalLayout } from '../../../shared/components/layout/side-modal-layout/side-modal-layout';
 import { ModalLayout } from '../../../shared/components/layout/modal-layout/modal-layout';
 import { TableTemplate } from '../../../directives/table-template';
@@ -26,7 +27,7 @@ import { TableActionEvent } from '../../../common/interfaces/table-action-event'
 import { CharSquare } from "../../../shared/components/widgets/char-square/char-square";
 import { UiCombobox } from '../../../shared/elements/ui-combobox/ui-combobox';
 import { TableColumn } from '../../../common/interfaces/table-column';
-import { TitleCasePipe } from '@angular/common';
+import { NgTemplateOutlet, TitleCasePipe } from '@angular/common';
 import { apiNonFieldErrors } from '../../../common/functions/api-error';
 
 
@@ -50,6 +51,7 @@ export const USERS_PAGE_IMPORTS = [
     CharSquare,
     UiCombobox,
     TitleCasePipe,
+    NgTemplateOutlet,
 ];
 
 @Component({
@@ -82,6 +84,20 @@ export class Users extends BaseCrudPage<User> {
   /** Page variations; the defaults are the admin/users behavior. */
   protected get employeeLabel(): string {
     return this.employeeRequired ? 'Empleado' : 'Empleado (opcional)';
+  }
+
+  /** Whether the employee combobox goes above username/email (default: below). */
+  protected get employeeFirst(): boolean {
+    return false;
+  }
+
+  protected get employeePlaceholder(): string {
+    return this.employeeRequired ? 'Buscar por nombre o cédula' : 'Sin empleado - buscar por nombre o cédula';
+  }
+
+  /** Text of one option of the employee combobox. */
+  protected employeeOptionLabel(e: Employee): string {
+    return `${e.first_name} ${e.last_name1} - ${e.id_number}${e.is_satellite ? ' - SATELITE' : ''}`;
   }
 
   protected get emailRequired(): boolean {
@@ -184,7 +200,7 @@ export class Users extends BaseCrudPage<User> {
       this.employees.set(
         list.map((e) => ({
           id: e.id,
-          label: `${e.first_name} ${e.last_name1} - ${e.id_number}${e.is_satellite ? ' - SATELITE' : ''}`,
+          label: this.employeeOptionLabel(e),
           email: e.email,
           company_name: e.company_name,
         })),
