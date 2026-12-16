@@ -30,9 +30,13 @@ export class SatelliteAccounts extends Users {
     return 'Buscar por nombre o NIT, CC, etc.';
   }
 
-  /** Document number first, then company name and the contact name. */
+  /** "Company Name - Document Number - Contact Name"; empty parts are skipped. */
   protected override employeeOptionLabel(e: Employee) {
-    return [e.id_number, e.company_name, `${e.first_name} ${e.last_name1}`.trim()].filter(Boolean).join(' - ');
+    const contact = [e.first_name, e.last_name1].map((p) => p?.trim()).filter(Boolean).join(' ');
+    return [e.company_name, e.id_number, contact]
+      .map((p) => (p == null ? '' : String(p).trim()))
+      .filter(Boolean)
+      .join(' - ');
   }
 
   protected override get emailRequired() {

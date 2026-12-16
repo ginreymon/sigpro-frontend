@@ -44,6 +44,7 @@
     [disabled]="disabled"
     (input)="onInputChange($any($event.target).value)"
     (focus)="focused.set(true); onFocus()"
+    (click)="onClick()"
     (keydown)="onKeyDown($event)"
     (blur)="onBlur()"
   />
@@ -54,7 +55,8 @@
     [attr.id]="listboxId()"
     [style]="style()"
     [class.hidden]="!isOpen()"
-    class="max-h-56 overflow-auto rounded border border-gray-300 bg-white text-sm shadow-lg"
+    (mousedown)="$event.preventDefault()"
+    class="max-h-56 overflow-auto overscroll-contain touch-pan-y rounded border border-gray-300 bg-white text-sm shadow-lg"
   >
     @if (loading) {
     <li class="px-4 py-1.5 text-slate-500" role="status">Cargando...</li>

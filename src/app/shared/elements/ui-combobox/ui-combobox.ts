@@ -74,7 +74,14 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
   activeIndex = signal(0);
   style = signal<Record<string, string>>({});
 
-  private readonly scrollHandler = (): void => this.close();
+  // Scrolling the list itself must not close it; only scrolling anything else does.
+  private readonly scrollHandler = (event: Event): void => {
+    if (this.dropdownRef?.nativeElement.contains(event.target as Node)) return;
+    this.reposition();
+  };
+  // Mobile: the virtual keyboard resizes the viewport and scrolls the page on focus,
+  // so these must follow the input instead of closing the panel.
+  private readonly resizeHandler = (): void => this.reposition();
 
   private label(item: any): string {
     return this.key ? item[this.key] : item;
@@ -127,19 +134,39 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
   }
 
   ngOnDestroy(): void {
-    document.removeEventListener('scroll', this.scrollHandler, true);
+    this.removeCloseListeners();
     this.dropdownRef?.nativeElement.remove();
   }
 
   @HostListener('document:click', ['$event'])
   onDocumentClick(event: MouseEvent): void {
-    if (this.isOpen() && !this.elementRef.nativeElement.contains(event.target as Node)) {
+    const target = event.target as Node;
+    if (
+      this.isOpen() &&
+      !this.elementRef.nativeElement.contains(target) &&
+      !this.dropdownRef?.nativeElement.contains(target)
+    ) {
       this.close();
     }
   }
 
-  private open(): void {
+  private removeCloseListeners(): void {
+    document.removeEventListener('scroll', this.scrollHandler, true);
+    window.removeEventListener('resize', this.resizeHandler);
+  }
+
+  /** Keeps the panel anchored to the input; closes it if the input scrolled out of view. */
+  private reposition(): void {
+    if (!this.isOpen()) return;
     const rect = this.elementRef.nativeElement.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) {
+      this.close();
+      return;
+    }
+    this.setPosition(rect);
+  }
+
+  private setPosition(rect: DOMRect): void {
     const style: Record<string, string> = {
       position: 'fixed',
       left: `${rect.left}px`,
@@ -154,18 +181,36 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
     }
 
     this.style.set(style);
+  }
+
+  private open(): void {
+    if (this.disabled) return;
+    const wasOpen = this.isOpen();
+    this.setPosition(this.elementRef.nativeElement.getBoundingClientRect());
     this.isOpen.set(true);
     document.addEventListener('scroll', this.scrollHandler, true);
+    window.addEventListener('resize', this.resizeHandler);
+
+    // Native-select behavior: start on the selected option when first opening.
+    if (!wasOpen) {
+      const selected = this.filteredItems().findIndex((i) => this.isSelected(i));
+      this.activeIndex.set(selected < 0 ? 0 : selected);
+      if (selected > 0) this.scrollActiveIntoView();
+    }
+  }
+
+  /** Re-opens on click when the input is still focused (after Escape or a selection). */
+  onClick(): void {
+    if (!this.isOpen()) this.open();
   }
 
   onInputChange(text: string): void {
     this.searchText.set(text);
-    this.activeIndex.set(0);
     this.open();
+    this.activeIndex.set(0);
   }
 
   onFocus(): void {
-    this.activeIndex.set(0);
     this.open();
   }
 
@@ -181,14 +226,27 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
       this.scrollActiveIntoView();
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
+      if (!this.isOpen()) {
+        this.open();
+        return;
+      }
       this.activeIndex.set(Math.max(this.activeIndex() - 1, 0));
       this.scrollActiveIntoView();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      if (!this.isOpen() || !this.filteredItems().length) return;
+      event.preventDefault();
+      this.activeIndex.set(event.key === 'Home' ? 0 : this.filteredItems().length - 1);
+      this.scrollActiveIntoView();
     } else if (event.key === 'Enter') {
+      // Closed: let Enter behave normally (e.g. submit the form).
+      if (!this.isOpen()) return;
       event.preventDefault();
       const item = this.filteredItems()[this.activeIndex()];
       if (item) this.selectItem(item);
     } else if (event.key === 'Escape') {
+      if (!this.isOpen()) return;
       event.preventDefault();
+      event.stopPropagation(); // do not also close a parent modal
       this.close();
     }
   }
@@ -204,11 +262,15 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
   }
 
   private scrollActiveIntoView(): void {
-    queueMicrotask(() => {
-      const el = this.dropdownRef?.nativeElement.querySelector(
-        `[data-index="${this.activeIndex()}"]`,
-      );
-      el?.scrollIntoView({ block: 'nearest' });
+    // Wait for the render so the panel is visible and the option rows are up to date.
+    requestAnimationFrame(() => {
+      const list = this.dropdownRef?.nativeElement;
+      const el = list?.querySelector<HTMLElement>(`[data-index="${this.activeIndex()}"]`);
+      if (!list || !el) return;
+      // Adjust only the list's own scroll; scrollIntoView could also scroll the page or modal.
+      if (el.offsetTop < list.scrollTop) list.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight)
+        list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight;
     });
   }
 
@@ -218,7 +280,7 @@ export class UiCombobox extends BaseControlValueAccessor<any> implements AfterVi
 
   private close(): void {
     this.isOpen.set(false);
-    document.removeEventListener('scroll', this.scrollHandler, true);
+    this.removeCloseListeners();
 
     if (!this.searchText().trim()) {
       this.clear();
