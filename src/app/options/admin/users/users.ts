@@ -40,7 +40,7 @@ import { TitleCasePipe } from '@angular/common';
     UiLabelButton,   
     UiFormField,
     UiFormSection,
-    UiSelectAccordionItem,
+    UiSelectAccordionItem,
     ReactiveFormsModule,
     UiInput,
     UiErrorMessage,
@@ -157,7 +157,7 @@ export class Users extends BaseCrudPage<User> {
       this.employees.set(
         list.map((e) => ({
           id: e.id,
-          label: `${e.first_name} ${e.last_name1} - ${e.id_number}`,
+          label: `${e.first_name} ${e.last_name1} - ${e.id_number}${e.is_satellite ? ' - SATELITE' : ''}`,
         })),
       ),
     );

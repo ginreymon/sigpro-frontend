@@ -19,5 +19,6 @@ export interface Employee extends AuditEntity {
   cost_group_description: string | null;
   last_module?: { id: number; name: string } | null;
   is_apprentice?: boolean;
+  is_satellite?: boolean;
   full_name?: string;
 }
