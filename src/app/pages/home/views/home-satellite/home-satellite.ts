@@ -49,6 +49,7 @@ export class HomeSatellite {
 
   /** Orders in the saved priority sequence (rank = index + 1); the search narrows what is listed, not the ranks. */
   private sequence = computed<SatelliteOrder[]>(() => this.orderService.sequence(this.satellite()?.production_orders ?? []));
+  readonly total = computed(() => this.sequence().length);
   readonly orders = computed(() => {
     // Same rule as the mockup: the text is contained in the OP number or in the reference.
     const q = this.query().trim().toLowerCase();
