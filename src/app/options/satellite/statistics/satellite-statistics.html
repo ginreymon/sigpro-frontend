@@ -1,0 +1,51 @@
+<app-satellite-shell section="statistics" title="Estadísticas" subtitle="Capacidad, entrega a tiempo y calidad del satélite. Datos de ejemplo.">
+  <div class="grid gap-4" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr))">
+    @for (k of kpis; track k.title) {
+      <section class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-sm font-semibold text-slate-700">{{ k.title }}</h2>
+        <div class="flex items-baseline gap-2">
+          <strong [class]="'text-3xl font-semibold tabular-nums ' + (k.ok ? 'text-success' : 'text-warning')">{{ k.big }}</strong>
+          <span class="text-xs text-slate-500">{{ k.sub }}</span>
+        </div>
+        <div class="h-2 overflow-hidden rounded-full bg-slate-100" role="img" [attr.aria-label]="k.title + ' ' + k.big">
+          <div [class]="'h-full rounded-full ' + (k.ok ? 'bg-green-500' : 'bg-amber-500')" [style.width.%]="k.bar > 100 ? 100 : k.bar"></div>
+        </div>
+        <ul class="flex flex-col gap-1 text-sm text-slate-600">
+          @for (l of k.lines; track l) {
+            <li [innerHTML]="l"></li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+
+  <section class="mt-4 rounded-xl border border-slate-200 bg-white p-5">
+    <h2 class="mb-2 text-sm font-semibold text-slate-700">Últimos 6 meses</h2>
+    <div class="overflow-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-left text-xs text-slate-500">
+            <th class="py-2 font-medium">Mes</th>
+            <th class="py-2 font-medium" colspan="2">A tiempo (meta {{ goal.onTime }}%)</th>
+            <th class="py-2 font-medium" colspan="2">Calidad (meta {{ goal.quality }}%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of months; track m; let i = $index) {
+            <tr class="border-b border-slate-100 last:border-0">
+              <td class="py-2">{{ m }}@if (i === months.length - 1) { <span class="text-xs text-slate-500"> (actual)</span> }</td>
+              <td class="w-1/4 py-2 pr-2">
+                <div class="h-2 overflow-hidden rounded-full bg-slate-100"><div [class]="'h-full rounded-full ' + (onTime[i] >= goal.onTime ? 'bg-green-500' : 'bg-amber-500')" [style.width.%]="onTime[i]"></div></div>
+              </td>
+              <td class="py-2 pr-4 tabular-nums">{{ onTime[i] | number: '1.0-0' }}%</td>
+              <td class="w-1/4 py-2 pr-2">
+                <div class="h-2 overflow-hidden rounded-full bg-slate-100"><div [class]="'h-full rounded-full ' + (quality[i] >= goal.quality ? 'bg-green-500' : 'bg-amber-500')" [style.width.%]="quality[i]"></div></div>
+              </td>
+              <td class="py-2 tabular-nums">{{ quality[i] | number: '1.0-0' }}%</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</app-satellite-shell>

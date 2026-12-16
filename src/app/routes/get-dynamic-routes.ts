@@ -12,6 +12,11 @@ const EXTRA_ROUTES: Record<string, { path: string; componentKey: string }[]> = {
     { path: 'priorities/:satelliteUuid', componentKey: 'satellites/priorities-detail' },
     { path: ':uuid/production-orders/:type/:number', componentKey: 'satellites/order-detail' },
   ],
+  // The four satellite pages keep the selected satellite UUID in the URL, so the tabs stay in the same satellite.
+  'satellites/home': [{ path: 'home/:satelliteUuid', componentKey: 'satellites/home' }],
+  'satellites/statistics': [{ path: 'statistics/:satelliteUuid', componentKey: 'satellites/statistics' }],
+  'satellites/deliveries': [{ path: 'deliveries/:satelliteUuid', componentKey: 'satellites/deliveries' }],
+  'satellites/documents': [{ path: 'documents/:satelliteUuid', componentKey: 'satellites/documents' }],
 };
 
 export function getDynamicRoutes(): Route[] {

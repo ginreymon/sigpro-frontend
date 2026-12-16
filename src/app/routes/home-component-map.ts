@@ -13,4 +13,5 @@ export const homeComponentMap: Record<string, ComponentLoader> = {
   'HomeEngineer': () => import('../pages/home/views/home-engineer/home-engineer').then((m) => m.HomeEngineer),
   'HomeAdmin': () => import('../pages/home/views/home-system-monitoring/home-system-monitoring').then((m) => m.HomeSystemMonitoring),
   'HomeScreenPrinter': () => import('../pages/home/views/home-screen-printer/home-screen-printer').then((m) => m.HomeScreenPrinter),
+  'HomeSatellite': () => import('../pages/home/views/home-satellite/home-satellite').then((m) => m.HomeSatellite),
 };

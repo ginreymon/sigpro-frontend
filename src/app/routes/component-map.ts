@@ -37,6 +37,10 @@ export const componentMap: Record<string, ComponentLoader> = {
   'satellites/priorities': () => import('../options/satellite/priorities/priorities').then((m) => m.Priorities),
   'satellites/priorities-detail': () => import('../options/satellite/priorities-detail/satellite-priorities-detail').then((m) => m.SatellitePrioritiesDetail),
   'satellites/order-detail': () => import('../options/satellite/order-detail/satellite-order-detail').then((m) => m.SatelliteOrderDetail),
+  'satellites/home': () => import('../pages/home/views/home-satellite/home-satellite').then((m) => m.HomeSatellite),
+  'satellites/statistics': () => import('../options/satellite/statistics/satellite-statistics').then((m) => m.SatelliteStatistics),
+  'satellites/deliveries': () => import('../options/satellite/deliveries/satellite-deliveries').then((m) => m.SatelliteDeliveries),
+  'satellites/documents': () => import('../options/satellite/documents/satellite-documents').then((m) => m.SatelliteDocuments),
   'satellites/accounts': () => import('../options/satellite/accounts/satellite-accounts').then((m) => m.SatelliteAccounts),
   'satellites/reference-status': () => import('../options/satellite/reference-status/reference-status').then((m) => m.ReferenceStatus),
 };

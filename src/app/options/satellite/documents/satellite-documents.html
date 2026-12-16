@@ -1,0 +1,34 @@
+<app-satellite-shell section="documents" title="Documentos de entrega" subtitle="Entregas realizadas y el PDF generado para cada una. Datos de ejemplo.">
+  @if (rows.length === 0) {
+    <p class="py-10 text-center text-sm text-slate-500">Aún no hay documentos. Cuando generes un documento de entrega, aparecerá aquí.</p>
+  } @else {
+    <div class="overflow-auto rounded-xl border border-slate-200 bg-white">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-left text-xs text-slate-500">
+            <th class="px-4 py-3 font-medium">Orden de producción</th>
+            <th class="px-4 py-3 font-medium">Referencia</th>
+            <th class="px-4 py-3 font-medium">N.º de documento</th>
+            <th class="px-4 py-3"><span class="sr-only">Descargar</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of rows; track d.number) {
+            <tr class="border-b border-slate-100 last:border-0">
+              <td class="px-4 py-3 font-semibold tabular-nums text-slate-900">OP {{ d.op }}</td>
+              <td class="px-4 py-3">{{ d.reference }}</td>
+              <td class="px-4 py-3 tabular-nums">{{ d.number }}</td>
+              <td class="px-4 py-3 text-right">
+                <button type="button" [title]="'Descargar ' + d.number" [attr.aria-label]="'Descargar ' + d.number"
+                  class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-slate-200 px-3 text-sm font-medium text-slate-700 outline-none transition-colors hover:border-brand-300 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-200 sm:min-h-8"
+                  (click)="download(d)">
+                  <app-ui-icon iconName="download" class="h-4 w-4"></app-ui-icon>Descargar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-satellite-shell>

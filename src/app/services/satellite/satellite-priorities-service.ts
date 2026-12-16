@@ -20,6 +20,18 @@ export class SatellitePrioritiesService {
   }
 
   /**
+   * The satellite linked to the logged-in user (`?mine=true`, resolved by the backend from the session).
+   * Emits null when the user has no satellite (404); any other failure is an error.
+   */
+  getMySatellite(): Observable<SatelliteSummary | null> {
+    const params = new HttpParams().set('mine', 'true');
+    return this.http.get<SatellitePriorities>(`${environment.BASE_API_URL}/satellites/priorities/`, { params }).pipe(
+      map((data) => data.satellites[0] ?? null),
+      catchError((err: unknown) => (err instanceof HttpErrorResponse && err.status === 404 ? of(null) : throwError(() => err))),
+    );
+  }
+
+  /**
    * One satellite with its production orders, filtered by the backend through `?satellite=<uuid>`.
    * Emits null when the backend answers 404 (unknown satellite); any other failure is an error.
    * The returned satellite must carry the requested UUID, so a mismatched payload is never shown.

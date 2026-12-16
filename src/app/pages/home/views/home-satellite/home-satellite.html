@@ -1,0 +1,47 @@
+<app-satellite-shell section="home" [showHeader]="false" [padded]="false" [autoResolve]="true" [resolvedUuid]="satelliteUuid()">
+  <section aria-labelledby="home-orders">
+    <h2 id="home-orders" class="mb-3 text-xl font-semibold text-gray-900">Órdenes de producción</h2>
+
+    @switch (state().kind) {
+      @case ('loading') {
+        <div class="flex flex-col gap-2" role="status" aria-label="Cargando órdenes">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <div class="h-[76px] skeleton rounded-xl"></div>
+          }
+        </div>
+      }
+      @case ('not-found') {
+        <p class="py-10 text-center text-sm text-slate-500">No se encontró un satélite asociado a tu usuario.</p>
+      }
+      @case ('error') {
+        <div class="flex flex-col items-center gap-2 py-10 text-sm text-slate-600">
+          <p>No se pudieron cargar las órdenes.</p>
+          <button title="Reintentar la carga" type="button" class="btn-link" (click)="retry()">Reintentar</button>
+        </div>
+      }
+      @case ('ready') {
+        <div class="mb-3 max-w-xl">
+          <app-searcher [live]="true" placeholder="Buscar por referencia u orden de producción" (onSearch)="query.set($event)"></app-searcher>
+        </div>
+        @if (orders().length === 0) {
+          <p class="py-10 text-center text-sm text-slate-500" aria-live="polite">
+            {{ query() ? 'No se encontraron órdenes.' : 'No hay órdenes asignadas.' }}
+          </p>
+        } @else {
+          <div class="flex flex-col gap-2" role="list">
+            @for (o of orders(); track o.item.documentId) {
+              <div role="listitem">
+                <app-priority-order-card
+                  [item]="o.item"
+                  [rank]="o.rank"
+                  [draggable]="false"
+                  (toggle)="clicked()"
+                  (sendSupplies)="clicked()"></app-priority-order-card>
+              </div>
+            }
+          </div>
+        }
+      }
+    }
+  </section>
+</app-satellite-shell>
