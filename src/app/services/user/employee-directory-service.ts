@@ -10,8 +10,11 @@ export class EmployeeDirectoryService extends BaseCrudService<Employee> {
   protected override _endpoint: string = '/user/employee-directory/';
 
   /** Employees without an account, plus the one already linked to `includeUserId`. */
-  available(includeUserId?: number): Observable<Employee[]> {
-    const params: Record<string, number> = includeUserId ? { include_user: includeUserId } : {};
+  available(includeUserId?: number, extra: Record<string, string | number | boolean> = {}): Observable<Employee[]> {
+    const params: Record<string, string | number | boolean> = {
+      ...extra,
+      ...(includeUserId ? { include_user: includeUserId } : {}),
+    };
     return this.http.get<Employee[]>(`${this.endpoint}available/`, { params });
   }
 }

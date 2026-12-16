@@ -29,9 +29,8 @@ import { TableColumn } from '../../../common/interfaces/table-column';
 import { TitleCasePipe } from '@angular/common';
 
 
-@Component({
-  selector: 'app-users',
-  imports: [
+/** Shared by `Users` and the pages that reuse its template (e.g. satellite accounts). */
+export const USERS_PAGE_IMPORTS = [
     WorkSpaceLayout,
     DataTable,
     TableTemplate,
@@ -49,8 +48,12 @@ import { TitleCasePipe } from '@angular/common';
     UiBadge,
     CharSquare,
     UiCombobox,
-    TitleCasePipe
-],
+    TitleCasePipe,
+];
+
+@Component({
+  selector: 'app-users',
+  imports: USERS_PAGE_IMPORTS,
   templateUrl: './users.html',
   styleUrl: './users.css',
 })
@@ -68,6 +71,16 @@ export class Users extends BaseCrudPage<User> {
   ) {
     super(userService);
     this.loadList(this.roleService, this.roles, false);
+  }
+
+  /** Extra query params for the `available` employees request; subclasses scope the list. */
+  protected employeeScope(): Record<string, string | number | boolean> {
+    return {};
+  }
+
+  /** Whether the account must be linked to an employee. */
+  protected get employeeRequired(): boolean {
+    return false;
   }
 
   protected override get actions() {
@@ -98,7 +111,7 @@ export class Users extends BaseCrudPage<User> {
         [Validators.required, Validators.minLength(8), Validators.pattern(/^[A-Za-z0-9._]+$/)],
       ],
       email: ['', [Validators.email]],
-      employee_local_id: [null],
+      employee_local_id: [null, this.employeeRequired ? [Validators.required] : []],
       password: [null, passwordValidators],
       confirmPassword: [null, passwordValidators],
       role: [null, Validators.required],
@@ -153,7 +166,7 @@ export class Users extends BaseCrudPage<User> {
   }
 
   private loadEmployees(userId?: number) {
-    this.employeeDirectoryService.available(userId).subscribe((list) =>
+    this.employeeDirectoryService.available(userId, this.employeeScope()).subscribe((list) =>
       this.employees.set(
         list.map((e) => ({
           id: e.id,
