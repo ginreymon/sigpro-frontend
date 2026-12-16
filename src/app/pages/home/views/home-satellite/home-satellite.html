@@ -3,9 +3,8 @@
     <div class="mb-3 flex items-baseline justify-between gap-3">
       <h2 id="home-orders" class="text-xl font-semibold text-gray-900">Órdenes de producción</h2>
       @if (state().kind === 'ready') {
-        <span class="shrink-0 text-sm tabular-nums text-slate-600" aria-live="polite">
-          {{ query() ? orders().length + ' de ' + total() : total() }} {{ total() === 1 ? 'orden' : 'órdenes' }}
-        </span>
+        <app-ui-badge class="shrink-0" intent="default" aria-live="polite"
+          [label]="(query() ? orders().length + ' de ' + total() : total()) + ' ' + (total() === 1 ? 'orden' : 'órdenes')"></app-ui-badge>
       }
     </div>
 
@@ -53,4 +52,5 @@
       }
     }
   </section>
+  <app-ui-scroll-top-button></app-ui-scroll-top-button>
 </app-satellite-shell>

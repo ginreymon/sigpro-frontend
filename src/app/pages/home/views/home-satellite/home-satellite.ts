@@ -6,6 +6,8 @@ import { SatellitePrioritiesService } from '../../../../services/satellite/satel
 import { DialogService } from '../../../../services/common/dialog-service';
 import { SatelliteOrder, SatelliteOrderService } from '../../../../services/satellite/satellite-order-service';
 import { PriorityOrderCard } from '../../../../options/satellite/priorities/priority-order-card';
+import { UiScrollTopButton } from '../../../../shared/elements/ui-scroll-top-button/ui-scroll-top-button';
+import { UiBadge } from '../../../../shared/elements/ui-badge/ui-badge';
 import { Searcher } from '../../../../shared/components/form-controls/searcher/searcher';
 import { SatelliteShell } from '../../../../options/satellite/satellite-shell/satellite-shell';
 import { satelliteUuidParam } from '../../../../options/satellite/satellite-shell/satellite-uuid';
@@ -15,7 +17,7 @@ type HomeState = { kind: 'idle' | 'loading' | 'error' | 'not-found' } | { kind: 
 /** Inicio of a satellite: its real production orders in priority order (GET /satellites/priorities/?satellite=<uuid>, or ?mine=true without UUID in the route). */
 @Component({
   selector: 'app-home-satellite',
-  imports: [SatelliteShell, PriorityOrderCard, Searcher],
+  imports: [SatelliteShell, PriorityOrderCard, Searcher, UiBadge, UiScrollTopButton],
   templateUrl: './home-satellite.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
