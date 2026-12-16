@@ -45,8 +45,6 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
   private oauthProviders = signal<OAuthProviders | null>(null);
   socialButtons = computed(() => SOCIAL_BUTTONS.filter((b) => this.oauthProviders()?.[b.key]));
   oauthProvider = signal<OAuthProvider | null>(null);
-  // True until the providers request settles; shows a placeholder instead of a late pop-in.
-  providersLoading = signal(true);
 
   constructor(
     private fb: FormBuilder,
@@ -71,8 +69,10 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    // The page loader stays up until the providers request settles, so the buttons never pop in late.
+    this.loaderService.showLoader();
     this.auth.getOAuthProviders()
-    .pipe(finalize(() => this.providersLoading.set(false)))
+    .pipe(finalize(() => { if (!this.isLoading()) this.loaderService.hideLoader(); }))
     .subscribe({
       next: (providers) => this.oauthProviders.set(providers),
       error: () => {}, // no social buttons; the password login keeps working
