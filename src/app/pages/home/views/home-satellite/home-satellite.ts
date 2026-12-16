@@ -20,7 +20,6 @@ type HomeState = { kind: 'idle' | 'loading' | 'error' | 'not-found' } | { kind: 
   imports: [SatelliteShell, PriorityOrderCard, Searcher, UiBadge, UiScrollTopButton],
   templateUrl: './home-satellite.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block h-full' }, // fill <main> so the panel scroller (and its scrollbar) reaches the screen bottom
 })
 export class HomeSatellite {
   readonly uuid = satelliteUuidParam();

@@ -1,6 +1,7 @@
-<div class="p-6">
-  <h1 class="text-3xl font-semibold text-gray-800 mb-6">
-    {{ greeting }} <span class="text-brand-400"> {{username}} </span>
-  </h1>
-  <ng-container *ngComponentOutlet="homeComponent()" />
-</div>
+<app-panel-layout [padded]="true">
+  <!-- Greeting = eyebrow, user name = brand-coloured title: same header component as every other view. -->
+  <app-page-header panel-header [eyebrow]="greeting" [title]="username" tone="brand" [compact]="true"></app-page-header>
+  <div panel-content>
+    <ng-container *ngComponentOutlet="homeComponent()" />
+  </div>
+</app-panel-layout>

@@ -2,11 +2,13 @@ import { Component, OnInit, signal, Type } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { AuthService } from '../../services/auth/auth-service';
 import { LoaderService } from '../../services/common/loader-service';
+import { PageHeader } from '../../shared/components/layout/page-header/page-header';
+import { PanelLayout } from '../../shared/components/layout/panel-layout/panel-layout';
 import { homeComponentMap, homeDefaultLoader } from '../../routes/home-component-map';
 
 @Component({
   selector: 'app-home',
-  imports: [NgComponentOutlet],
+  imports: [NgComponentOutlet, PageHeader, PanelLayout],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
