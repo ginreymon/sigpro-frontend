@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { BehaviorSubject, catchError, combineLatest, filter, map, of, startWith, switchMap, take } from 'rxjs';
+import { EMPTY, Subject, catchError, combineLatest, distinctUntilChanged, exhaustMap, filter, fromEvent, map, merge, of, startWith, switchMap, take, tap, timer } from 'rxjs';
 import { SatelliteSummary } from '../../../../models/satellite/satellite-priorities';
 import { SatellitePrioritiesService } from '../../../../services/satellite/satellite-priorities-service';
 import { DialogService } from '../../../../services/common/dialog-service';
@@ -17,6 +17,13 @@ import { satelliteUuidParam } from '../../../../options/satellite/satellite-shel
 
 type HomeState = { kind: 'idle' | 'loading' | 'error' | 'not-found' } | { kind: 'ready'; satellite: SatelliteSummary };
 
+/** Refresh period: orders change rarely, so a few seconds keeps the view near the administrator's without taxing battery or server. */
+const POLL_MS = 4000;
+
+/** Same state when both are ready with identical payload, so signals (and the UI) only update on real changes. */
+const sameState = (a: HomeState, b: HomeState): boolean =>
+  a.kind === b.kind && (a.kind !== 'ready' || JSON.stringify(a.satellite) === JSON.stringify((b as typeof a).satellite));
+
 /** Inicio of a satellite: its real production orders in priority order (GET /satellites/priorities/?satellite=<uuid>, or ?mine=true without UUID in the route). */
 @Component({
   selector: 'app-home-satellite',
@@ -27,25 +34,44 @@ type HomeState = { kind: 'idle' | 'loading' | 'error' | 'not-found' } | { kind: 
 export class HomeSatellite {
   readonly uuid = satelliteUuidParam();
   readonly query = signal('');
-  private reload = new BehaviorSubject<void>(undefined);
+  private reload = new Subject<void>();
   private service = inject(SatellitePrioritiesService);
   private orderService = inject(SatelliteOrderService);
   private dialog = inject(DialogService);
   private router = inject(Router);
 
-  readonly state = toSignal(
-    combineLatest([toObservable(this.uuid), this.reload]).pipe(
-      // Route UUID wins; without it the satellite is the one linked to the logged-in user.
-      switchMap(([uuid]) =>
-        (uuid ? this.service.getSatellite(uuid) : this.service.getMySatellite()).pipe(
-          map((satellite): HomeState => (satellite ? { kind: 'ready', satellite } : { kind: 'not-found' })),
-          catchError(() => of<HomeState>({ kind: 'error' })),
-          startWith<HomeState>({ kind: 'loading' }),
+  readonly state = signal<HomeState>({ kind: 'idle' }, { equal: sameState });
+
+  constructor() {
+    const visible$ = fromEvent(document, 'visibilitychange').pipe(
+      map(() => !document.hidden),
+      startWith(!document.hidden),
+      distinctUntilChanged(),
+    );
+    // One loop only: switchMap restarts it on route UUID change or tab visibility change (immediate fetch when
+    // visible again), exhaustMap drops ticks while a request is in flight, and a hidden tab runs no timer at all.
+    combineLatest([toObservable(this.uuid).pipe(tap(() => this.state.set({ kind: 'loading' }))), visible$])
+      .pipe(
+        switchMap(([uuid, visible]) =>
+          visible
+            ? merge(
+                timer(0, POLL_MS).pipe(filter((i) => i === 0 || this.state().kind !== 'not-found')),
+                this.reload,
+              ).pipe(exhaustMap(() => this.fetch(uuid)))
+            : EMPTY,
         ),
-      ),
-    ),
-    { initialValue: { kind: 'idle' } as HomeState },
-  );
+        takeUntilDestroyed(),
+      )
+      .subscribe((next) => this.state.set(next));
+  }
+
+  /** Route UUID wins; without it the satellite is the one linked to the logged-in user. A failed refresh keeps the data on screen. */
+  private fetch(uuid: string | null) {
+    return (uuid ? this.service.getSatellite(uuid) : this.service.getMySatellite()).pipe(
+      map((satellite): HomeState => (satellite ? { kind: 'ready', satellite } : { kind: 'not-found' })),
+      catchError(() => of<HomeState>(this.state().kind === 'ready' ? this.state() : { kind: 'error' })),
+    );
+  }
 
   readonly satellite = computed(() => {
     const s = this.state();
@@ -87,6 +113,7 @@ export class HomeSatellite {
   }
 
   retry(): void {
+    this.state.set({ kind: 'loading' });
     this.reload.next();
   }
 }
