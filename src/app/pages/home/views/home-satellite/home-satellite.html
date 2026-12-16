@@ -9,9 +9,8 @@
     </div>
 
     @if (picking() || state().kind === 'ready') {
-      <!-- Sticky so the search stays reachable while scrolling a long list on a phone. The administrator also gets
-           the satellite selector beside it (that satellite's UUID goes to /satellites/home/:uuid). -->
-      <div class="sticky top-0 z-10 mb-3 flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center">
+      <!-- The administrator also gets the satellite selector beside the search (that satellite's UUID goes to /satellites/home/:uuid). -->
+      <div class="mb-3 flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center">
         <div class="min-w-0 sm:flex-1">
           <app-searcher [live]="true" placeholder="Buscar por referencia u orden de producción" (onSearch)="query.set($event)"></app-searcher>
         </div>
