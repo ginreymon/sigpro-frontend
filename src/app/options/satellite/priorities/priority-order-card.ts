@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, input, output, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { SatelliteOrder } from '../../../services/satellite/satellite-order-service';
+import { UiDragHandle } from '../../../shared/elements/ui-drag-handle/ui-drag-handle';
 import { UiButton } from '../../../shared/elements/ui-button/ui-button';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 import { UiPriorityBadge } from '../../../shared/elements/ui-priority-badge/ui-priority-badge';
@@ -8,7 +9,7 @@ import { UiTooltipFixed } from '../../../shared/elements/ui-tooltip-fixed/ui-too
 
 @Component({
   selector: 'app-priority-order-card',
-  imports: [DatePipe, UiButton, UiIcon, UiPriorityBadge, UiTooltipFixed],
+  imports: [DatePipe, UiDragHandle, UiButton, UiIcon, UiPriorityBadge, UiTooltipFixed],
   templateUrl: './priority-order-card.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
@@ -17,6 +18,7 @@ export class PriorityOrderCard {
   item = input.required<SatelliteOrder>();
   rank = input.required<number>();
   draggable = input(true);
+  showHandle = input(true); // false hides the drag handle (read-only lists)
   dragging = input(false);
   sendingSupplies = input(false);
   expanded = input(false);

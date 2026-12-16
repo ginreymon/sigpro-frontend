@@ -71,7 +71,7 @@
                 } @else if (details().get(item.documentId); as detail) {
                   <!-- inert while a save runs: no SKU selection can change under the request -->
                   <div class="min-h-0 flex-1 overflow-auto p-2" [attr.inert]="saving() ? '' : null">
-                    <app-production-orders-grid #grid [headerTooltips]="false" [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"
+                    <app-production-orders-grid #grid class="block h-full" [headerTooltips]="false" [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"
                       [onSendConfirmed]="sendConfirmed" [sendBusy]="sending()" [sendBlocked]="!canSend()" [sendStatus]="sendResult()"></app-production-orders-grid>
                   </div>
                   <footer class="flex shrink-0 flex-col gap-2 border-t border-brand-200 bg-brand-50 p-3 dark:border-brand-700 dark:bg-slate-800 sm:flex-row sm:items-center sm:justify-between">

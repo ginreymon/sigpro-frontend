@@ -1,23 +1,14 @@
-<article [class]="'flex items-center gap-2 rounded-xl border bg-white p-3 transition-colors duration-200 ' + (dragging() ? 'border-emerald-300 bg-emerald-50 shadow-lg ring-2 ring-inset ring-emerald-300' : expanded() ? 'border-brand-200 border-l-4 border-l-brand bg-brand-50/50 dark:border-brand-700' : 'border-gray-200')">
-  <button
-    type="button"
-    class="flex h-11 w-11 shrink-0 touch-none select-none items-center justify-center rounded-lg text-slate-500 outline-none transition-colors duration-200 hover:bg-brand-50 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-    [class.cursor-grab]="draggable()"
-    [class.cursor-grabbing]="dragging()"
-    [disabled]="!draggable()"
-    [attr.aria-label]="'Mover ' + item().documentType + ' ' + item().documentNumber + ', prioridad ' + rank() + '. Usa las flechas arriba y abajo.'"
-    [title]="draggable() ? 'Arrastrar para reordenar' : 'Limpia la búsqueda para reordenar'"
-    (pointerdown)="handleDown.emit($event)"
-    (pointermove)="handleMove.emit($event)"
-    (pointerup)="handleUp.emit($event)"
-    (pointercancel)="handleUp.emit($event)"
-    (keydown)="handleKey.emit($event)">
-    <svg viewBox="0 0 20 20" class="h-5 w-5" fill="currentColor" aria-hidden="true">
-      <circle cx="7" cy="5" r="1.5" /><circle cx="13" cy="5" r="1.5" />
-      <circle cx="7" cy="10" r="1.5" /><circle cx="13" cy="10" r="1.5" />
-      <circle cx="7" cy="15" r="1.5" /><circle cx="13" cy="15" r="1.5" />
-    </svg>
-  </button>
+<article [class]="'flex items-center gap-2 rounded-xl border bg-white p-3 transition-colors duration-200 ' + (showHandle() ? '' : 'pl-5 ') + (dragging() ? 'border-emerald-300 bg-emerald-50 shadow-lg ring-2 ring-inset ring-emerald-300' : expanded() ? 'border-brand-200 border-l-4 border-l-brand bg-brand-50/50 dark:border-brand-700' : 'border-gray-200')">
+  @if (showHandle()) {
+    <app-ui-drag-handle
+      [enabled]="draggable()"
+      [dragging]="dragging()"
+      [label]="'Mover ' + item().documentType + ' ' + item().documentNumber + ', prioridad ' + rank() + '. Usa las flechas arriba y abajo.'"
+      (handleDown)="handleDown.emit($event)"
+      (handleMove)="handleMove.emit($event)"
+      (handleUp)="handleUp.emit($event)"
+      (handleKey)="handleKey.emit($event)"></app-ui-drag-handle>
+  }
 
   <app-ui-tooltip-fixed class="shrink-0" [message]="'Prioridad número ' + rank()">
     <app-ui-priority-badge #badge [rank]="rank()" [sent]="item().selectionMode != null" [dragging]="dragging()"></app-ui-priority-badge>
@@ -56,9 +47,7 @@
       class="flex min-h-11 shrink-0 cursor-default select-none items-center gap-2 max-sm:w-11 max-sm:justify-center sm:w-36"
       [attr.title]="item().inputsSentAt ? 'Insumos enviados el ' + (item().inputsSentAt | date: 'dd/MM/yyyy HH:mm') : 'Insumos enviados'"
       [attr.aria-label]="'Insumos ya enviados al satélite de ' + item().documentType + ' ' + item().documentNumber + (item().inputsSentAt ? ', el ' + (item().inputsSentAt | date: 'dd/MM/yyyy HH:mm') : '')">
-      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
-        <app-ui-icon iconName="check" class="h-4 w-4" aria-hidden="true"></app-ui-icon>
-      </span>
+      <app-ui-icon iconName="circleCheck" class="h-7 w-7 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true"></app-ui-icon>
       @if (item().inputsSentAt) {
         <span class="flex flex-col leading-tight tabular-nums max-sm:sr-only">
           <span class="text-sm font-medium text-slate-900 dark:text-slate-100">{{ item().inputsSentAt | date: 'dd/MM/yyyy' }}</span>
