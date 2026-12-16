@@ -8,6 +8,29 @@
       }
     </div>
 
+    @if (picking() || state().kind === 'ready') {
+      <!-- Sticky so the search stays reachable while scrolling a long list on a phone. The administrator also gets
+           the satellite selector beside it (that satellite's UUID goes to /satellites/home/:uuid). -->
+      <div class="sticky top-0 z-10 mb-3 flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center">
+        <div class="min-w-0 sm:flex-1">
+          <app-searcher [live]="true" placeholder="Buscar por referencia u orden de producción" (onSearch)="query.set($event)"></app-searcher>
+        </div>
+        @if (picking()) {
+          <app-ui-select
+            class="min-w-0 sm:w-64 sm:shrink-0"
+            className="w-full"
+            id="satellite-select"
+            placeholder="Seleccione un satélite"
+            [showDefaultOption]="true"
+            [items]="satellites()"
+            key="name"
+            keyValue="public_id"
+            [ngModel]="selectedUuid()"
+            (onSelect)="selectSatellite($event.value)"></app-ui-select>
+        }
+      </div>
+    }
+
     @switch (state().kind) {
       @case ('loading') {
         <div class="flex flex-col gap-3" role="status" aria-label="Cargando órdenes">
@@ -18,7 +41,9 @@
         </div>
       }
       @case ('not-found') {
-        <p class="py-10 text-center text-sm text-slate-600">No se encontró un satélite asociado a tu usuario.</p>
+        <p class="py-10 text-center text-sm text-slate-600">
+          {{ uuid() ? 'No se encontró el satélite seleccionado.' : 'Selecciona un satélite para ver las órdenes que él ve.' }}
+        </p>
       }
       @case ('error') {
         <div class="flex flex-col items-center gap-3 py-10 text-sm text-slate-600" role="alert">
@@ -27,10 +52,6 @@
         </div>
       }
       @case ('ready') {
-        <!-- Sticky so the search stays reachable while scrolling a long list on a phone. -->
-        <div class="sticky top-0 z-10 mb-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-          <app-searcher [live]="true" placeholder="Buscar por referencia u orden de producción" (onSearch)="query.set($event)"></app-searcher>
-        </div>
         @if (orders().length === 0) {
           <p class="py-10 text-center text-sm text-slate-600" aria-live="polite">
             {{ query() ? 'Ninguna orden coincide con tu búsqueda.' : 'No tienes órdenes asignadas por ahora.' }}
