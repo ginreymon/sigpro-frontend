@@ -72,7 +72,7 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
     // The page loader stays up until the providers request settles, so the buttons never pop in late.
     this.loaderService.showLoader();
     this.auth.getOAuthProviders()
-    .pipe(finalize(() => { if (!this.isLoading()) this.loaderService.hideLoader(); }))
+    .pipe(finalize(() => { if (!this.isLoading() && !this.entering) this.loaderService.hideLoader(); }))
     .subscribe({
       next: (providers) => this.oauthProviders.set(providers),
       error: () => {}, // no social buttons; the password login keeps working
@@ -98,7 +98,7 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
     this.isLoading.set(true);
     this.loaderService.showLoader();
     this.auth.completeOAuthLogin()
-    .pipe(finalize(() => { this.isLoading.set(false); this.loaderService.hideLoader(); }))
+    .pipe(finalize(() => this.endRequest()))
     .subscribe({
       next: () => this.enterApp(),
       error: () => this.errorMessage.set(OAUTH_ERROR_DEFAULT),
@@ -129,7 +129,7 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
     const loginData: LoginRequest = this.loginForm.value;
 
     this.auth.login(loginData)
-    .pipe(finalize(() => { this.isLoading.set(false); this.loaderService.hideLoader(); }))
+    .pipe(finalize(() => this.endRequest()))
     .subscribe({
       next: (res) => {
         if (res?.two_factor_required) {
@@ -159,7 +159,7 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
     this.errorMessage.set(null);
     this.loaderService.showLoader();
     this.auth.verifyLogin({ challenge, code: this.code!.value })
-    .pipe(finalize(() => { this.isLoading.set(false); this.loaderService.hideLoader(); }))
+    .pipe(finalize(() => this.endRequest()))
     .subscribe({
       next: () => this.enterApp(),
       error: (error) => {
@@ -178,7 +178,7 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
     this.errorMessage.set(null);
     this.loaderService.showLoader();
     this.auth.resendLoginCode(challenge)
-    .pipe(finalize(() => { this.isLoading.set(false); this.loaderService.hideLoader(); }))
+    .pipe(finalize(() => this.endRequest()))
     .subscribe({
       next: (res) => {
         this.codeForm.reset();
@@ -198,11 +198,23 @@ export class Login extends BaseAuthComponent implements OnInit, OnDestroy {
     this.password?.reset();
   }
 
+  // True from a successful login until the home page takes over the loader.
+  private entering = false;
+
+  private endRequest() {
+    this.isLoading.set(false);
+    if (!this.entering) this.loaderService.hideLoader();
+  }
+
+  /** Keeps the loader up through menu load and navigation so the login page never shows in between. */
   private enterApp() {
+    this.entering = true;
+    this.loaderService.showLoader();
+    const done = () => { this.entering = false; this.loaderService.hideLoader(); };
     this.menu.loadMenu().subscribe({
-      next: () => {
-        this.router.navigateByUrl('/');
-      },
+      // Home keeps the loader on while its role view loads; hide only if navigation fails.
+      next: () => this.router.navigateByUrl('/').then((ok) => { if (!ok) done(); }, done),
+      error: done,
     });
   }
 

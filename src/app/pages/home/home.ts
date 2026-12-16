@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, Type } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { AuthService } from '../../services/auth/auth-service';
+import { LoaderService } from '../../services/common/loader-service';
 import { homeComponentMap, homeDefaultLoader } from '../../routes/home-component-map';
 
 @Component({
@@ -13,7 +14,7 @@ export class Home implements OnInit {
   greeting = '';
   homeComponent = signal<Type<any> | null>(null);
 
-  constructor(private authService: AuthService) { }
+  constructor(private authService: AuthService, private loaderService: LoaderService) { }
 
   private getGreeting(): string {
     const hour = new Date().getHours();
@@ -24,10 +25,16 @@ export class Home implements OnInit {
 
   async ngOnInit() {
     const user = this.authService.getUser();
-    if (!user) return; 
+    if (!user) return;
 
     this.greeting = `${this.getGreeting()},`;
-    this.homeComponent.set(await (homeComponentMap[user.home_view ?? ''] ?? homeDefaultLoader)());
+    // Keep the page loader up until the role's home view (lazy chunk) is ready, for every role.
+    this.loaderService.showLoader();
+    try {
+      this.homeComponent.set(await (homeComponentMap[user.home_view ?? ''] ?? homeDefaultLoader)());
+    } finally {
+      this.loaderService.hideLoader();
+    }
   }
 
   get username() {
