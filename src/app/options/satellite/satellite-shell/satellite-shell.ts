@@ -23,7 +23,7 @@ const TABS: { key: SatelliteSection; label: string }[] = [
   imports: [PanelLayout, PageHeader, RouterLink, SatellitePicker],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-panel-layout [padded]="padded()">
+    <app-panel-layout class="block h-full" [padded]="padded()">
       @if (showHeader()) {
       <app-page-header panel-header [title]="title()" [subtitle]="subtitle()">
         @if (uuid(); as id) {
@@ -40,7 +40,7 @@ const TABS: { key: SatelliteSection; label: string }[] = [
         }
       </app-page-header>
       }
-      <div panel-content>
+      <div panel-content class="h-full">
         @if (uuid() || autoResolve()) {
           <ng-content></ng-content>
         } @else {

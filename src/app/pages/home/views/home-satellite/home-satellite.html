@@ -1,4 +1,4 @@
-<app-satellite-shell section="home" [showHeader]="false" [padded]="false" [autoResolve]="true" [resolvedUuid]="satelliteUuid()">
+<app-satellite-shell class="block h-full" section="home" [showHeader]="false" [padded]="false" [autoResolve]="true" [resolvedUuid]="satelliteUuid()">
   <section aria-labelledby="home-orders" class="pb-[max(1rem,env(safe-area-inset-bottom))]">
     <div class="mb-3 flex items-baseline justify-between gap-3">
       <h2 id="home-orders" class="text-xl font-semibold text-gray-900">Órdenes de producción</h2>
@@ -28,7 +28,7 @@
       }
       @case ('ready') {
         <!-- Sticky so the search stays reachable while scrolling a long list on a phone. -->
-        <div class="sticky top-0 z-10 -mx-1 mb-3 bg-white/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:max-w-xl">
+        <div class="sticky top-0 z-10 mb-3 bg-white/95 py-2 backdrop-blur supports-[backdrop-filter]:bg-white/80 sm:max-w-xl">
           <app-searcher [live]="true" placeholder="Buscar por referencia u orden de producción" (onSearch)="query.set($event)"></app-searcher>
         </div>
         @if (orders().length === 0) {
