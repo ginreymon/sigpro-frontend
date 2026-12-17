@@ -1,4 +1,4 @@
-﻿import { Component, ElementRef, HostListener, OnInit, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, signal } from '@angular/core';
 import { AuthService } from '../../services/auth/auth-service';
 import { UserMenu } from './user-menu/user-menu';
 import { LocationOption } from '../../common/classes/location-option';

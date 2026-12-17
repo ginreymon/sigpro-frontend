@@ -1,4 +1,4 @@
-﻿import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
 
 @Component({
