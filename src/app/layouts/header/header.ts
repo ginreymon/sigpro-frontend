@@ -34,11 +34,15 @@ export class Header extends LocationOption implements OnInit {
 
   toggleMenu() {
     this.menuService.showMenu = !this.menuService.showMenu;
+    // Side menu and user menu are mutually exclusive
+    if (this.menuService.showMenu) this.showUserMenu.set(false);
   }
 
   toggleShowUserMenu(){
     const value = this.showUserMenu();
     this.showUserMenu.set(!value);
+    // Side menu and user menu are mutually exclusive
+    if (!value) this.menuService.showMenu = false;
   }
 
   openChangePassword() {

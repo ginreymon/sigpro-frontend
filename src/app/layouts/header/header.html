@@ -1,4 +1,4 @@
-<header class="fixed top-0 left-0 right-0 z-50 bg-brand shadow-md max-h-[calc(4rem)] flex flex-row items-center justify-between w-full">
+<header class="fixed top-0 left-0 right-0 z-[60] bg-brand shadow-md max-h-[calc(4rem)] flex flex-row items-center justify-between w-full">
   <div class="flex items-center justify-between px-4 py-3 w-full">
    
     <div class="flex items-center gap-3">
@@ -36,7 +36,7 @@
       </button>
 
     
-      <div [class]="`absolute right-0 mt-2 w-44 z-50 bg-gray-100 rounded-md shadow-lg transition duration-150 ${showUserMenu()?'opacity-100 scale-100':'opacity-0 scale-95'}`">       
+      <div [class]="`absolute right-0 mt-2 w-44 z-[60] bg-gray-100 rounded-md shadow-lg transition duration-150 ${showUserMenu()?'opacity-100 scale-100':'opacity-0 scale-95'}`">       
         @if(showUserMenu()){
         <ul class="p-1 text-sm text-body font-medium">
           
