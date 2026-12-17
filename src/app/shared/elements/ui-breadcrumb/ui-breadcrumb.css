@@ -1,6 +1,1 @@
-.scrollbar-none {
-  scrollbar-width: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
+/* Scrollbar styles (.scrollbar-none) live in src/styles.css. */

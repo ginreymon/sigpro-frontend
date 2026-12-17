@@ -169,34 +169,45 @@
   }
 }
 
-/* Chromium / Safari: custom width + hover color. */
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+/* All custom scroll CSS lives here. Tablet/desktop (>=640px) only; smartphones keep native scrolling. */
+@media (min-width: 640px) {
+  /* Chromium / Safari: custom width + hover color. */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-*::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 
-*::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb);
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  background-clip: content-box;
-  transition: background-color 150ms ease;
-}
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: content-box;
+    transition: background-color 150ms ease;
+  }
 
-*::-webkit-scrollbar-thumb:hover,
-*::-webkit-scrollbar-thumb:active {
-  background-color: var(--scrollbar-thumb-hover);
-}
+  *::-webkit-scrollbar-thumb:hover,
+  *::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-hover);
+  }
 
-/* Firefox only: the standard properties would override the webkit rules above in Chromium 121+. */
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  /* Firefox only: the standard properties would override the webkit rules above in Chromium 121+. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+  }
+
+  /* Hide scrollbar (used by ui-breadcrumb). */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
 

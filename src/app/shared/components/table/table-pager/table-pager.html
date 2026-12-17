@@ -13,7 +13,7 @@
 
     </div>
 
-    <nav aria-label="Paginación" class="flex items-center justify-center sm:justify-start gap-0.5 sm:gap-1 overflow-x-auto sm:overflow-visible max-w-full scale-90 sm:scale-100 origin-center [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+    <nav aria-label="Paginación" class="flex items-center justify-center sm:justify-start gap-0.5 sm:gap-1 overflow-x-auto sm:overflow-visible max-w-full scale-90 sm:scale-100 origin-center scrollbar-none">
 
         <app-ui-button [intent]="'hover'" ariaLabel="Primera página" (click)="goToPage(1)" [disabled]="currentPage == 1">
             <app-ui-icon [iconName]="'chevronLeftToLine'" [class]="'w-4 h-4 sm:w-5 sm:h-5'"></app-ui-icon>
