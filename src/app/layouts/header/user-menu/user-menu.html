@@ -1,0 +1,26 @@
+﻿<div
+  role="menu"
+  aria-label="MenÃº de usuario"
+  [attr.inert]="open() ? null : ''"
+  [class]="'user-menu absolute right-0 mt-2 w-56 z-60 origin-top-right bg-white border border-slate-200 rounded-xl shadow-lg ' + (open() ? 'user-menu--open' : '')">
+  @if (open()) {
+    <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200">
+      <span class="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-brand-50 text-brand-700 text-sm font-semibold" aria-hidden="true">{{ initial() }}</span>
+      <span class="min-w-0 truncate text-sm font-semibold text-gray-900" [attr.title]="username()">{{ username() }}</span>
+    </div>
+
+    <div class="p-1">
+      <button type="button" role="menuitem" class="user-menu__item text-gray-700 hover:bg-gray-100" (click)="changePassword.emit()">
+        <app-ui-icon [iconName]="'lock'" [class]="'w-4 h-4 text-gray-500'"></app-ui-icon>
+        ContraseÃ±a
+      </button>
+    </div>
+
+    <div class="p-1 border-t border-slate-200">
+      <button type="button" role="menuitem" class="user-menu__item text-danger hover:bg-danger-soft" (click)="logout.emit()">
+        <app-ui-icon [iconName]="'logout'" [class]="'w-4 h-4'"></app-ui-icon>
+        Cerrar sesiÃ³n
+      </button>
+    </div>
+  }
+</div>

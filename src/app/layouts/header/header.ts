@@ -1,6 +1,6 @@
-import { Component, ElementRef, HostListener, OnInit, signal } from '@angular/core';
+﻿import { Component, ElementRef, HostListener, OnInit, signal } from '@angular/core';
 import { AuthService } from '../../services/auth/auth-service';
-import { UiHeaderMenuItem } from '../../shared/elements/ui-header-menu-item/ui-header-menu-item';
+import { UserMenu } from './user-menu/user-menu';
 import { LocationOption } from '../../common/classes/location-option';
 import { RouterLink } from '@angular/router';
 import { UiIcon } from '../../shared/elements/ui-icon/ui-icon';
@@ -9,7 +9,7 @@ import { ChangePasswordModal } from '../../shared/components/layout/change-passw
 
 @Component({
   selector: 'app-header',
-  imports: [UiHeaderMenuItem, RouterLink, UiIcon, TitleCasePipe, ChangePasswordModal],
+  imports: [UserMenu, RouterLink, UiIcon, TitleCasePipe, ChangePasswordModal],
   templateUrl: './header.html',
   styleUrl: './header.css',
 })
@@ -26,6 +26,11 @@ export class Header extends LocationOption implements OnInit {
     if (!this.elementRef.nativeElement.contains(event.target)) {
       this.showUserMenu.set(false);
     }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeUserMenu() {
+    this.showUserMenu.set(false);
   }
 
   get showMenu() {

@@ -30,39 +30,13 @@
    
     <div class="relative group">
       
-      <button type="button" title="Abrir el menú de usuario" class="inline-flex items-center gap-2 px-4 py-2 text-white rounded-md transition duration-200 hover:bg-brand-hover hover:text-white cursor-pointer" (click)="toggleShowUserMenu()">
+      <button type="button" title="Abrir el menú de usuario" aria-haspopup="menu" [attr.aria-expanded]="showUserMenu()" class="inline-flex items-center gap-2 px-4 py-2 text-white rounded-md transition duration-200 hover:bg-brand-hover hover:text-white cursor-pointer" (click)="toggleShowUserMenu()">
         <app-ui-icon [iconName]="'user'" [class]="'w-5 h-5'"></app-ui-icon>  
         <span class="transition-transform group-hover:rotate-180">∧</span>
       </button>
 
     
-      <div [class]="`absolute right-0 mt-2 w-44 z-[60] bg-gray-100 rounded-md shadow-lg transition duration-150 ${showUserMenu()?'opacity-100 scale-100':'opacity-0 scale-95'}`">       
-        @if(showUserMenu()){
-        <ul class="p-1 text-sm text-body font-medium">
-          
-          <app-ui-header-menu-item>            
-            <app-ui-icon [iconName]="'user'" [class]="'w-5 h-5'"></app-ui-icon>  
-            <span class="text-sm font-medium ml-2">{{ getUser() }}</span>
-          </app-ui-header-menu-item>
-
-          <!-- <app-ui-header-menu-item>            
-            <app-ui-icon [iconName]="'settings'" [class]="'w-5 h-5'"></app-ui-icon>  
-            <span class="text-sm font-medium ml-2">Configuración</span>
-          </app-ui-header-menu-item> -->
-
-          <app-ui-header-menu-item (itemClick)="openChangePassword()">
-            <app-ui-icon [iconName]="'lock'" [class]="'w-5 h-5'"></app-ui-icon>
-            <span class="text-sm font-medium ml-2">Contraseña</span>
-          </app-ui-header-menu-item>
-
-          <app-ui-header-menu-item (itemClick)="logout()">
-            <app-ui-icon [iconName]="'logout'" [class]="'w-5 h-5'"></app-ui-icon>           
-            <span class="text-sm font-medium ml-2">Cerrar sesión</span>
-          </app-ui-header-menu-item>
-          
-        </ul>
-        }
-      </div>
+      <app-user-menu [open]="showUserMenu()" [username]="getUser()" (changePassword)="openChangePassword()" (logout)="logout()"></app-user-menu>
     </div>
 
   </div>
