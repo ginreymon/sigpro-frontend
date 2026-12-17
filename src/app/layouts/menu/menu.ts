@@ -9,6 +9,7 @@ import { TitleCasePipe } from '@angular/common';
   selector: 'app-menu',
   imports: [TitleCasePipe],
   templateUrl: './menu.html',
+  styleUrl: './menu.css',
 })
 export class Menu extends LocationOption implements OnInit {
   menuReady: boolean = false;
