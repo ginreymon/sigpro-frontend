@@ -1,32 +1,13 @@
-import { DecimalPipe, UpperCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { PageHeader } from '../../../shared/components/layout/page-header/page-header';
 import { CardGridState } from '../../../shared/components/layout/card-grid-state/card-grid-state';
 import { Searcher } from '../../../shared/components/form-controls/searcher/searcher';
 import { EfficiencySummaryBar, SummaryKpi } from '../../../shared/components/production/widgets/efficiency-summary-bar/efficiency-summary-bar';
 import { PanelLayout } from '../../../shared/components/layout/panel-layout/panel-layout';
-import { UiBadge } from '../../../shared/elements/ui-badge/ui-badge';
-import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
+import { SatelliteSummaryCard, STATUSES, StatusDef, statusShare } from './satellite-summary-card';
 import { SatellitePriorityOrder, SatelliteStatistics, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
 import { SatellitePrioritiesService } from '../../../services/satellite/satellite-priorities-service';
-
-export interface StatusDef {
-  key: keyof Omit<SatelliteStatistics, 'total'>;
-  label: string;
-  icon: string;
-  tone: string; // tinted icon background + text (full literal classes so Tailwind detects them)
-  bar: string; // share-bar fill color
-  text: string; // status text color, shared by the summary bar KPIs
-}
-
-export const STATUSES: StatusDef[] = [
-  { key: 'to_send', label: 'Por enviar', icon: 'upload', tone: 'bg-red-50 text-danger', bar: 'bg-red-500', text: 'text-danger' },
-  { key: 'in_confection', label: 'En confección', icon: 'gears', tone: 'bg-green-50 text-success', bar: 'bg-green-500', text: 'text-success' },
-  { key: 'to_pick_up', label: 'Por recoger', icon: 'truck', tone: 'bg-blue-50 text-blue-700', bar: 'bg-blue-500', text: 'text-blue-700' },
-  { key: 'received', label: 'Recibidas', icon: 'circleCheck', tone: 'bg-orange-50 text-orange-700', bar: 'bg-orange-500', text: 'text-orange-700' },
-];
 
 const STATUS = Object.fromEntries(STATUSES.map((s) => [s.key, s])) as Record<StatusDef['key'], StatusDef>;
 
@@ -37,12 +18,11 @@ function matchesOrder(o: SatellitePriorityOrder, q: string): boolean {
 /** Satellite cards, built from GET /satellites/priorities/. Each card links to `/satellites/priorities/:satelliteUuid`. */
 @Component({
   selector: 'app-priorities',
-  imports: [PanelLayout, EfficiencySummaryBar, PageHeader, CardGridState, Searcher, UiIcon, UiBadge, DecimalPipe, UpperCasePipe, RouterLink],
+  imports: [PanelLayout, EfficiencySummaryBar, PageHeader, CardGridState, Searcher, SatelliteSummaryCard],
   templateUrl: './priorities.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Priorities {
-  readonly statuses = STATUSES;
   readonly satellites = signal<SatelliteSummary[]>([]);
   readonly loading = signal(true);
   readonly failed = signal(false);
@@ -108,7 +88,6 @@ export class Priorities {
   }
 
   share(satellite: SatelliteSummary, key: StatusDef['key']): number {
-    const { total } = satellite.statistics;
-    return total ? Math.round((satellite.statistics[key] / total) * 100) : 0;
+    return statusShare(satellite, key);
   }
 }
