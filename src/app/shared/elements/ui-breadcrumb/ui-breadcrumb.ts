@@ -8,7 +8,6 @@ export type UiBreadcrumbAlign = 'left' | 'center' | 'right';
   selector: 'app-ui-breadcrumb',
   imports: [UiIcon],
   templateUrl: './ui-breadcrumb.html',
-  styleUrl: './ui-breadcrumb.css',
   host: { class: 'block' },
 })
 export class UiBreadcrumb implements OnChanges {

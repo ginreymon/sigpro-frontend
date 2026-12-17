@@ -153,62 +153,88 @@
     inset: -10px;
   }
 }
-/* Global scrollbar: slim, rounded, brand thumb on a subtle track. Applies to every scroll container.
-   Hover/active only step one shade lighter, so the brand hue stays recognizable in every state. */
-:root {
+/* Scrollbars: ALL scrollbar CSS lives here.
+   .custom-scrollbar is opt-in: put it only on the scroll container that needs a styled bar.
+   It applies on desktop only; smartphones and tablets keep native scrolling.
+   To extend it to tablets later, lower the min-width below (e.g. 640px). It is the only breakpoint.
+   Variables set on the element (or a modifier class) retheme it; .custom-scrollbar-dark is the
+   variant for dark surfaces (side menu); .scrollbar-thin-native only thins the native bar. */
+.custom-scrollbar {
+  --scrollbar-size: 8px;
   --scrollbar-thumb: var(--color-brand-500, #180393);
   --scrollbar-thumb-hover: var(--color-brand-400, #4f45e6);
   --scrollbar-track: rgb(15 23 42 / 0.05);
+  --scrollbar-thumb-border: 1px;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  .custom-scrollbar {
     --scrollbar-thumb: var(--color-brand-400, #4f45e6);
     --scrollbar-thumb-hover: var(--color-brand-300, #8a82ff);
     --scrollbar-track: rgb(255 255 255 / 0.08);
   }
 }
 
-/* All custom scroll CSS lives here. Tablet/desktop (>=640px) only; smartphones keep native scrolling. */
-@media (min-width: 640px) {
+.custom-scrollbar.custom-scrollbar-dark {
+  --scrollbar-size: 6px;
+  --scrollbar-thumb: rgb(156 163 175 / 0.5);
+  --scrollbar-thumb-hover: rgb(156 163 175 / 0.8);
+  --scrollbar-track: transparent;
+  --scrollbar-thumb-border: 0px;
+}
+
+@media (min-width: 1024px) {
   /* Chromium / Safari: custom width + hover color. */
-  *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  .custom-scrollbar::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
   }
 
-  *::-webkit-scrollbar-track {
+  .custom-scrollbar::-webkit-scrollbar-track {
     background: var(--scrollbar-track);
   }
 
-  *::-webkit-scrollbar-thumb {
+  .custom-scrollbar::-webkit-scrollbar-thumb {
     background-color: var(--scrollbar-thumb);
     border-radius: 9999px;
-    border: 1px solid transparent;
+    border: var(--scrollbar-thumb-border) solid transparent;
     background-clip: content-box;
     transition: background-color 150ms ease;
   }
 
-  *::-webkit-scrollbar-thumb:hover,
-  *::-webkit-scrollbar-thumb:active {
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover,
+  .custom-scrollbar::-webkit-scrollbar-thumb:active {
     background-color: var(--scrollbar-thumb-hover);
   }
 
   /* Firefox only: the standard properties would override the webkit rules above in Chromium 121+. */
   @supports not selector(::-webkit-scrollbar) {
-    * {
+    .custom-scrollbar {
       scrollbar-width: thin;
       scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
   }
 
-  /* Hide scrollbar (used by ui-breadcrumb). */
-  .scrollbar-none {
-    scrollbar-width: none;
+  /* Dark variant keeps the side menu's original rendering: standard properties in every browser
+     that supports them (no hover color in Chromium 121+), webkit rules above only as a fallback. */
+  .custom-scrollbar.custom-scrollbar-dark {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   }
-  .scrollbar-none::-webkit-scrollbar {
-    display: none;
+
+  /* Native thin bar with default colors (ui-tabs). */
+  .scrollbar-thin-native {
+    scrollbar-width: thin;
   }
+}
+
+/* Hides the scrollbar (still scrollable) on every device. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes step-in {
