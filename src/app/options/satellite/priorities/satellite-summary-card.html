@@ -16,7 +16,7 @@
               [disabled]="savingDays()"
               [attr.aria-pressed]="isPickupDay(day.value)"
               [title]="(isPickupDay(day.value) ? 'Quitar ' : 'Recoger los ') + day.label.toLowerCase()"
-              [class]="'h-7 min-w-9 rounded-md border px-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-60 ' + (isPickupDay(day.value) ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-500 hover:border-brand-300')"
+              [class]="'h-7 min-w-9 rounded-md border px-1.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-200 disabled:opacity-60 ' + (isPickupDay(day.value) ? 'border-brand-600 bg-brand-600 font-semibold text-white shadow-sm' : 'border-slate-200 bg-white text-slate-400 hover:border-brand-300 hover:text-slate-600')"
               (click)="togglePickupDay(day.value)">{{ day.short }}</button>
           }
         </div>
