@@ -1,8 +1,11 @@
 import { DecimalPipe, UpperCasePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { UiBadge } from '../../../shared/elements/ui-badge/ui-badge';
 import { UiIcon } from '../../../shared/elements/ui-icon/ui-icon';
+import { PICKUP_WEEKDAYS } from '../../../common/functions/pickup-weekdays';
+import { DialogService } from '../../../services/common/dialog-service';
+import { SatellitePrioritiesService } from '../../../services/satellite/satellite-priorities-service';
 import { SatelliteStatistics, SatelliteSummary } from '../../../models/satellite/satellite-priorities';
 
 export interface StatusDef {
@@ -27,7 +30,7 @@ export function statusShare(satellite: SatelliteSummary, key: StatusDef['key']):
   return total ? Math.round((satellite.statistics[key] / total) * 100) : 0;
 }
 
-/** Satellite card of the priorities page: name, order count and per-status counts with share bars. Links to the satellite's priorities detail. */
+/** Satellite card of the priorities page: name, weekday pickup chips (saved on click), order count and per-status counts with share bars. The name links to the satellite's priorities detail. */
 @Component({
   selector: 'app-satellite-summary-card',
   imports: [DecimalPipe, UpperCasePipe, RouterLink, UiBadge, UiIcon],
@@ -38,6 +41,35 @@ export function statusShare(satellite: SatelliteSummary, key: StatusDef['key']):
 export class SatelliteSummaryCard {
   readonly satellite = input.required<SatelliteSummary>();
   readonly statuses = STATUSES;
+  readonly weekdays = PICKUP_WEEKDAYS;
+  private service = inject(SatellitePrioritiesService);
+  private dialog = inject(DialogService);
+
+  /** Pickup days shown; follows the input and is updated optimistically on click. */
+  private days = linkedSignal(() => this.satellite().pickup_weekdays ?? []);
+  readonly savingDays = signal(false);
+
+  isPickupDay(day: number): boolean {
+    return this.days().includes(day);
+  }
+
+  togglePickupDay(day: number): void {
+    const previous = this.days();
+    const next = previous.includes(day) ? previous.filter((d) => d !== day) : [...previous, day].sort();
+    this.days.set(next);
+    this.savingDays.set(true);
+    this.service.setPickupDays(this.satellite().public_id, next).subscribe({
+      next: ({ pickup_weekdays }) => {
+        this.days.set(pickup_weekdays);
+        this.savingDays.set(false);
+      },
+      error: () => {
+        this.days.set(previous);
+        this.savingDays.set(false);
+        this.dialog.openToast('No se guardó', 'No se pudieron guardar los días de recogida.', 'fail', 3000);
+      },
+    });
+  }
 
   share(key: StatusDef['key']): number {
     return statusShare(this.satellite(), key);

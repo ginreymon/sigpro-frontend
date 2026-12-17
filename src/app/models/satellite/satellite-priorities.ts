@@ -32,6 +32,7 @@ export interface SatelliteSummary {
   name: string;
   nit: string | null;
   is_active: boolean;
+  pickup_weekdays?: number[]; // ISO weekdays (1 = Monday .. 5 = Friday) the satellite is visited on
   statistics: SatelliteStatistics;
   priority_version: number; // draft version, sent back on save (optimistic lock)
   published_version: number | null; // last version sent to the satellite; null = never sent

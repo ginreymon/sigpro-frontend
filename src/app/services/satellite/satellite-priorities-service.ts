@@ -19,6 +19,13 @@ export class SatellitePrioritiesService {
       ));
   }
 
+  /** Replaces the satellite's weekly pickup days; emits the saved days. */
+  setPickupDays(uuid: string, pickupWeekdays: number[]): Observable<{ pickup_weekdays: number[] }> {
+    return this.http.put<{ pickup_weekdays: number[] }>(`${environment.BASE_API_URL}/satellites/priorities/${uuid}/pickup-days/`, {
+      pickup_weekdays: pickupWeekdays,
+    });
+  }
+
   /**
    * The satellite linked to the logged-in user (`?mine=true`, resolved by the backend from the session).
    * Emits null when the user has no satellite (404); any other failure is an error.
