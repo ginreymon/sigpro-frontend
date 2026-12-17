@@ -11,4 +11,6 @@ export interface User {
   group_id: number;
   employee_local_id?: number | null;
   password?: string;
+  /** Satellite accounts only: ISO weekdays (1-5) the satellite is visited on. */
+  pickup_weekdays?: number[];
 }

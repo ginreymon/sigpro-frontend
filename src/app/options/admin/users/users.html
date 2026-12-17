@@ -23,6 +23,14 @@
                 }
             </ng-template>
 
+            <ng-template appTableTemplate="pickupDaysTemplate" let-row>
+                @if(row.pickup_weekdays?.length){
+                <span [title]="'Días de recogida'">{{ pickupWeekdaysText(row.pickup_weekdays) }}</span>
+                } @else {
+                <app-ui-badge [intent]="'disabled'" [label]="'Sin días'"></app-ui-badge>
+                }
+            </ng-template>
+
             <ng-template appTableTemplate="roleTemplate" let-row>
                 {{ row.groups[0]?.name | titlecase }}
             </ng-template>
@@ -129,6 +137,19 @@
                     <app-ui-error-message>Las contraseñas no coinciden</app-ui-error-message>
                 </div>
                 }
+            </app-ui-form-section>
+            }
+
+            @if(pickupDaysVisible){
+            <app-ui-form-section [title]="'Días de recogida'" [description]="'Días de la semana en que se visita al satélite.'">
+                <div role="group" aria-label="Días de recogida" class="flex flex-wrap gap-2">
+                    @for(day of pickupWeekdays; track day.value){
+                    <button type="button" [title]="'Recoger los ' + day.label.toLowerCase()"
+                        [attr.aria-pressed]="isPickupDay(day.value)"
+                        [class]="'h-8 rounded-full border px-3 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-200 ' + (isPickupDay(day.value) ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-slate-200 bg-white text-slate-600 hover:border-brand-300')"
+                        (click)="togglePickupDay(day.value)">{{ day.label }}</button>
+                    }
+                </div>
             </app-ui-form-section>
             }
 

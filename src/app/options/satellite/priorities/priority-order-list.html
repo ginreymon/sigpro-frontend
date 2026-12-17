@@ -20,7 +20,10 @@
     </div>
   }
 
+  <!-- DISABLED view scroll (kept for reference):
   <div #scroller class="min-h-0 flex-1 pb-3 pt-3 sm:pb-4" [attr.aria-busy]="saving()" [class.opacity-60]="saving()" [class.overflow-y-auto]="!expandedId()" [class.overflow-hidden]="expandedId()">
+  -->
+  <div #scroller class="min-h-0 flex-1 pb-3 pt-3 sm:pb-4" [attr.aria-busy]="saving()" [class.opacity-60]="saving()">
     @if (orders().length === 0) {
       <p class="py-10 text-center text-sm text-slate-500">Este satélite no tiene órdenes asignadas.</p>
     } @else if (visible().length === 0) {
@@ -28,10 +31,11 @@
     } @else {
       <div #list class="flex flex-col gap-2" [class.h-full]="expandedId()" role="list">
         @for (item of visible(); track item.documentId; let i = $index) {
+          <!-- DISABLED scroll style (kept for reference): scroll-mt-2 on the listitem class -->
           <div
             role="listitem"
             [attr.data-order-id]="item.documentId"
-            class="relative scroll-mt-2"
+            class="relative"
             [class.hidden]="expandedId() && expandedId() !== item.documentId"
             [class.flex]="expandedId() === item.documentId"
             [class.flex-col]="expandedId() === item.documentId"
@@ -70,7 +74,8 @@
                   </div>
                 } @else if (details().get(item.documentId); as detail) {
                   <!-- inert while a save runs: no SKU selection can change under the request -->
-                  <div class="min-h-0 flex-1 overflow-auto p-2" [attr.inert]="saving() ? '' : null">
+                  <!-- DISABLED scroll (kept for reference): class="min-h-0 flex-1 overflow-auto p-2" -->
+                  <div class="min-h-0 flex-1 p-2" [attr.inert]="saving() ? '' : null">
                     <app-production-orders-grid #grid class="block h-full" [headerTooltips]="false" [readOnly]="true" [allowTranspose]="true" [productionOrder]="detail"
                       [onSendConfirmed]="sendConfirmed" [sendBusy]="sending()" [sendBlocked]="!canSend()" [sendStatus]="sendResult()"></app-production-orders-grid>
                   </div>

@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Users, USERS_PAGE_IMPORTS } from '../../admin/users/users';
 import { SatelliteAccountService } from '../../../services/user/satellite-account-service';
+import { User } from '../../../models/user/user';
+import { TableActionEvent } from '../../../common/interfaces/table-action-event';
 import { Employee } from '../../../models/production/employee';
 import { satelliteUsername } from '../../../common/functions/satellite-username';
 
@@ -47,6 +49,17 @@ export class SatelliteAccounts extends Users {
     return false;
   }
 
+  protected override get pickupDaysVisible() {
+    return true;
+  }
+
+  protected override get columns() {
+    const columns = super.columns;
+    const status = columns.findIndex((c) => c.label === 'Estado');
+    columns.splice(status, 0, { type: 'template', label: 'Días de recogida', templateName: 'pickupDaysTemplate' });
+    return columns;
+  }
+
   protected override initialFilters() {
     return { is_satellite: true };
   }
@@ -57,6 +70,7 @@ export class SatelliteAccounts extends Users {
 
   protected override initializeModelForm(): void {
     super.initializeModelForm();
+    this.modelForm.addControl('pickup_weekdays', this.fb.control<number[]>([]));
     // On create, picking the satellite preloads its email and a username derived from its company name.
     this.employeeId?.valueChanges.subscribe((id) => {
       if (this.actionType !== 'create') return;
@@ -69,9 +83,16 @@ export class SatelliteAccounts extends Users {
     });
   }
 
+  protected override actionHandler(event: TableActionEvent<User>): void {
+    super.actionHandler(event);
+    if (event.type == 'edit') {
+      this.modelForm.patchValue({ pickup_weekdays: event.obj.pickup_weekdays ?? [] });
+    }
+  }
+
   protected override buildPayload() {
     const { group_id, ...payload } = super.buildPayload();
-    return payload;
+    return { ...payload, pickup_weekdays: this.modelForm.value.pickup_weekdays ?? [] };
   }
 
   protected override createRequest(payload: Record<string, any>) {

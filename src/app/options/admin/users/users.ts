@@ -29,6 +29,7 @@ import { UiCombobox } from '../../../shared/elements/ui-combobox/ui-combobox';
 import { TableColumn } from '../../../common/interfaces/table-column';
 import { NgTemplateOutlet, TitleCasePipe } from '@angular/common';
 import { apiNonFieldErrors } from '../../../common/functions/api-error';
+import { PICKUP_WEEKDAYS, pickupWeekdaysText } from '../../../common/functions/pickup-weekdays';
 
 
 /** Shared by `Users` and the pages that reuse its template (e.g. satellite accounts). */
@@ -106,6 +107,25 @@ export class Users extends BaseCrudPage<User> {
 
   protected get roleVisible(): boolean {
     return true;
+  }
+
+  /** Whether the form shows the weekly pickup days (satellite accounts); needs a `pickup_weekdays` control. */
+  protected get pickupDaysVisible(): boolean {
+    return false;
+  }
+
+  protected readonly pickupWeekdays = PICKUP_WEEKDAYS;
+  protected readonly pickupWeekdaysText = pickupWeekdaysText;
+
+  isPickupDay(day: number) {
+    return (this.modelForm.get('pickup_weekdays')?.value as number[] | null)?.includes(day) ?? false;
+  }
+
+  togglePickupDay(day: number) {
+    const control = this.modelForm.get('pickup_weekdays');
+    const current: number[] = control?.value ?? [];
+    control?.setValue(current.includes(day) ? current.filter((d) => d !== day) : [...current, day].sort());
+    control?.markAsDirty();
   }
 
   /** Whether the account must be linked to an employee. */
